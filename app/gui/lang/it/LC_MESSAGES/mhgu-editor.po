@@ -306,8 +306,8 @@ msgid "Import… also takes a character from an MHXX save: the system file of a 
 msgstr "Importa… accetta anche un personaggio da un salvataggio MHXX: il file system di un backup JKSM o Checkpoint (3DS), o di JKSV o Checkpoint (Switch). Togli l'equipaggiamento che l'altro gioco non ha prima di spostare un personaggio."
 
 #: app/gui/ui/app.slint
-msgid "Copies and imports are Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
-msgstr "Copie e importazioni sono dedotte: non ancora verificate nel gioco. Elimina lascia lo slot come mai usato; un nuovo personaggio si crea lì nel gioco."
+msgid "An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
+msgstr "Un personaggio MHXX è dedotto: non ancora verificato nel gioco. Elimina lascia lo slot come mai usato; un nuovo personaggio si crea lì nel gioco."
 
 #: app/gui/ui/app.slint app/gui/ui/pages/cards.slint
 #: app/gui/ui/pages/equipment.slint app/gui/ui/pages/palicoes.slint
@@ -3081,36 +3081,12 @@ msgstr "Il mercante offre tutto ciò che può vendere."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Puts up for sale the {} the Trader does not offer yet: items, title words, Guild Card scenes and pet costumes, the downloads' ones included."
-msgstr "Mette in vendita le {} che il mercante non offre ancora: oggetti, parole del titolo, sfondi della tessera Gilda e costumi degli animali, compresi quelli dei download."
+msgid "Puts up for sale the {} the Trader does not offer yet: title words, Guild Card scenes and pet costumes, the downloads' ones included."
+msgstr "Mette in vendita le {} che il mercante non offre ancora: parole del titolo, sfondi della tessera Gilda e costumi degli animali, compresi quelli dei download."
 
 #: app/gui/src/goals.rs
 msgid "Buying still takes Trader points; what you already have is not shown."
 msgstr "Comprare costa sempre punti del mercante; ciò che hai già non viene mostrato."
-
-#: app/gui/src/goals.rs
-msgid "Every Horns Coin trade"
-msgstr "Tutti gli scambi di monete corno"
-
-#: app/gui/src/goals.rs
-msgid "The Mewstress offers every Horns Coin trade."
-msgstr "Mialady offre tutti gli scambi di monete corno."
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "Unlocks the {} the Mewstress does not offer yet."
-msgstr "Sblocca gli {} che Mialady non offre ancora."
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/goals.rs
-msgid "{} Horns Coin trade"
-msgid_plural "{} Horns Coin trades"
-msgstr[0] "{} scambio di monete corno"
-msgstr[1] "{} scambi di monete corno"
-
-#: app/gui/src/goals.rs
-msgid "Trading still takes Horns Coins."
-msgstr "Scambiare costa sempre monete corno."
 
 #: app/gui/src/goals.rs
 msgid "Every combination recipe combined"
@@ -5794,8 +5770,8 @@ msgid "The Palicoes the game offers for hire: an edited one joins as edited when
 msgstr "I compagni che il gioco offre da ingaggiare: uno modificato arriva così com'è quando lo ingaggi. Il gioco estrae una nuova lista di tanto in tanto."
 
 #: app/gui/src/views/palicoes.rs
-msgid "A Prowler fights with its Palico's support moves and skills (My Palicoes). The game gives award 53 from 50 Dojo sessions and title words from 10, 30, 50 and 80 hires at its next check. The Dojo and the teams are read-only."
-msgstr "Un Cacciamiao combatte con le mosse di supporto e le abilità del suo compagno (I miei compagni). Il gioco assegna il premio 53 da 50 sessioni in palestra e le parole del titolo da 10, 30, 50 e 80 ingaggi al suo prossimo controllo. La palestra e le squadre sono in sola lettura."
+msgid "A Prowler fights with its Palico's support moves and skills (My Palicoes). Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check; hiring from the Palico Board does not count. The Dojo and the teams are read-only."
+msgstr "Un Cacciamiao combatte con le mosse di supporto e le abilità del suo compagno (I miei compagni). Il premio 53 arriva con 50 sessioni in palestra. Il gioco assegna le parole del titolo da 10, 30, 50 e 80 ingaggi al suo prossimo controllo; ingaggiare dalla bacheca dei compagni non conta. La palestra e le squadre sono in sola lettura."
 
 #: app/gui/src/views/palicoes.rs
 msgid "Palicoes received by StreetPass wait in the inbox until hired or let go; the one to send goes out with the Guild Card."
@@ -6024,13 +6000,13 @@ msgstr "Set {}–{} · inutilizzati"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/sets_ui.rs
-msgid "{} of {} Palico sets used · Derived: not checked in game yet"
-msgstr "{} set compagno usati su {} · Dedotto: non ancora verificato nel gioco"
+msgid "{} of {} Palico sets used"
+msgstr "{} set compagno usati su {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/sets_ui.rs
-msgid "{} of {} My Sets used · Derived except the pigment"
-msgstr "{} set equipaggiamento usati su {} · Dedotto tranne il pigmento"
+msgid "{} of {} My Sets used"
+msgstr "{} set equipaggiamento usati su {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/sets_ui.rs
@@ -6367,12 +6343,12 @@ msgid "Songs the Hunters' Pub Jukebox plays. The Mewstress unlocks the others wh
 msgstr "Brani che suona il jukebox della Taverna dei cacciatori. Mialady sblocca gli altri quando le parli."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Sets the Provision Division can send. Most follow a Lab upgrade: the game gives them back each time the Division opens while the upgrade is installed."
-msgstr "Kit che il Centro scorte può inviare. La maggior parte segue un potenziamento del laboratorio: il gioco li restituisce a ogni apertura del Centro finché il potenziamento è installato."
+msgid "Read only: the Provision Division lists a set once its Lab upgrade or progress allows, whatever the save holds; the save only keeps which sets got their NEW mark."
+msgstr "Sola lettura: il Centro scorte offre un kit quando il suo potenziamento del laboratorio o i progressi lo permettono, qualunque cosa contenga il salvataggio; questo tiene solo quali kit hanno avuto il segno NEW."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Items the Mewstress trades for Horns Coins."
-msgstr "Oggetti che Mialady scambia con monete corno."
+msgid "Read only: the Mewstress lists a Horns Coin trade once its star level allows, whatever the save holds; the save only keeps which trades got their NEW mark."
+msgstr "Sola lettura: Mialady offre uno scambio con monete corno quando il suo livello di stelle lo permette, qualunque cosa contenga il salvataggio; questo tiene solo quali scambi hanno avuto il segno NEW."
 
 #: app/gui/src/views/unlocks_ui.rs
 msgid "Costumes for the village pets: Moofy's (the first six) and the Poogies'. Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."
@@ -6387,12 +6363,12 @@ msgid "What the Trader puts up for sale. An entry for sale can be bought even wi
 msgstr "Ciò che il mercante mette in vendita. Una voce in vendita si può comprare anche senza il download che la vende; ciò che hai già non viene mostrato."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Items the Trader sells for Trader points."
-msgstr "Oggetti che il mercante vende per punti del mercante."
+msgid "Read only: the Trader lists an item once its star level allows, whatever the save holds; the save only keeps which items got their NEW mark."
+msgstr "Sola lettura: il mercante offre un oggetto quando il suo livello di stelle lo permette, qualunque cosa contenga il salvataggio; questo tiene solo quali oggetti hanno avuto il segno NEW."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Delivery requests the Trader offers. The game offers one once its villager's request is raised."
-msgstr "Richieste di consegna offerte dal mercante. Il gioco ne offre una quando la richiesta del suo abitante è aperta."
+msgid "Read only: the Trader offers a delivery request once its villager's request is raised, whatever the save holds; the save only keeps which requests got their NEW mark."
+msgstr "Sola lettura: il mercante offre una richiesta di consegna quando la richiesta del suo abitante è aperta, qualunque cosa contenga il salvataggio; questo tiene solo quali richieste hanno avuto il segno NEW."
 
 #: app/gui/src/views/unlocks_ui.rs
 msgid "Extra Hunter's Notes entries of the Elder Dragons and deviants. Unlocking one gives the monster's Notes page its NEW mark, as the game does."
