@@ -13,8 +13,10 @@ pub mod guildcard;
 pub mod items;
 pub mod mhxx;
 pub mod modfiles;
-// a copy kept as it is (modsave.rs): the repo it comes from formats at 120 columns
+// a copy kept as it is (modsave.rs): the repo it comes from formats at 120 columns and
+// lets these two lints pass
 #[rustfmt::skip]
+#[allow(clippy::type_complexity, clippy::needless_late_init)]
 pub mod modsave;
 pub mod monsters;
 pub mod options;
