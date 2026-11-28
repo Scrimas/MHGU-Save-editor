@@ -96,7 +96,7 @@ pub struct State {
 impl State {
     pub fn open(&mut self, path: &Path) -> Result<(), String> {
         self.version += 1;
-        let (save, loc, copies, mut de) = modfiles::open(path).map_err(|e| e.to_string())?;
+        let (save, loc, copies, mut de) = modfiles::open(path, &crate::assets::de_quests()).map_err(|e| e.to_string())?;
         // Android: the editor writes into the picked files only, it cannot add one beside them
         de.no_new_files = cfg!(target_os = "android");
         crate::assets::set_de(de.active());

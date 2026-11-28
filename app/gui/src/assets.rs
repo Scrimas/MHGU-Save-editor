@@ -76,6 +76,11 @@ pub fn de_on() -> bool {
     DE_ON.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// MHGU Definitive Edition's quest list, for its save files (modfiles).
+pub fn de_quests() -> Vec<mhgu_save::modsave::Quest> {
+    names().de_quests.iter().map(|&[index, id]| mhgu_save::modsave::Quest { index, id }).collect()
+}
+
 /// Whether item `id` is offered: the mod's items on the mod's saves only.
 pub fn item_offered(id: u16) -> bool {
     de_on() || names().de_items.binary_search(&id).is_err()
@@ -103,6 +108,10 @@ pub struct Names {
     /// ID order (tools/build_assets.py DE; none without).
     #[serde(default)]
     pub de_items: Vec<u16>,
+    /// [list index, quest ID] of the quest list entries that are the mod's, by which its
+    /// save files are split (the same release).
+    #[serde(default)]
+    pub de_quests: Vec<[u32; 2]>,
     /// Weapon class 0-14 -> pieces by equipment ID.
     #[serde(default)]
     pub weapons: HashMap<String, Vec<Piece>>,
