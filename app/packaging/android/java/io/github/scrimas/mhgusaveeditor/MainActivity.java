@@ -285,8 +285,9 @@ public class MainActivity extends NativeActivity {
         return last != null ? last : uri;
     }
 
-    // the save in a picked folder: "place\nsystem's URI\nsystem_backup's URI (or empty)", in
-    // the folder, its save_0, or save/save_0 (the Recomp's whole files folder picked)
+    // the save in a picked folder: "place\nsystem's URI\nsystem_backup's URI", then the URIs of
+    // MHGU Definitive Edition's mhgu_de_1.bin .. mhgu_de_3.bin (each empty when absent), in the
+    // folder, its save_0, or save/save_0 (the Recomp's whole files folder picked)
     public String findSave(String treeUri) {
         try {
             Uri tree = Uri.parse(treeUri);
@@ -303,9 +304,13 @@ public class MainActivity extends NativeActivity {
                 if (id == null) continue;
                 String sys = child(tree, id, "system", false);
                 if (sys == null) continue;
-                String bak = child(tree, id, "system_backup", false);
-                return place + "\n" + DocumentsContract.buildDocumentUriUsingTree(tree, sys) + "\n"
-                    + (bak == null ? "" : DocumentsContract.buildDocumentUriUsingTree(tree, bak).toString());
+                StringBuilder out = new StringBuilder(place).append('\n').append(DocumentsContract.buildDocumentUriUsingTree(tree, sys));
+                String[] more = {"system_backup", "mhgu_de_1.bin", "mhgu_de_2.bin", "mhgu_de_3.bin"};
+                for (String name : more) {
+                    String doc = child(tree, id, name, false);
+                    out.append('\n').append(doc == null ? "" : DocumentsContract.buildDocumentUriUsingTree(tree, doc).toString());
+                }
+                return out.toString();
             }
             return "!none";
         } catch (Exception e) {

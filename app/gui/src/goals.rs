@@ -88,7 +88,8 @@ fn card_names(m: gc::Map) -> &'static [String] {
 /// Item IDs the game can mark obtained and the asset pack names (none without it).
 fn real_items() -> impl Iterator<Item = u16> {
     let n = &assets::names().items;
-    (1..=items::OBTAINED_MAX_ID).filter(|&id| n.get(id as usize).is_some_and(|x| !x.is_empty() && x != "DUMMY" && x != "(None)" && !x.starts_with('-')))
+    (1..=items::OBTAINED_MAX_ID)
+        .filter(|&id| n.get(id as usize).is_some_and(|x| !x.is_empty() && x != "DUMMY" && x != "(None)" && !x.starts_with('-')) && assets::item_offered(id))
 }
 
 /// What a goal or bulk action would do to this save.

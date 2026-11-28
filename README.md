@@ -50,6 +50,11 @@ another emulator, add its folder in **Settings…** or use **Open save…** on i
 file (title ID `0100770008DD8000`, EU / western release). On Windows you can also drag
 the file onto the window.
 
+With **MHGU Definitive Edition** (core 3.0.0 and later), what the mod adds to a character is
+in `mhgu_de_1.bin` … `mhgu_de_3.bin` beside `system`. The editor reads and writes those
+files with the save, so the mod's items and gear show and can be edited; open the save from
+its folder (on Android, pick the folder) so they are found.
+
 **On Android**, with **MHGU Recomp**: set the Recomp's Save folder to a shared folder
 once (the Open page's **How to set it up** shows the steps), then pick that folder in the
 editor; it reads and writes the save there directly. Or **Export save** in the Recomp,

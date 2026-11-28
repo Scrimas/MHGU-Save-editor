@@ -306,12 +306,27 @@ pub fn refresh(ui: &AppWindow, st: &State) {
     // Android: the picked files, not the app's copy of them
     #[cfg(target_os = "android")]
     api.set_write_targets(strings(crate::android::source::targets()));
-    let warn: Vec<String> = doc.copies.iter().filter(|(_, c)| *c != store::CopyState::Same).map(|(p, c)| format!("{}: {:?}", p.display(), c)).collect();
-    api.set_warning(if warn.is_empty() {
-        "".into()
-    } else {
-        trf("These copies differ from the opened file and will be overwritten: {}", &[&warn.join("; ")]).into()
-    });
+    let differ: Vec<String> = doc.copies.iter().filter(|(_, c)| *c != store::CopyState::Same).map(|(p, c)| format!("{}: {:?}", p.display(), c)).collect();
+    let mut warn = vec![];
+    if !differ.is_empty() {
+        warn.push(trf("These copies differ from the opened file and will be overwritten: {}", &[&differ.join("; ")]));
+    }
+    for (k, c) in doc.de.chars.iter().enumerate() {
+        let f = mhgu_save::modfiles::file_name(k);
+        if c.damaged {
+            warn.push(trf(
+                "Character {}: {} is damaged or from a newer release of Definitive Edition. What it holds does not show, and the file is left as it is.",
+                &[&(k + 1), &f],
+            ));
+        }
+        if c.missing {
+            warn.push(trf(
+                "Character {}: what Definitive Edition adds is in {}, which is not beside the opened file. Open the save's folder to see it.",
+                &[&(k + 1), &f],
+            ));
+        }
+    }
+    api.set_warning(warn.join("\n").into());
 
     if !s.slot_used(st.slot) {
         return;

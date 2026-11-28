@@ -12,6 +12,10 @@ pub mod equipment;
 pub mod guildcard;
 pub mod items;
 pub mod mhxx;
+pub mod modfiles;
+// a copy kept as it is (modsave.rs): the repo it comes from formats at 120 columns
+#[rustfmt::skip]
+pub mod modsave;
 pub mod monsters;
 pub mod options;
 pub mod otomo;

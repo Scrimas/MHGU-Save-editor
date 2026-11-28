@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::{DiffRow, diff};
-use mhgu_save::Save;
+use mhgu_save::{Save, modfiles};
 
 /// A running emulator overwrites the save when it exits: Write and Restore wait for it.
 fn emulator_blocks(ui: &AppWindow) -> bool {
@@ -123,7 +123,7 @@ fn snapshot_on_open(ui: &AppWindow, st: &State) {
     if system::snapshots(&dir).iter().any(|x| x.time.date_naive() == now.date_naive()) {
         return;
     }
-    match store::snapshot(&doc.loc, &dir, &now.format(system::STAMP).to_string()) {
+    match modfiles::snapshot(&doc.loc, &dir, &now.format(system::STAMP).to_string()) {
         Ok(p) => {
             system::write_note(&p, "When the save was opened", &doc.loc);
             system::prune_snapshots(&dir, &p);
@@ -162,9 +162,9 @@ fn compare(ui: &AppWindow, st: &State, dir: &str, other: i32) {
     let snaps: Vec<SnapRow> = api.get_snapshots().iter().collect();
     let Some(me) = snaps.iter().position(|r| r.dir == dir) else { return };
     let read = |d: &str| -> Result<Save, String> {
+        // as the game sees it: with the Definitive Edition files the snapshot holds
         let p = store::snapshot_file(&doc.loc, Path::new(d));
-        let b = std::fs::read(&p).map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))?;
-        Save::from_bytes(b).map_err(|e| e.to_string())
+        modfiles::open(&p).map(|x| x.0).map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))
     };
     let other = usize::try_from(other).ok().filter(|&o| o < snaps.len() && o != me);
     let snap = |k: usize| trf("the snapshot from {}", &[&snaps[k].when]);
@@ -287,7 +287,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
         if snapshot {
             let now = chrono::Local::now();
             let stamp = now.format(system::STAMP).to_string();
-            match store::snapshot(&doc.loc, &system::snapshot_dir(&doc.loc), &stamp) {
+            match modfiles::snapshot(&doc.loc, &system::snapshot_dir(&doc.loc), &stamp) {
                 Ok(p) => {
                     system::write_note(&p, &format!("Before: {}", fmt::list(&titles, 3)), &doc.loc);
                     kept = Some((p, fmt::when(now), now.format("%H:%M").to_string()));
@@ -298,7 +298,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
                 }
             }
         }
-        let written = store::write_all(&mut doc.save, &mut doc.loc);
+        let written = modfiles::write(&mut doc.save, &mut doc.loc, &mut doc.de);
         // Android: the copy just written goes back into the picked files
         #[cfg(target_os = "android")]
         let written = written.and_then(|w| crate::android::source::push().map(|_| w).map_err(|e| mhgu_save::Error::Io(std::io::Error::other(e))));
@@ -382,14 +382,14 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
         }
         let when = fmt::when(snap.time);
         let stamp = chrono::Local::now().format(system::STAMP).to_string();
-        let kept = match store::snapshot(&loc, &system::snapshot_dir(&loc), &stamp) {
+        let kept = match modfiles::snapshot(&loc, &system::snapshot_dir(&loc), &stamp) {
             Ok(p) => {
                 system::write_note(&p, &format!("Before restoring the snapshot from {when}"), &loc);
                 p
             }
             Err(e) => return toast(&ui, trf("Snapshot failed, nothing restored: {}", &[&e]), true),
         };
-        let restored = store::restore(&loc, &dir);
+        let restored = modfiles::restore(&loc, &dir);
         #[cfg(target_os = "android")]
         let restored = restored.and_then(|r| crate::android::source::push().map(|_| r).map_err(|e| mhgu_save::Error::Io(std::io::Error::other(e))));
         match restored {

@@ -107,7 +107,7 @@ pub(super) fn picker(ui: &AppWindow) {
     let count = if n.items.is_empty() { 1900 } else { n.items.len() };
     for id in 1..count.min(items::MAX_ID as usize + 1) {
         let name = assets::item_name(id as u16);
-        if n.items.get(id).is_some_and(|x| x.is_empty() || x == "(None)" || x.starts_with('-')) {
+        if n.items.get(id).is_some_and(|x| x.is_empty() || x == "(None)" || x.starts_with('-')) || !assets::item_offered(id as u16) {
             continue;
         }
         if !f.is_empty() && !name.to_lowercase().contains(&f) && id.to_string() != f {

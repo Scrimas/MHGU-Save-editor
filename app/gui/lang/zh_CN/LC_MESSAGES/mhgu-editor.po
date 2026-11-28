@@ -5742,6 +5742,14 @@ msgid "From the 18 Deviants"
 msgstr "来自18种别名怪物"
 
 #: app/gui/src/views/fill_ui.rs
+msgid "Definitive Edition"
+msgstr "Definitive Edition"
+
+#: app/gui/src/views/fill_ui.rs
+msgid "Materials and decorations the mod adds"
+msgstr "此模组新增的素材与装饰品"
+
+#: app/gui/src/views/fill_ui.rs
 msgid "Ore and crystals"
 msgstr "矿石与结晶"
 
@@ -5985,6 +5993,16 @@ msgstr "重新加载"
 #: app/gui/src/views/mod.rs
 msgid "These copies differ from the opened file and will be overwritten: {}"
 msgstr "这些副本与已打开的文件不同，将被覆盖：{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/mod.rs
+msgid "Character {}: {} is damaged or from a newer release of Definitive Edition. What it holds does not show, and the file is left as it is."
+msgstr "角色{}：{} 已损坏或来自较新版本的 Definitive Edition。其内容不会显示，文件保持原样。"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/mod.rs
+msgid "Character {}: what Definitive Edition adds is in {}, which is not beside the opened file. Open the save's folder to see it."
+msgstr "角色{}：Definitive Edition 新增的内容位于 {}，但它不在已打开的文件旁。请打开存档所在的文件夹以查看。"
 
 #: app/gui/src/views/mod.rs
 msgid "Nothing staged"

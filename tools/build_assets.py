@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Build the save editor's game-asset pack from a RomFS dump. Pure stdlib.
 
-    build_assets.py [ROMFS] [OUT] [UPDATE]
+    build_assets.py [ROMFS] [OUT] [UPDATE] [DE]
     ROMFS  plain base-game RomFS image (default scratch/base_romfs.bin)
     OUT    output folder (default app/assets/gen; gitignored, never commit it:
            it holds Capcom's icons and text)
     UPDATE folder holding the 1.4 update's RomFS files extracted loose (nativeNX/...;
            default scratch/rom): the Chinese text, which only the update has
+    DE     the items and gear a MHGU Definitive Edition release adds (that repo's
+           tools/editor_export.py RELEASE): added to the tables and texts below, so
+           its IDs are named like GU's; marked as the mod's (de_items, a piece's
+           "de"), which the editor offers on the mod's saves only
 
 Writes:
   names.json       item, equipment, skill, monster, Palico support move and skill names; Guild
@@ -33,6 +37,35 @@ Where things are (all CONFIRMED visually or against a real save unless noted):
 Tables the game builds in code (EXE, v1.4 main) are copied below with their addresses.
 """
 import csv, glob, json, os, re, struct, sys, zlib
+
+# the Definitive Edition export (DE above); empty: GU's own tables only
+DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}}
+
+
+def de_tables(res):
+    """The mod's records appended to GU's tables `res` (path -> table file); returns
+    GU's own record count of each table it grew."""
+    gu = {}
+    for path, blocks in DE['tables'].items():
+        d = bytearray(res[path])
+        n = struct.unpack_from('<I', d, 4)[0]
+        gu[path] = n
+        for base, size, h in blocks:
+            # the module appends a block only to a table holding exactly `base` records
+            assert base == n and (len(d) - 8) == n * size, (path, base, n, size, len(d))
+            d += bytes.fromhex(h)
+            n += len(h) // 2 // size
+        struct.pack_into('<I', d, 4, n)
+        res[path] = bytes(d)
+    return gu
+
+
+def de_text(strs, name, lang):
+    """GMD strings `strs` of text `name` in game language `lang` with the mod's appended"""
+    for base, text in DE['texts'].get(name, []):
+        assert len(strs) == base, (name, lang, len(strs), base)
+        strs = strs + text[DE['langs'].index(lang)]
+    return strs
 
 # ---------------------------------------------------------------- containers
 class RomFS:
@@ -218,12 +251,15 @@ def item_rect(icon):
     return ITEM_ICON_EXTRA[icon - 95] if icon - 95 < len(ITEM_ICON_EXTRA) else (288, 608)
 
 
-def main(romfs, out, update):
+def main(romfs, out, update, de=None):
+    if de:
+        DE.update(json.load(open(de, encoding='utf-8')))
     R = RomFS(romfs)
     for sub in ('monsters', 'awards'):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
     P = lambda *a: os.path.join(out, *a)
     res = arc(R.read('/nativeNX/loc/arc/resident.arc'))
+    gu = de_tables(res)
     reng = arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
     T = '/nativeNX/eng/GUI/99_texture/'
     tex = lambda n: tex_decode(R.read(T + n + '.tex'))
@@ -238,7 +274,7 @@ def main(romfs, out, update):
     # items: itemData 44-B records (+4 type, +5 rarity - 1, +6 pouch carry limit, +0x10 icon,
     # +0x11 colour). Carry: Potion 10, Max Potion 2, Ancient Potion 1, Pierce S Lv1 60, Crag S 9
     tex('HD_cmn_icon_GSM_NOMIP').save(P('items.png'))
-    inames = gmd(reng['eng\\table\\itemData_eng'])[0::2]
+    inames = de_text(gmd(reng['eng\\table\\itemData_eng']), 'itemData', 'eng')[0::2]
     d = res['table\\itemData']; n = struct.unpack_from('<I', d, 4)[0]
     names['items'] = [inames[i] if i < len(inames) else '' for i in range(n)]
     names['item_icons'] = {}
@@ -247,6 +283,13 @@ def main(romfs, out, update):
         r = d[8 + i * 44:8 + i * 44 + 44]
         names['item_icons'][str(i)] = [r[0x10], r[0x11] % 17, r[5] + 1]
         names['item_carry'].append(r[6])
+    # GU's DUMMY slots the mod fills (its items.c: carry 99)
+    for it in DE['items']:
+        names['items'][it['id']] = it['names'][0]
+        names['item_icons'][str(it['id'])] = [it['icon'], it['colour'] % 17, it['rarity']]
+        names['item_carry'][it['id']] = 99
+    names['de_items'] = sorted([it['id'] for it in DE['items']] + list(range(gu.get('table\\itemData', n), n)))
+    names['de_release'] = DE['release']
     names['palette'] = [rgb(c) for c in PALETTE]
     names['rarity_colors'] = [[200, 200, 200]] + [rgb(c) for c in RARITY]     # index = rarity
     names['icon_rects'] = [list(item_rect(k)) for k in range(107)]
@@ -260,7 +303,7 @@ def main(romfs, out, update):
     for w in [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14]:
         cls = w
         b = res['table\\weapon%02dBaseData' % w]; cnt = struct.unpack_from('<I', b, 4)[0]; st = (len(b) - 8) // cnt
-        nm = gmd(reng['eng\\table\\weapon%02dMsgData_eng' % w])[0::2]
+        nm = de_text(gmd(reng['eng\\table\\weapon%02dMsgData_eng' % w]), 'weapon%02dMsgData' % w, 'eng')[0::2]
         # decoration slots per level: weaponNNLevelData records (stride per class), +4 weapon
         # ID, +5 level, last byte slots. DERIVED: every decorated weapon of 79 saves fits,
         # Dual Blades and Gunlance ones exactly
@@ -281,7 +324,7 @@ def main(romfs, out, update):
     # (every decorated armor piece of 79 saves fills them exactly; CONFIRMED in game
     # 2026-10-16 on five pieces of 1-3 slots)
     a = res['table\\armorSeriesData']; cnt = struct.unpack_from('<I', a, 4)[0]
-    an = gmd(reng['eng\\table\\armorSeriesData_eng'])
+    an = de_text(gmd(reng['eng\\table\\armorSeriesData_eng']), 'armorSeriesData', 'eng')
     names['armor'] = {}
     for p in range(5):
         names['armor'][str(p + 1)] = [
@@ -290,6 +333,15 @@ def main(romfs, out, update):
              'blade': 1 if p == 0 else a[8 + k * 127 + 15], 'gunner': 1 if p == 0 else a[8 + k * 127 + 16],
              'slots': a[8 + k * 127 + 108 + p]}
             for k in range(cnt) if a[8 + k * 127 + 6 + p]]
+    # the mod's pieces: past GU's own records
+    for cls, pieces in names['weapons'].items():
+        for p in pieces:
+            if p['id'] >= gu.get('table\\weapon%02dBaseData' % int(cls), 1 << 30):
+                p['de'] = True
+    for pieces in names['armor'].values():
+        for p in pieces:
+            if p['id'] >= gu.get('table\\armorSeriesData', 1 << 30):
+                p['de'] = True
     # decorations: decoData 5-B records [size, skill, points, skill, points], record k =
     # item 2638 + k (sizes match every "Jwl N" name). DERIVED
     dd = res['table\\decoData']
@@ -426,12 +478,14 @@ def text(R, r, lang, eng=None):
       gc_words, gc_links, gc_scenes, gc_poses   lists by ID (guild_card)
       lab, songs, supply, pet_costumes, gallery, tips   lists by bit (unlock_names)
       quest_text, stages   by quest / stage ID (quest_text)"""
-    g = lambda n: gmd(r['%s\\%s_%s' % (lang, n, lang)])
+    g = lambda n: de_text(gmd(r['%s\\%s_%s' % (lang, n, lang)]), n.split('\\')[-1], lang)
     out = {'items': g('table\\itemData')[0::2], 'skills': g('table\\skillTypeData')[0::2],
            'skill_names': g('table\\skillData')[0::2],
            'support_moves': g('otomo\\support\\spt_act_base')[0::2], 'palico_skills': g('table\\ot_skl')[0::2],
            'palico_coats': g('table\\OtMenuMsg')[17:24],
            'monsters': g('GUI\\06_msg\\monsterName')[:137]}
+    for it in DE['items']:
+        out['items'][it['id']] = it['names'][DE['langs'].index(lang)]
     out.update(guild_card(R, lang))
     out.update(unlock_names(R, lang))
     out.update(quest_text(R, lang))
@@ -461,7 +515,8 @@ def text(R, r, lang, eng=None):
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
     a = sys.argv[1:]
-    if len(a) > 3 or a[:1] in (['-h'], ['--help']): sys.exit(__doc__)
+    if len(a) > 4 or a[:1] in (['-h'], ['--help']): sys.exit(__doc__)
     main(a[0] if a else os.path.join(here, '..', 'scratch', 'base_romfs.bin'),
          a[1] if len(a) > 1 else os.path.join(here, '..', 'app', 'assets', 'gen'),
-         a[2] if len(a) > 2 else os.path.join(here, '..', 'scratch', 'rom'))
+         a[2] if len(a) > 2 else os.path.join(here, '..', 'scratch', 'rom'),
+         a[3] if len(a) > 3 else None)
