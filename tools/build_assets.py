@@ -10,7 +10,8 @@
     DE     the items and gear a MHGU Definitive Edition release adds (that repo's
            tools/editor_export.py RELEASE): added to the tables and texts below, so
            its IDs are named like GU's; marked as the mod's (de_items, a piece's
-           "de"), which the editor offers on the mod's saves only
+           "de"), which the editor offers on the mod's saves only; de_quests, the
+           release's quest list its save files split by
 
 Writes:
   names.json       item, equipment, skill, monster, Palico support move and skill names; Guild
@@ -39,7 +40,7 @@ Tables the game builds in code (EXE, v1.4 main) are copied below with their addr
 import csv, glob, json, os, re, struct, sys, zlib
 
 # the Definitive Edition export (DE above); empty: GU's own tables only
-DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}}
+DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}, 'quests': []}
 
 
 def de_tables(res):
@@ -290,6 +291,8 @@ def main(romfs, out, update, de=None):
         names['item_carry'][it['id']] = 99
     names['de_items'] = sorted([it['id'] for it in DE['items']] + list(range(gu.get('table\\itemData', n), n)))
     names['de_release'] = DE['release']
+    # the quest list entries that are the mod's: its save files split by them
+    names['de_quests'] = DE['quests']
     names['palette'] = [rgb(c) for c in PALETTE]
     names['rarity_colors'] = [[200, 200, 200]] + [rgb(c) for c in RARITY]     # index = rarity
     names['icon_rects'] = [list(item_rect(k)) for k in range(107)]

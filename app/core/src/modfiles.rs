@@ -5,9 +5,11 @@
 //! shows every character as the game sees it, `write` splits it out again as the mod's installer does (modsave.rs is
 //! a copy of its code).
 //!
-//! The mod's quest list is not known here (it ships with each release): merged and split without it, the file's
-//! quest records go back to it untouched, and quest bits a character still holds in GU's slot stay there until the
-//! game's next save splits them.
+//! The mod's quest list (the list entries that are its own) comes with each of its releases: the caller passes the
+//! one it knows (the editor's asset pack: the release its names come from), and only the split uses it, as the game
+//! does, so that a hunt of the mod's quests on the Guild Card leaves GU's slot too. The merge goes without it: the
+//! mod's quests never show among GU's (their records go back to the file untouched). Nor do quest bits make a save the
+//! mod's: some of its quests reuse list slots of GU event quests, which a player without the mod clears too.
 
 use crate::modsave as ms;
 use crate::save::{Error, Save};
@@ -43,6 +45,8 @@ pub struct ModFiles {
     /// No file can be created beside the save (an Android pick): a character without one is written as it is, and
     /// the game splits it at its next save.
     pub no_new_files: bool,
+    /// the mod's quest list the files are split by
+    quests: Vec<ms::Quest>,
 }
 
 impl ModFiles {
@@ -61,10 +65,10 @@ impl ModFiles {
 /// `store::open`, with each character's file merged in when the game would merge it: the character links to it, or
 /// has no link and holds the mod's things (a restored backup). A "full" character (its last file write failed) and
 /// another character's file are not merged.
-pub fn open(path: &Path) -> Result<(Save, Location, Copies, ModFiles), Error> {
+pub fn open(path: &Path, quests: &[ms::Quest]) -> Result<(Save, Location, Copies, ModFiles), Error> {
     let (mut save, loc, copies) = store::open(path)?;
     let dir = path.parent().unwrap_or(Path::new(""));
-    let mut m = ModFiles::default();
+    let mut m = ModFiles { quests: quests.to_vec(), ..Default::default() };
     for (k, c) in m.chars.iter_mut().enumerate() {
         if !save.slot_used(k) {
             continue;
@@ -137,8 +141,9 @@ fn links(save: &Save, m: &ModFiles) -> [(u32, u32); 3] {
 /// Writes the save as the game leaves it: every character whose file was merged, or that holds the mod's things, is
 /// split into its file, written into every copy's folder before GU's files (`store::write_all`; the mod's files are
 /// put back when that fails). A character whose file is damaged is written as it is, its file left alone; so is one
-/// without a file when `no_new_files`. `save` keeps every character merged. Returns the files written.
-pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<Vec<PathBuf>, Error> {
+/// without a file when `no_new_files`. `save` keeps every character merged. Returns the files written and, of them, the
+/// mod files that did not exist before (they have to travel with the save from now on).
+pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<(Vec<PathBuf>, Vec<PathBuf>), Error> {
     if let Some(p) = store::changed_on_disk(loc) {
         return Err(Error::ChangedOnDisk(p));
     }
@@ -152,7 +157,7 @@ pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<Ve
             continue;
         }
         let (id, generation) = links[k];
-        match ms::split(&mut slot, &[], id, generation, &m.chars[k].aside, ms::FILE_SIZE, true) {
+        match ms::split(&mut slot, &m.quests, id, generation, &m.chars[k].aside, ms::FILE_SIZE, true) {
             Some((f, _)) => files.push((k, f)),
             // the hunter holds an added weapon and the box has no vanilla weapon or empty entry to swap in: GU's slot
             // keeps everything and says so, its file stays as it is (the game does the same)
@@ -195,8 +200,9 @@ pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<Ve
         c.header = ms::parse(f);
         c.merged = true;
     }
+    let created = was.iter().filter(|(_, b)| b.is_none()).map(|(p, _)| p.clone()).collect();
     written.extend(was.into_iter().map(|(p, _)| p));
-    Ok(written)
+    Ok((written, created))
 }
 
 /// `store::snapshot`, the mod's files of each copy beside GU's (`0/mhgu_de_1.bin` ...).
@@ -279,7 +285,7 @@ mod tests {
     #[test]
     fn a_split_character_opens_merged_and_is_split_again_on_write() {
         let dir = folder("split", true);
-        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system")).unwrap();
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &[]).unwrap();
         let base = s.base(0);
         assert!(m.chars[0].merged && m.active());
         assert_eq!(items::get(&s, base, Store::Box, 1), ADDED, "the mod's item shows");
@@ -307,10 +313,11 @@ mod tests {
     #[test]
     fn a_character_holding_the_mods_things_without_a_file_is_split_on_write() {
         let dir = folder("held", false);
-        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system")).unwrap();
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &[]).unwrap();
         let base = s.base(0);
         assert!(m.chars[0].held && !m.chars[0].merged && m.active());
-        write(&mut s, &mut loc, &mut m).unwrap();
+        let (_, created) = write(&mut s, &mut loc, &mut m).unwrap();
+        assert_eq!(created, [dir.join("0").join(file_name(0)), dir.join("1").join(file_name(0))], "new files are named");
         for c in ["0", "1"] {
             let gu = on_disk(&dir, c);
             assert_eq!(items::get(&gu, base, Store::Box, 1), Stack::default(), "{c}");
@@ -324,7 +331,7 @@ mod tests {
     #[test]
     fn a_copied_character_gets_a_file_and_link_of_its_own() {
         let dir = folder("copy", true);
-        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system")).unwrap();
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &[]).unwrap();
         let (b0, b1) = (s.base(0), s.base(1));
         let slot = s.get(b0, ms::SLOT_SIZE).to_vec();
         s.put(b1, &slot);
@@ -340,13 +347,53 @@ mod tests {
     }
 
     #[test]
+    fn the_mods_quests_in_the_card_history_go_to_its_file() {
+        const CARD_HISTORY_QUEST: usize = 0xC7AD5 + 6;
+        let q = [ms::Quest { index: 1509, id: 11491 }];
+        let dir = folder("quests", true);
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &q).unwrap();
+        let base = s.base(0);
+        // a hunt of the mod's quest, as the game records it on the card
+        s.set_u16(base + CARD_HISTORY_QUEST, 11491);
+        write(&mut s, &mut loc, &mut m).unwrap();
+        assert_eq!(on_disk(&dir, "0").u16(base + CARD_HISTORY_QUEST), 0, "GU's slot holds no quest of the mod's");
+        assert_eq!(s.u16(base + CARD_HISTORY_QUEST), 11491, "the open save still shows it");
+        let (s, ..) = open(&dir.join("0/system"), &q).unwrap();
+        assert_eq!(s.u16(base + CARD_HISTORY_QUEST), 11491, "and it comes back from the file");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_save_without_the_mod_stays_one_with_a_cleared_quest_on_its_list() {
+        const CLEARED: usize = 0x2C77;
+        let q = [ms::Quest { index: 1509, id: 11491 }];
+        let dir = folder("vanilla", false);
+        // no added item, a quest cleared at a list index the mod uses (as an event quest it shares one)
+        for c in ["0", "1"] {
+            let mut s = on_disk(&dir, c);
+            let base = s.base(0);
+            items::set(&mut s, base, Store::Box, 1, Stack::default());
+            s.set_bit(base + CLEARED, 1509, true);
+            for f in store::FILES {
+                fs::write(dir.join(c).join(f), s.bytes()).unwrap();
+            }
+        }
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &q).unwrap();
+        assert!(!m.active(), "not the mod's: nothing of it is offered");
+        let (_, created) = write(&mut s, &mut loc, &mut m).unwrap();
+        assert!(created.is_empty() && !dir.join("0").join(file_name(0)).exists());
+        assert!(on_disk(&dir, "0").bit(s.base(0) + CLEARED, 1509), "the quest stays cleared in GU's slot");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn a_damaged_file_is_neither_merged_nor_written() {
         let dir = folder("damaged", true);
         let p = dir.join("0").join(file_name(0));
         let mut f = fs::read(&p).unwrap();
         f[40] ^= 1;
         fs::write(&p, &f).unwrap();
-        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system")).unwrap();
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &[]).unwrap();
         assert!(m.chars[0].damaged && !m.chars[0].merged);
         assert_eq!(items::get(&s, s.base(0), Store::Box, 1), Stack::default());
         write(&mut s, &mut loc, &mut m).unwrap();

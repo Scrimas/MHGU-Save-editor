@@ -164,7 +164,7 @@ fn compare(ui: &AppWindow, st: &State, dir: &str, other: i32) {
     let read = |d: &str| -> Result<Save, String> {
         // as the game sees it: with the Definitive Edition files the snapshot holds
         let p = store::snapshot_file(&doc.loc, Path::new(d));
-        modfiles::open(&p).map(|x| x.0).map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))
+        modfiles::open(&p, &assets::de_quests()).map(|x| x.0).map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))
     };
     let other = usize::try_from(other).ok().filter(|&o| o < snaps.len() && o != me);
     let snap = |k: usize| trf("the snapshot from {}", &[&snaps[k].when]);
@@ -303,8 +303,17 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
         #[cfg(target_os = "android")]
         let written = written.and_then(|w| crate::android::source::push().map(|_| w).map_err(|e| mhgu_save::Error::Io(std::io::Error::other(e))));
         match written {
-            Ok(_) => {
+            Ok((_, created)) => {
                 s.written();
+                // a Definitive Edition file the save did not have: from now on it goes wherever the save goes
+                let mut names: Vec<String> = created.iter().filter_map(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).collect();
+                names.sort();
+                names.dedup();
+                let new = match names.is_empty() {
+                    true => String::new(),
+                    false => trf("Definitive Edition files written for the first time: {}. Keep them with the save when you move it.", &[&names.join(", ")]),
+                };
+                let with_new = |sub: String| if new.is_empty() { sub } else { format!("{sub} · {new}") };
                 if let Some((p, ..)) = &kept {
                     system::prune_snapshots(p.parent().unwrap(), p);
                 }
@@ -312,17 +321,18 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
                 match kept {
                     // taken just now: its time says enough
                     Some((p, when, time)) => {
-                        let sub = match tool {
+                        let sub = with_new(match tool {
                             Some(t) => trf("Snapshot from {} kept · restore the backup on the Switch with {}", &[&time, &t]),
                             None => trf("Snapshot from {} kept", &[&time]),
-                        };
+                        });
                         let msg = trn("Wrote {n} change", "Wrote {n} changes", n as i64, &[]);
                         toast_full(&ui, msg, &sub, tr("Restore…"), ToastAct::Restore(p, when), false)
                     }
                     None => {
                         let msg = trn("Wrote {n} change (no snapshot)", "Wrote {n} changes (no snapshot)", n as i64, &[]);
                         match tool {
-                            Some(t) => toast_full(&ui, msg, &trf("Restore the backup on the Switch with {}", &[&t]), "", ToastAct::None, false),
+                            Some(t) => toast_full(&ui, msg, &with_new(trf("Restore the backup on the Switch with {}", &[&t])), "", ToastAct::None, false),
+                            None if !new.is_empty() => toast_full(&ui, msg, &new, "", ToastAct::None, false),
                             None => toast(&ui, msg, false),
                         }
                     }
