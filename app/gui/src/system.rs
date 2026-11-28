@@ -45,6 +45,16 @@ fn yuzu_roots() -> Vec<PathBuf> {
     v
 }
 
+/// MHGU PC Recomp keeps its saves in `<home>/save/save_<n>/`: `<home>` is $MHGU_HOME when
+/// set, else `<data>/MHGURecomp` (Linux ~/.local/share, where the Arch package puts it).
+fn recomp_roots() -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = std::env::var_os("MHGU_HOME").filter(|h| !h.is_empty()).map(PathBuf::from).into_iter().collect();
+    if let Some(d) = dirs::data_dir() {
+        v.push(d.join("MHGURecomp"));
+    }
+    v
+}
+
 fn is_save(p: &std::path::Path) -> bool {
     p.metadata().is_ok_and(|m| m.is_file() && m.len() == FILE_SIZE as u64)
 }
@@ -107,9 +117,9 @@ pub fn console_backup(save: &std::path::Path) -> Option<&'static str> {
     }
 }
 
-/// Ryujinx's `bis/user/save/<id>/0/system` and the yuzu family's saves (files of the
-/// right size), JKSV and Checkpoint backups on a mounted SD card, then the `system`
-/// files found in the folders added in Settings.
+/// Ryujinx's `bis/user/save/<id>/0/system`, the yuzu family's and MHGU PC Recomp's saves
+/// (files of the right size), JKSV and Checkpoint backups on a mounted SD card, then the
+/// `system` files found in the folders added in Settings.
 pub fn detect_saves() -> Vec<PathBuf> {
     let mut out = vec![];
     for r in ryujinx_roots() {
@@ -122,6 +132,13 @@ pub fn detect_saves() -> Vec<PathBuf> {
     }
     for r in yuzu_roots() {
         for p in yuzu_saves(&r) {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        }
+    }
+    for r in recomp_roots() {
+        for p in sorted_dirs(&r.join("save")).into_iter().map(|d| d.join("system")).filter(|p| is_save(p)) {
             if !out.contains(&p) {
                 out.push(p);
             }
@@ -195,7 +212,7 @@ fn find_saves(root: &std::path::Path) -> Vec<PathBuf> {
     out
 }
 
-pub const EMULATORS: [&str; 8] = ["ryujinx", "ryubing", "yuzu", "suyu", "sudachi", "citron", "eden", "torzu"];
+pub const EMULATORS: [&str; 9] = ["ryujinx", "ryubing", "yuzu", "suyu", "sudachi", "citron", "eden", "torzu", "mhgurecomp"];
 
 /// Names of running Switch emulators: the built-in ones and those added in Settings.
 pub fn running_emulators() -> Vec<String> {
@@ -277,11 +294,16 @@ pub fn prune_snapshots(root: &std::path::Path, keep: &std::path::Path) -> usize 
 /// Snapshot folder names.
 pub const STAMP: &str = "%Y-%m-%d_%H%M%S";
 
-/// The emulator whose folder holds the save: "Ryujinx" for a Ryujinx folder, a yuzu-family
-/// name when a folder of the path is named like that emulator's data folder.
+/// The emulator whose folder holds the save: "Ryujinx" for a Ryujinx folder, "MHGU Recomp"
+/// for the Recomp's, a yuzu-family name when a folder of the path is named like that
+/// emulator's data folder.
 pub fn known_emulator(save: &std::path::Path) -> Option<&'static str> {
-    if save.to_string_lossy().to_lowercase().contains("ryujinx") {
+    let p = save.to_string_lossy().to_lowercase();
+    if p.contains("ryujinx") {
         return Some("Ryujinx");
+    }
+    if p.contains("mhgurecomp") {
+        return Some("MHGU Recomp");
     }
     save.components().find_map(|c| YUZU_FORKS.iter().find(|(n, _)| c.as_os_str().to_string_lossy().eq_ignore_ascii_case(n)).map(|(_, shown)| *shown))
 }

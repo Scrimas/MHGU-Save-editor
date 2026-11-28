@@ -44,8 +44,9 @@ Derived; the third fixes bugs.
 
 ## Opening your save
 
-Saves are found automatically for **Ryujinx** and for **yuzu** and its forks (suyu,
-Sudachi, Citron, Eden, torzu), Flatpak installs included. For a portable install or
+Saves are found automatically for **Ryujinx**, for **yuzu** and its forks (suyu,
+Sudachi, Citron, Eden, torzu), Flatpak installs included, and for **MHGU PC Recomp** in
+`$MHGU_HOME` or `~/.local/share/MHGURecomp`. For a portable install or
 another emulator, add its folder in **Settings…** or use **Open save…** on its `system`
 file (title ID `0100770008DD8000`, EU / western release). On Windows you can also drag
 the file onto the window.
