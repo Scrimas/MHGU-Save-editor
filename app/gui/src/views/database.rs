@@ -118,12 +118,12 @@ const EQUIP_LINK: usize = 10000;
 fn equip_pieces(k: EquipKind) -> Vec<(u16, String, u32)> {
     let n = assets::names();
     let real = |v: Option<&'static Vec<assets::Piece>>| {
-        v.map_or(&[][..], Vec::as_slice).iter().filter(|p| p.is_real()).map(|p| (p.id as u16, p.name.clone(), p.rarity)).collect()
+        v.map_or(&[][..], Vec::as_slice).iter().filter(|p| p.offered()).map(|p| (p.id as u16, p.name.clone(), p.rarity)).collect()
     };
     match k {
         EquipKind::Weapon(c) => real(n.weapons.get(&c.to_string())),
         EquipKind::Armor(p) => real(n.armor.get(&p.to_string())),
-        EquipKind::Deco => n.decos.iter().map(|d| (d[0], assets::item_name(d[0]), 0)).collect(),
+        EquipKind::Deco => n.decos.iter().filter(|d| assets::item_offered(d[0])).map(|d| (d[0], assets::item_name(d[0]), 0)).collect(),
     }
 }
 
@@ -626,7 +626,9 @@ fn items_tab(ui: &AppWindow, st: &State) {
     let n = assets::names();
     let have = box_counts(st);
     let rows: Vec<DbRow> = (1..n.items.len().min(items::MAX_ID as usize + 1))
-        .filter(|&id| !n.items[id].is_empty() && n.items[id] != "(None)" && n.items[id] != "DUMMY" && !n.items[id].starts_with('-'))
+        .filter(|&id| {
+            !n.items[id].is_empty() && n.items[id] != "(None)" && n.items[id] != "DUMMY" && !n.items[id].starts_with('-') && assets::item_offered(id as u16)
+        })
         .filter(|id| !in_box || have.contains_key(&(*id as u16)))
         .filter_map(|id| {
             let name = assets::item_name(id as u16);

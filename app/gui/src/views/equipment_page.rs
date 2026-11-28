@@ -40,7 +40,7 @@ pub(super) fn equip_picker(ui: &AppWindow, st: &State) {
     let f = view(|v| v.equip_search.to_lowercase());
     let v: Vec<PickItem> = pieces(owner, k)
         .iter()
-        .filter(|p| p.is_real())
+        .filter(|p| p.offered())
         .filter(|p| !transmog || own.is_some_and(|o| transmog_fits(o, p, gender) && o.id != p.id))
         .filter(|p| f.is_empty() || p.id.to_string() == f || [&p.name].into_iter().chain(&p.names).any(|n| n.to_lowercase().contains(&f)))
         .map(|p| {
@@ -84,6 +84,7 @@ pub(super) fn deco_picker(ui: &AppWindow, st: &State, search: &str) {
     let mut v: Vec<PickItem> = assets::names()
         .decos
         .iter()
+        .filter(|d| assets::item_offered(d[0]))
         .map(|d| (d[0], d[1], assets::item_name(d[0])))
         .filter(|(_, _, n)| f.is_empty() || n.to_lowercase().contains(&f))
         .map(|(id, size, name)| {

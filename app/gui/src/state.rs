@@ -7,7 +7,8 @@
 
 use crate::targets::Target;
 use mhgu_save::Save;
-use mhgu_save::store::{self, CopyState, Location};
+use mhgu_save::modfiles::{self, ModFiles};
+use mhgu_save::store::{CopyState, Location};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -63,6 +64,8 @@ pub struct Doc {
     pub orig: Save,
     pub loc: Location,
     pub copies: Vec<(PathBuf, CopyState)>,
+    /// MHGU Definitive Edition's files of its characters, merged into `save`.
+    pub de: ModFiles,
 }
 
 /// The byte at each address as edit `k` found it: the file's, or the last earlier edit's.
@@ -93,10 +96,13 @@ pub struct State {
 impl State {
     pub fn open(&mut self, path: &Path) -> Result<(), String> {
         self.version += 1;
-        let (save, loc, copies) = store::open(path).map_err(|e| e.to_string())?;
+        let (save, loc, copies, mut de) = modfiles::open(path).map_err(|e| e.to_string())?;
+        // Android: the editor writes into the picked files only, it cannot add one beside them
+        de.no_new_files = cfg!(target_os = "android");
+        crate::assets::set_de(de.active());
         self.slot = (0..3).find(|&s| save.slot_used(s)).unwrap_or(0);
         let orig = save.clone();
-        self.doc = Some(Doc { save, orig, loc, copies });
+        self.doc = Some(Doc { save, orig, loc, copies, de });
         self.ops.clear();
         self.redo.clear();
         self.undone = None;
@@ -345,6 +351,7 @@ mod tests {
     use super::*;
     use mhgu_save::character::{self, FUNDS};
     use mhgu_save::save::FILE_SIZE;
+    use mhgu_save::store;
 
     /// A save folder with characters in slots 1 and 2, slot 3 empty.
     fn fake(name: &str) -> PathBuf {

@@ -5799,6 +5799,14 @@ msgid "From the 18 Deviants"
 msgstr "Dai 18 devianti"
 
 #: app/gui/src/views/fill_ui.rs
+msgid "Definitive Edition"
+msgstr "Definitive Edition"
+
+#: app/gui/src/views/fill_ui.rs
+msgid "Materials and decorations the mod adds"
+msgstr "Materiali e decorazioni aggiunti dalla mod"
+
+#: app/gui/src/views/fill_ui.rs
 msgid "Ore and crystals"
 msgstr "Minerali e cristalli"
 
@@ -6047,6 +6055,16 @@ msgstr "Ricarica"
 #: app/gui/src/views/mod.rs
 msgid "These copies differ from the opened file and will be overwritten: {}"
 msgstr "Queste copie differiscono dal file aperto e verranno sovrascritte: {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/mod.rs
+msgid "Character {}: {} is damaged or from a newer release of Definitive Edition. What it holds does not show, and the file is left as it is."
+msgstr "Personaggio {}: {} è danneggiato o proviene da una versione più recente di Definitive Edition. Il suo contenuto non viene mostrato e il file resta com'è."
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/mod.rs
+msgid "Character {}: what Definitive Edition adds is in {}, which is not beside the opened file. Open the save's folder to see it."
+msgstr "Personaggio {}: ciò che aggiunge Definitive Edition è in {}, che non si trova accanto al file aperto. Apri la cartella del salvataggio per vederlo."
 
 #: app/gui/src/views/mod.rs
 msgid "Nothing staged"

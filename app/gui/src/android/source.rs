@@ -109,32 +109,52 @@ pub fn show_recent(ui: &AppWindow) {
     ui.global::<Api>().set_recent(model(rows));
 }
 
-/// The picked files Write puts the save into.
+/// The picked files Write puts the save into (not the mod's: they hold other data).
 pub fn targets() -> Vec<String> {
-    OPEN.with_borrow(|o| o.as_ref().map(|o| o.src.files.iter().map(|f| f.name.clone()).collect())).unwrap_or_default()
+    OPEN.with_borrow(|o| {
+        o.as_ref().map(|o| o.src.files.iter().filter(|f| mhgu_save::store::FILES.contains(&f.local.as_str())).map(|f| f.name.clone()).collect())
+    })
+    .unwrap_or_default()
 }
 
-/// The save in a picked folder: its system and system_backup.
+/// The names a save's files keep in the work folder, after `system`: its backup and MHGU
+/// Definitive Edition's files.
+fn others() -> Vec<String> {
+    std::iter::once("system_backup".to_string()).chain((0..3).map(mhgu_save::modfiles::file_name)).collect()
+}
+
+/// The save in a picked folder: its system, system_backup and the mod's files.
 fn resolve(tree: &str) -> Result<Source, String> {
-    let (label, sys, bak) = super::find_save(tree)
+    let (label, sys, more) = super::find_save(tree)
         .map_err(|e| if e == "none" { tr("No MHGU save in that folder: it has no system file, in it or in save_0 inside it.").to_string() } else { e })?;
     let mut files = vec![File { uri: sys, name: format!("{label}/system"), local: "system".into() }];
-    if !bak.is_empty() {
-        files.push(File { uri: bak, name: format!("{label}/system_backup"), local: "system_backup".into() });
+    for (uri, n) in more.into_iter().zip(others()).filter(|(u, _)| !u.is_empty()) {
+        files.push(File { uri, name: format!("{label}/{n}"), local: n });
     }
     Ok(Source { id: id_of(tree), label, tree: Some(tree.to_string()), files, opened: 0 })
 }
 
 /// Files picked with the document picker: the one whose name says backup is the backup,
-/// the first other one is the save.
+/// MHGU Definitive Edition's go by their names, the first other one is the save.
 fn from_files(uris: &[String]) -> Result<Source, String> {
     let named: Vec<(String, String)> = uris.iter().map(|u| (u.clone(), super::display_name(u))).collect();
-    let main = named.iter().find(|(_, n)| !n.to_lowercase().contains("backup")).or(named.first()).cloned().ok_or_else(|| tr("No file picked").to_string())?;
+    let de = |n: &str| (0..3).map(mhgu_save::modfiles::file_name).find(|f| f.eq_ignore_ascii_case(n));
+    let main = named
+        .iter()
+        .find(|(_, n)| !n.to_lowercase().contains("backup") && de(n).is_none())
+        .or(named.first())
+        .cloned()
+        .ok_or_else(|| tr("No file picked").to_string())?;
     let mut files = vec![File { uri: main.0.clone(), name: main.1.clone(), local: "system".into() }];
     if let Some(b) = named.iter().find(|(u, n)| *u != main.0 && n.to_lowercase().contains("backup")) {
         files.push(File { uri: b.0.clone(), name: b.1.clone(), local: "system_backup".into() });
     }
-    let label = if files.len() > 1 { trf("{} and its backup", &[&main.1]) } else { main.1.clone() };
+    for (u, n) in named.iter().filter(|(u, _)| *u != main.0) {
+        if let Some(local) = de(n) {
+            files.push(File { uri: u.clone(), name: n.clone(), local });
+        }
+    }
+    let label = if files.iter().any(|f| f.local == "system_backup") { trf("{} and its backup", &[&main.1]) } else { main.1.clone() };
     let key: Vec<&str> = files.iter().map(|f| f.uri.as_str()).collect();
     Ok(Source { id: id_of(&key.join("\n")), label, tree: None, files, opened: 0 })
 }
@@ -144,7 +164,7 @@ fn pull(src: &Source) -> Result<(PathBuf, Vec<u64>), String> {
     let dir = work_dir(&src.id);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     // a copy an earlier pick left that this one does not have (a backup no longer there)
-    for n in mhgu_save::store::FILES {
+    for n in others() {
         if !src.files.iter().any(|f| f.local == n) {
             let _ = std::fs::remove_file(dir.join(n));
         }

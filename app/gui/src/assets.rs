@@ -47,6 +47,9 @@ pub struct Piece {
     /// Weapons: decoration slots at level 1, 2, … DERIVED.
     #[serde(default)]
     pub level_slots: Vec<u8>,
+    /// A piece MHGU Definitive Edition adds (tools/build_assets.py DE).
+    #[serde(default)]
+    pub de: bool,
 }
 
 impl Piece {
@@ -54,6 +57,28 @@ impl Piece {
     pub fn is_real(&self) -> bool {
         self.id != 0 && !self.name.is_empty() && self.name != "DUMMY" && self.name != "(None)"
     }
+
+    /// A real piece the open save can have: the mod's only on the mod's saves.
+    pub fn offered(&self) -> bool {
+        self.is_real() && (!self.de || de_on())
+    }
+}
+
+/// Whether the open save is one of MHGU Definitive Edition's (modfiles::ModFiles::active):
+/// what the mod adds is offered then only.
+static DE_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_de(on: bool) {
+    DE_ON.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn de_on() -> bool {
+    DE_ON.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether item `id` is offered: the mod's items on the mod's saves only.
+pub fn item_offered(id: u16) -> bool {
+    de_on() || names().de_items.binary_search(&id).is_err()
 }
 
 impl Piece {
@@ -74,6 +99,10 @@ impl Piece {
 pub struct Names {
     #[serde(default)]
     pub items: Vec<String>,
+    /// The items MHGU Definitive Edition adds (in GU's DUMMY slots, or past its last), in
+    /// ID order (tools/build_assets.py DE; none without).
+    #[serde(default)]
+    pub de_items: Vec<u16>,
     /// Weapon class 0-14 -> pieces by equipment ID.
     #[serde(default)]
     pub weapons: HashMap<String, Vec<Piece>>,

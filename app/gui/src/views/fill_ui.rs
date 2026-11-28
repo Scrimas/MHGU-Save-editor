@@ -14,6 +14,9 @@ const TABS: [&[&str]; 5] = [
     &["scrap", "ticket", "trade", "other"],
 ];
 
+/// The first tab on MHGU Definitive Edition's saves: with the items the mod adds.
+const TAB0_DE: &[&str] = &["low", "high", "g", "hyper", "deviant", "de"];
+
 fn tab_name(t: usize) -> &'static str {
     [tr("Monster materials"), tr("Gathered"), tr("Hunting supplies"), tr("Decorations"), tr("Other")][t]
 }
@@ -26,6 +29,7 @@ fn cat_text(k: &str) -> (&'static str, &'static str) {
         "g" => (tr("G rank"), tr("Hub G★1–4")),
         "hyper" => (tr("Hyper materials"), tr("From Hyper monsters")),
         "deviant" => (tr("Deviant materials"), tr("From the 18 Deviants")),
+        "de" => (tr("Definitive Edition"), tr("Materials and decorations the mod adds")),
         "ore" => (tr("Ore and crystals"), tr("Mining points")),
         "bone" => (tr("Bones"), tr("Bone piles")),
         "plant" => (tr("Plants, mushrooms and berries"), tr("Gathering points")),
@@ -49,6 +53,9 @@ fn cat_text(k: &str) -> (&'static str, &'static str) {
 
 /// The items of category `k`, by item ID.
 fn cat_items(k: &str) -> Vec<u16> {
+    if k == "de" {
+        return assets::names().de_items.clone();
+    }
     tables().item_fill.iter().filter(|x| x.1 == k).map(|x| x.0).collect()
 }
 
@@ -81,8 +88,16 @@ fn count() -> u8 {
     view(|v| if v.fill_count == 0 { items::MAX_COUNT } else { v.fill_count })
 }
 
+/// The categories of tab `t`.
+fn tab(t: usize) -> &'static [&'static str] {
+    match t.min(TABS.len() - 1) {
+        0 if assets::de_on() && !assets::names().de_items.is_empty() => TAB0_DE,
+        t => TABS[t],
+    }
+}
+
 fn tab_keys() -> &'static [&'static str] {
-    TABS[view(|v| v.fill_tab).min(TABS.len() - 1)]
+    tab(view(|v| v.fill_tab))
 }
 
 /// The category whose items the expanded view shows: the one picked, or the tab's first.
@@ -101,9 +116,8 @@ pub(super) fn fill_refresh(ui: &AppWindow, st: &State) {
     let p = picks(&b);
     let left = b.free().saturating_sub(p.len());
     let n = count();
-    let tabs: Vec<FillTab> = TABS
-        .iter()
-        .enumerate()
+    let tabs: Vec<FillTab> = (0..TABS.len())
+        .map(|t| (t, tab(t)))
         .map(|(t, keys)| {
             let add: usize = keys.iter().map(|k| b.to_add(k).len()).sum();
             let on: usize = keys.iter().map(|k| b.to_add(k).iter().filter(|i| p.contains(i)).count()).sum();
@@ -283,6 +297,6 @@ pub(super) fn wire_fill(ui: &AppWindow, st: &Shared) {
 }
 
 fn shown_cat_of(v: &View) -> &'static str {
-    let keys = TABS[v.fill_tab.min(TABS.len() - 1)];
+    let keys = tab(v.fill_tab);
     keys.iter().copied().find(|k| *k == v.fill_cat).unwrap_or(keys[0])
 }

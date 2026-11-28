@@ -101,7 +101,7 @@ pub fn deco_used(e: &equipment::Entry) -> u8 {
 pub(super) fn transmog_fits(src: &assets::Piece, p: &assets::Piece, gender: u8) -> bool {
     let class = (src.blade == Some(1) && p.blade == Some(1)) || (src.gunner == Some(1) && p.gunner == Some(1));
     let body = if gender == 0 { p.male != Some(0) } else { p.female != Some(0) };
-    class && body && p.is_real()
+    class && body && p.offered()
 }
 
 pub(super) fn equip_keep(filter: &str, k: Kind) -> bool {
