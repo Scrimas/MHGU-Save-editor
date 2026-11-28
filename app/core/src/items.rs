@@ -23,14 +23,29 @@ pub const MAX_COUNT: u8 = 99;
 /// names show only once obtained (`0x6fa928`, `0x6ffd40`).
 pub const OBTAINED: usize = 0x22497;
 pub const OBTAINED_MAX_ID: u16 = 2990;
+/// MHGU Definitive Edition's items past GU's last (2991 and up): the mod's hooks keep their
+/// obtained bits in the same map up to 3007, and from 3008 at the start of its part of the
+/// reserved block (sUserInfo `+0x3700`, the mod's module/items.c). DERIVED from the mod's
+/// code.
+const OBTAINED_EXT: usize = 0x513A;
+const OBTAINED_EXT_FIRST: u16 = 3008;
+
+/// Where item `id`'s obtained bit is: (offset, bit).
+fn obtained_at(id: u16) -> Option<(usize, usize)> {
+    match id {
+        1..OBTAINED_EXT_FIRST => Some((OBTAINED, id as usize)),
+        OBTAINED_EXT_FIRST..=MAX_ID => Some((OBTAINED_EXT, (id - OBTAINED_EXT_FIRST) as usize)),
+        _ => None,
+    }
+}
 
 pub fn obtained(s: &Save, base: usize, id: u16) -> bool {
-    (1..=OBTAINED_MAX_ID).contains(&id) && s.bit(base + OBTAINED, id as usize)
+    obtained_at(id).is_some_and(|(o, b)| s.bit(base + o, b))
 }
 
 pub fn set_obtained(s: &mut Save, base: usize, id: u16, v: bool) {
-    if (1..=OBTAINED_MAX_ID).contains(&id) {
-        s.set_bit(base + OBTAINED, id as usize, v);
+    if let Some((o, b)) = obtained_at(id) {
+        s.set_bit(base + o, b, v);
     }
 }
 
@@ -242,6 +257,16 @@ mod tests {
         let ids: Vec<u16> = (100..100 + BOX_N as u16).collect();
         assert_eq!(fill(&mut s, SLOT1_BASE, &ids, 1), BOX_N - 4);
         assert_eq!(fill(&mut s, SLOT1_BASE, &[5], 1), 0);
+    }
+
+    #[test]
+    fn the_mods_items_get_their_obtained_bit_where_its_hooks_keep_it() {
+        let mut s = blank();
+        set_obtained(&mut s, SLOT1_BASE, 3000, true);
+        set_obtained(&mut s, SLOT1_BASE, 3050, true);
+        assert!(s.bit(SLOT1_BASE + OBTAINED, 3000), "up to 3007: GU's map");
+        assert!(s.bit(SLOT1_BASE + 0x513A, 3050 - 3008), "from 3008: the reserved block's +0x3700");
+        assert!(obtained(&s, SLOT1_BASE, 3050) && !obtained(&s, SLOT1_BASE, 3051));
     }
 
     #[test]
