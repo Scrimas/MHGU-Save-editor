@@ -467,7 +467,7 @@ export component FillDialog inherits Modal {
         Muted { text: @tr("Count"); vertical-alignment: center; }
         CountPicker { }
         Rectangle { width: 4px; }
-        ConfidenceTag { level: Confidence.derived; }
+        ConfidenceTag { level: Confidence.confirmed; }
         Muted { text: @tr("Staged: undo it in Review until you write."); font-size: Tok.small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
         Button { text: @tr("Clear"); enabled: Api.fill-picked > 0; clicked => { Api.fill-clear(); } }
         Button { text: @tr("Cancel"); clicked => { Api.fill-open = false; } }

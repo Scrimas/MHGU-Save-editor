@@ -1,6 +1,7 @@
 //! The Items page's Fill box dialog (issue #5): the items the box can hold, by category
 //! (data/item-fill.csv), picked whole or one by one and put into the box's empty slots
-//! as one Derived edit.
+//! as one edit. CONFIRMED in game (2026-11-29, MHGU PC Recomp): 11 items added ×99 were in
+//! the box, obtained (the Smithy named them).
 
 use super::*;
 use std::collections::HashSet;
@@ -280,7 +281,7 @@ pub(super) fn wire_fill(ui: &AppWindow, st: &Shared) {
     on!(ui, st, on_fill_apply, |ui, s| {
         let b = BoxNow::of(&s);
         let mut ids: Vec<u16> = picks(&b).into_iter().collect();
-        if ids.is_empty() || refused(&ui, Conf::Derived) {
+        if ids.is_empty() || refused(&ui, Conf::Confirmed) {
             return;
         }
         ids.sort_unstable();
@@ -288,7 +289,7 @@ pub(super) fn wire_fill(ui: &AppWindow, st: &Shared) {
         let title = trn("Item box: {} item added ×{}", "Item box: {} items added ×{}", ids.len() as i64, &[&num(ids.len() as i64), &n]);
         let mut all: Vec<Target> = (0..items::BOX_N).map(|i| Target::Item(Store::Box, i)).collect();
         all.push(Target::Obtained);
-        stage_many(&ui, &mut s, title, tr("Item box"), Conf::Derived, all, |sv, base| {
+        stage_many(&ui, &mut s, title, tr("Item box"), Conf::Confirmed, all, |sv, base| {
             items::fill(sv, base, &ids, n);
         });
         view(|v| v.fill_picks.clear());

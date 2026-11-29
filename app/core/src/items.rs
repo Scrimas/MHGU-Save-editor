@@ -25,8 +25,9 @@ pub const OBTAINED: usize = 0x22497;
 pub const OBTAINED_MAX_ID: u16 = 2990;
 /// MHGU Definitive Edition's items past GU's last (2991 and up): the mod's hooks keep their
 /// obtained bits in the same map up to 3007, and from 3008 at the start of its part of the
-/// reserved block (sUserInfo `+0x3700`, the mod's module/items.c). DERIVED from the mod's
-/// code.
+/// reserved block (sUserInfo `+0x3700`, the mod's module/items.c). CONFIRMED in game
+/// (2026-11-29, MHGU PC Recomp, Definitive Edition 3.1.1): items 2985 and 3024-3057 put in
+/// the box with their bits set were known to the Smithy.
 const OBTAINED_EXT: usize = 0x513A;
 const OBTAINED_EXT_FIRST: u16 = 3008;
 
@@ -147,7 +148,7 @@ pub const FILL: [&str; 23] = [
 /// Put one stack of `count` of each item of `ids` that the box does not hold yet into its
 /// empty slots, from the first, in the order given; marks each one obtained, as the game
 /// does when an item first enters the box. Stops when the box is full. Returns how many
-/// were put in. DERIVED.
+/// were put in. CONFIRMED in game (2026-11-29, Fill box).
 pub fn fill(s: &mut Save, base: usize, ids: &[u16], count: u8) -> usize {
     let v = all(s, base, Store::Box);
     let held: std::collections::HashSet<u16> = v.iter().map(|x| x.id).collect();
