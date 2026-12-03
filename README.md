@@ -53,7 +53,8 @@ the file onto the window.
 
 With **MHGU Definitive Edition** (core 3.0.0 and later), what the mod adds to a character is
 in `mhgu_de_1.bin` … `mhgu_de_3.bin` beside `system`. The editor reads and writes those
-files with the save, so the mod's items and gear show and can be edited; open the save from
+files with the save, so the mod's items and gear show and can be edited, and its Wystones
+(4.0.0 and later) are picked on the Pouch tab; open the save from
 its folder (on Android, pick the folder) so they are found.
 
 **On Android**, with **MHGU Recomp**: set the Recomp's Save folder to a shared folder

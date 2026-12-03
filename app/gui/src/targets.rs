@@ -88,6 +88,8 @@ pub enum Target {
     Monster(usize, Mon),
     /// The items-obtained map, as one value.
     Obtained,
+    /// MHGU Definitive Edition's two Wystone slots, as one value.
+    Wystones,
     /// A Smithy list, by its index in `smithy::lists()`: listed and NEW bits.
     Smithy(usize),
     /// The own Guild Card's title (three words), scene and pose.
@@ -367,7 +369,7 @@ impl Target {
         match self {
             Name | Hr | HrPoints | Funds | Wycademy | Playtime | VillageStar | HubStar | Points(..) | WeaponUse(..) | Title | Scene | Pose | CardMap(_)
             | Appearance | Gender | Greeting | StyleUse(_) | Pigment | Arts | QuestCounter | CourierPoints | Housekeeper | StartVillage => "character",
-            Item(..) | Loadout(_) | Obtained => "items",
+            Item(..) | Loadout(_) | Obtained | Wystones => "items",
             Equip(..) | Smithy(_) | MySet(..) | PalicoSet(_) => "equipment",
             Palico(..) | PalRole(_) | DojoDone | PalicoesHired | Scouting(_) | PalInbox => "palicoes",
             // the card's quest counts follow the cleared quests
@@ -411,6 +413,7 @@ impl Target {
             Levels(d) => format!("levels:{d}"),
             Monster(i, f) => format!("mon:{i}:{}", mon_field(f)),
             Obtained => "obtained".into(),
+            Wystones => "wystones".into(),
             Smithy(i) => format!("smithy:{i}"),
             Title => "card-title".into(),
             Scene => "card-scene".into(),
@@ -551,6 +554,7 @@ impl Target {
                 format!("{} · {what}", crate::assets::monster_name(i).unwrap_or(&t.monsters[i - 1].name))
             }
             Obtained => tr("Items obtained").into(),
+            Wystones => tr("Wystones").into(),
             Smithy(i) => smithy_label(i),
             Title => tr("Guild Card title").into(),
             Scene => tr("Guild Card scene").into(),
@@ -709,6 +713,7 @@ impl Target {
                 let n = (1..=items::OBTAINED_MAX_ID).filter(|&id| items::obtained(s, base, id)).count() as i64;
                 trn("{} item", "{} items", n, &[&num(n)])
             }
+            Wystones => (0..2).map(|k| crate::views::wystone_name(items::wystone(s, base, k))).collect::<Vec<_>>().join(", "),
             Smithy(i) => {
                 let (n, all) = smithy::count(s, base, &smithy::lists()[i], ch::get(s, base).gender);
                 trf("{} of {} listed", &[&num(n as i64), &num(all as i64)])
@@ -850,6 +855,7 @@ impl Target {
         v.extend((0..DEVIANTS.len()).flat_map(|d| [Permits(d), PermitPoints(d, false), PermitPoints(d, true), Levels(d)]));
         v.extend((1..=monsters::N).flat_map(|i| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max, Mon::Notes].map(|f| Monster(i, f))));
         v.push(Obtained);
+        v.push(Wystones);
         v.extend((0..smithy::lists().len()).map(Smithy));
         v.extend((0..gc::MAPS.len()).map(CardMap));
         v.extend((0..arena::quests().len()).map(Arena));
@@ -956,6 +962,7 @@ impl Target {
                 },
             },
             Obtained => range(base + items::OBTAINED, 376),
+            Wystones => range(base + items::WYSTONES, 4),
             Smithy(i) => match smithy::at(&smithy::lists()[i].list) {
                 Some((listed, new, n)) => [range(base + listed, n), range(base + new, n)].concat(),
                 None => vec![],

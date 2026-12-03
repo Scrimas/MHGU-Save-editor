@@ -278,6 +278,8 @@ export component AppWindow inherits Window {
             Api.set-arts(0, "art", n, i);
         } else if key == "char" {
             Api.set-character(Choice.s, i);
+        } else if key == "wystone" {
+            Api.set-wystone(n, i);
         } else if key == "look" {
             Api.set-look(Choice.s, Choice.s == "voice" ? i + 1 : i);
         } else if key == "card" {

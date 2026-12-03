@@ -1,7 +1,7 @@
 import { LineEdit, ListView, Button, Palette } from "std-widgets.slint";
 import {
     Api, Tabs, Tok, Fmt, Card, Asset, Muted, ItemSlot, PageHeader, TabBar, NumberBox, StagedBar, WasLine, PreviewPopup,
-    MoreButton, ListRow, EmptyState, SearchField, KeyActivate, FocusRing, TextLink, Settle,
+    MoreButton, ListRow, EmptyState, SearchField, KeyActivate, FocusRing, TextLink, Settle, ConfidenceTag, Confidence, Picker,
 } from "../common.slint";
 import { SlotList } from "../slots.slint";
 
@@ -155,6 +155,37 @@ export component ItemsPage inherits Rectangle {
             tabs: [@tr("Item box"), @tr("Pouch"), @tr("Loadouts")];
             current: Api.item-store;
             select(i) => { Tabs.select("items", i); }
+        }
+        // the Definitive Edition's Wystones, on its saves: the item bar shows them after the pouch
+        if Api.item-store == 1 && Api.wystones-on: Card {
+            VerticalLayout {
+                padding: Tok.pad;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: Tok.tight;
+                    alignment: start;
+                    Text {
+                        text: @tr("Wystones");
+                        font-size: Tok.section;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        color: Api.highlight == "wystones" ? Tok.accent-text : Palette.foreground;
+                    }
+                    ConfidenceTag { level: Confidence.derived; }
+                }
+                Muted { text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot."); }
+                HorizontalLayout {
+                    spacing: Tok.gap;
+                    alignment: start;
+                    for k in 2: HorizontalLayout {
+                        spacing: Tok.tight;
+                        Text { text: @tr("Wystone slot {}", k + 1); vertical-alignment: center; }
+                        Picker { width: 240px; model: Api.wystones; value: Api.wystone-sel[k]; picked(i) => { Api.set-wystone(k, i); } }
+                    }
+                }
+                if Api.was-wystones != "": WasLine { was: Api.was-wystones; key: "wystones"; }
+            }
+            if Api.was-wystones != "": StagedBar { x: 0; y: Tok.pad; height: parent.height - 2 * Tok.pad; }
         }
         if Api.item-store < 2: SearchField {
             placeholder-text: Api.item-store == 0 ? @tr("Search the item box") : @tr("Search the pouch");

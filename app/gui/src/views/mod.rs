@@ -505,6 +505,7 @@ fn goto_target(ui: &AppWindow, st: &State, t: Target, key: &str) {
         }
         Target::PalRole(_) | Target::DojoDone | Target::PalicoesHired => api.set_palico_tab(2),
         Target::PalInbox => api.set_palico_tab(3),
+        Target::Wystones => api.set_item_store(1),
         Target::Scouting(_) => api.set_palico_tab(4),
         Target::MySet(k, _) => {
             api.set_equip_owner(2);
@@ -906,6 +907,7 @@ mod transfer_ui;
 mod unlocks_ui;
 mod update_ui;
 
+pub use self::items_page::wystone_name;
 pub use self::names::{armor_parts, deco_slots, deco_used, equip_value, piece, weapon_classes};
 pub use self::options_ui::{auto_trigger, chat_group_name, choice_name, language_name, option_name};
 pub use self::palicoes::{look_label, request_field_name, request_value_name, role_name};
