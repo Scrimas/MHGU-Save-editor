@@ -2,6 +2,18 @@
 
 use super::*;
 
+/// The Wystone picker's choices after No Wystone: (type, level) in the order of the mod's
+/// picker (Brace, Force, Element, Drive), each Lv1 then Lv2.
+const WYSTONE_CHOICES: [(u8, u8); 8] = [(1, 1), (1, 2), (3, 1), (3, 2), (2, 1), (2, 2), (4, 1), (4, 2)];
+
+/// A Wystone slot's stone by its item's name ("Wystone Lv1: Brace"), or No Wystone.
+pub fn wystone_name(v: Option<(u8, u8)>) -> String {
+    match v {
+        Some((t, l)) => assets::item_name(items::WYSTONE_ITEM + 4 * (l as u16 - 1) + t as u16 - 1),
+        None => tr("No Wystone").into(),
+    }
+}
+
 pub(super) fn store_of(ui: &AppWindow) -> Store {
     if ui.global::<Api>().get_item_store() == 1 { Store::Pouch } else { Store::Box }
 }
@@ -27,6 +39,12 @@ pub(super) fn items_page(ui: &AppWindow, st: &State) {
         })
         .collect();
     reorder::show(ui, reorder::List::Loadouts, slots);
+    // the Definitive Edition's Wystones (the Pouch tab), on its saves only
+    api.set_wystones_on(assets::de_on());
+    api.set_wystones(strings(std::iter::once(None).chain(WYSTONE_CHOICES.map(Some)).map(wystone_name)));
+    let choice = |k| items::wystone(s, base, k).map_or(0, |v| 1 + WYSTONE_CHOICES.iter().position(|&c| c == v).unwrap_or(0) as i32);
+    api.set_wystone_sel(model(vec![choice(0), choice(1)]));
+    api.set_was_wystones(st.was(Target::Wystones).into());
     // the loadout being edited: its 32 pouch positions
     let sel = view(|v| v.loadout_sel);
     api.set_loadout_sel(sel);
@@ -188,6 +206,24 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
             vec![]
         });
         let _ = &ui;
+    });
+    // choice i of the Wystone picker (0 No Wystone) in slot k
+    on!(ui, st, on_set_wystone, |ui, s, k: i32, i: i32| {
+        if !(0..2).contains(&k) || !(0..=WYSTONE_CHOICES.len() as i32).contains(&i) || refused(&ui, Conf::Derived) {
+            return;
+        }
+        let (k, v) = (k as usize, (i > 0).then(|| WYSTONE_CHOICES[i as usize - 1]));
+        if let Some((t, _)) = v
+            && !items::wystone_allowed(s.save(), s.base(), k, t)
+        {
+            toast(&ui, trf("Not changed: the other slot has {}", &[&wystone_name(items::wystone(s.save(), s.base(), 1 - k))]), true);
+            return;
+        }
+        let title = Target::Wystones.label(s.save(), s.slot);
+        s.edit(Edit::one(Target::Wystones, title, Conf::Derived), |sv, base| {
+            items::set_wystone(sv, base, k, v);
+            vec![]
+        });
     });
     on!(ui, st, on_item_bulk, |ui, s, what: SharedString| {
         let id = bulk_id(&ui, &format!("items:{what}"));

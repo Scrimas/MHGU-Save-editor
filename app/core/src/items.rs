@@ -197,6 +197,37 @@ pub fn set_loadout(s: &mut Save, base: usize, k: usize, l: &Loadout) {
     }
 }
 
+/// MHGU Definitive Edition's Wystones (from its 4.0.0, module/wystone_ui.c): the two slots of
+/// its Manage Wystones menu, in the reserved block (sUserInfo `+0x3694`; the mod's split keeps
+/// them in its file): the slots' types (1 Brace, 2 Element, 3 Force, 4 Drive, 0 none), then
+/// their levels (1, 2; 0 with no stone). The stone of type t, level l is item
+/// `WYSTONE_ITEM + 4 (l - 1) + t - 1`. DERIVED.
+pub const WYSTONES: usize = 0x50CE;
+pub const WYSTONE_ITEM: u16 = 3071;
+
+/// Slot `k`'s stone (type, level); None for no stone, as the mod reads any other value.
+pub fn wystone(s: &Save, base: usize, k: usize) -> Option<(u8, u8)> {
+    let (t, l) = (s.u8(base + WYSTONES + k), s.u8(base + WYSTONES + 2 + k));
+    ((1..=4).contains(&t) && (1..=2).contains(&l)).then_some((t, l))
+}
+
+/// Whether slot `k` may take a stone of type `t`: not while the other slot holds that type
+/// (the mod's menu takes a type once).
+pub fn wystone_allowed(s: &Save, base: usize, k: usize, t: u8) -> bool {
+    wystone(s, base, 1 - k).is_none_or(|o| o.0 != t)
+}
+
+/// Slot `k` takes stone `v` (None: no stone); false, nothing written, for a type the other
+/// slot holds.
+pub fn set_wystone(s: &mut Save, base: usize, k: usize, v: Option<(u8, u8)>) -> bool {
+    v.is_none_or(|(t, _)| wystone_allowed(s, base, k, t)) && {
+        let (t, l) = v.unwrap_or((0, 0));
+        s.set_u8(base + WYSTONES + k, t);
+        s.set_u8(base + WYSTONES + 2 + k, l);
+        true
+    }
+}
+
 /// Loadout `from` moves to place `to`, the loadouts between shifting one place.
 pub fn move_loadout(s: &mut Save, base: usize, from: usize, to: usize) {
     assert!(from < LOADOUT_N && to < LOADOUT_N, "loadout {from} -> {to}");
@@ -268,6 +299,19 @@ mod tests {
         assert!(s.bit(SLOT1_BASE + OBTAINED, 3000), "up to 3007: GU's map");
         assert!(s.bit(SLOT1_BASE + 0x513A, 3050 - 3008), "from 3008: the reserved block's +0x3700");
         assert!(obtained(&s, SLOT1_BASE, 3050) && !obtained(&s, SLOT1_BASE, 3051));
+    }
+
+    #[test]
+    fn a_wystone_type_goes_in_one_slot() {
+        let mut s = blank();
+        assert!(set_wystone(&mut s, SLOT1_BASE, 0, Some((3, 2))));
+        assert!(!set_wystone(&mut s, SLOT1_BASE, 1, Some((3, 1))), "Force is in slot 1");
+        assert!(set_wystone(&mut s, SLOT1_BASE, 1, Some((1, 1))));
+        assert_eq!(s.u8(SLOT1_BASE + WYSTONES), 3, "sUserInfo +0x3694: slot 1's type");
+        assert_eq!(s.u8(SLOT1_BASE + WYSTONES + 3), 1, "+0x3697: slot 2's level");
+        assert!(set_wystone(&mut s, SLOT1_BASE, 0, None));
+        assert_eq!((wystone(&s, SLOT1_BASE, 0), wystone(&s, SLOT1_BASE, 1)), (None, Some((1, 1))));
+        assert_eq!((s.u8(SLOT1_BASE + WYSTONES), s.u8(SLOT1_BASE + WYSTONES + 2)), (0, 0), "no stone: type and level 0");
     }
 
     #[test]

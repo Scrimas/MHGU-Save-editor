@@ -3,7 +3,9 @@
 // bulk actions preview in the goal sheet, as the Overview's goals do.
 import { ListView } from "std-widgets.slint";
 import { M } from "../theme.slint";
-import { Btn, Chip, CountField, Dot, GroupRow, Ico, IconBtn, ItemTile, Muted, Press, SearchBar, Sheet, TabRow, Tap, TextField } from "../widgets.slint";
+import { Btn, Chip, ConfidenceLabel, CountField, Dot, GroupRow, Ico, IconBtn, ItemTile, Muted, Press, SearchBar, Sheet, TabRow, Tap, TextField } from "../widgets.slint";
+import { ChoiceRow, FormCard, WasRow } from "../form.slint";
+import { Choice } from "../pick.slint";
 import { Api, Confidence, Fmt, ItemSlot, PickItem, Tabs } from "../../common.slint";
 import { Keep, Pager } from "../gestures.slint";
 import { ReorderList } from "../reorder.slint";
@@ -373,6 +375,23 @@ component StorePane inherits Rectangle {
                 Dot { level: Confidence.confirmed; }
             }
             Text { text: @tr("Confirmed in game except where marked"); color: M.on-surface-variant; font-size: M.body-small; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        // the Definitive Edition's Wystones, on its saves: the item bar shows them after the pouch
+        if root.tab == 1 && Api.wystones-on: HorizontalLayout {
+            padding-left: root.side;
+            padding-right: root.side;
+            FormCard {
+                title: @tr("Wystones");
+                text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot.");
+                staged: Api.was-wystones != "";
+                ConfidenceLabel { level: Confidence.derived; }
+                for k in 2: ChoiceRow {
+                    label: @tr("Wystone slot {}", k + 1);
+                    value: Api.wystones[Api.wystone-sel[k]];
+                    clicked => { Choice.show("wystone", k, @tr("Wystones"), Api.wystones, Api.wystone-sel[k]); }
+                }
+                if Api.was-wystones != "": WasRow { was: Api.was-wystones; key: "wystones"; }
+            }
         }
         if root.slots.length == 0: HorizontalLayout {
             padding: root.side;
