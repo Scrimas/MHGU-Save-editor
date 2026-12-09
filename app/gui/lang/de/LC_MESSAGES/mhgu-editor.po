@@ -3045,6 +3045,14 @@ msgid "Notes"
 msgstr "Notizen"
 
 #: app/gui/ui/pages/open.slint
+msgid "Path to a save file or folder"
+msgstr "Pfad zu einer Speicherdatei oder einem Ordner"
+
+#: app/gui/ui/pages/open.slint
+msgid "Browse…"
+msgstr "Durchsuchen…"
+
+#: app/gui/ui/pages/open.slint
 msgid "Pick the system file of Monster Hunter Generations Ultimate (Switch). In Ryujinx it is in bis/user/save/<id>/0/. Close the emulator before writing: it overwrites the save on exit."
 msgstr "Die Datei „system“ von Monster Hunter Generations Ultimate (Switch) wählen. In Ryujinx liegt sie unter bis/user/save/<id>/0/. Den Emulator vor dem Schreiben schließen: Beim Beenden überschreibt er den Spielstand."
 
@@ -5681,6 +5689,11 @@ msgstr[1] "{n} Unterschiede"
 #: app/gui/src/views/file.rs
 msgid "Open MHGU save (system)"
 msgstr "MHGU-Spielstand öffnen (system)"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/file.rs
+msgid "No file or folder at {}"
+msgstr "Keine Datei und kein Ordner unter {}"
 
 #: app/gui/src/views/file.rs
 msgid "Path copied"

@@ -164,6 +164,34 @@ pub fn detect_saves() -> Vec<PathBuf> {
     out
 }
 
+/// The emulator, Recomp and SD-card backup save folders on this computer, with the name
+/// shown for each (the Open menu); folders that are not there are left out.
+pub fn save_places() -> Vec<(String, PathBuf)> {
+    // a Flatpak install sits beside the native one: the suffix tells them apart
+    let name = |n: &str, p: &std::path::Path| if p.to_string_lossy().contains(".var/app") { format!("{n} (Flatpak)") } else { n.to_string() };
+    let mut out = vec![];
+    for r in ryujinx_roots() {
+        out.push((name("Ryujinx", &r), r.join("bis/user/save")));
+    }
+    for r in yuzu_roots() {
+        let dir = r.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let shown = YUZU_FORKS.iter().find(|(d, _)| *d == dir).map_or(dir.as_str(), |(_, s)| s);
+        out.push((name(shown, &r), r.join("nand/user/save/0000000000000000")));
+    }
+    // `save/` also holds the Recomp's own `backups/<date>/system`: each live `save_<n>/`
+    // is a row of its own, so a click opens its save
+    for r in recomp_roots() {
+        out.extend(sorted_dirs(&r.join("save")).into_iter().filter(|d| is_save(&d.join("system"))).map(|d| ("MHGU Recomp".to_string(), d)));
+    }
+    for d in drive_roots() {
+        for (tool, dir) in [("JKSV", d.join("JKSV")), ("Checkpoint", d.join("switch/Checkpoint/saves"))] {
+            out.extend(sorted_dirs(&dir).into_iter().filter(|g| is_mhgu_folder(g)).map(|g| (tool.to_string(), g)));
+        }
+    }
+    out.retain(|(_, p)| p.is_dir());
+    out
+}
+
 /// Forget a walked folder (removed in Settings), so adding it again finds new saves.
 pub fn forget_folder(f: &std::path::Path) {
     WALKED.with_borrow_mut(|m| m.remove(f));
@@ -181,7 +209,7 @@ thread_local! {
 /// `system` files of the right size under `root`, at most 8 folders down (the yuzu
 /// family keeps `nand/user/save/<0…0>/<user>/<title>/system`). A save in a `1/` commit
 /// folder is left out when its `0/` sibling is there: both are the same save.
-fn find_saves(root: &std::path::Path) -> Vec<PathBuf> {
+pub fn find_saves(root: &std::path::Path) -> Vec<PathBuf> {
     let mut out = vec![];
     let mut stack = vec![(root.to_path_buf(), 0)];
     let mut seen = 0;

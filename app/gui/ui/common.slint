@@ -40,6 +40,9 @@ export struct DiffRow { group: string, label: string, old: string, new: string }
 
 export struct DetectedSave { path: string, title: string, sub: string, when: string, short: string }
 
+// A save folder of an emulator, the Recomp or an SD-card backup tool (the Open menu).
+export struct OpenPlace { name: string, path: string, short: string }
+
 // Settings as the dialog shows them; indexes into its option lists.
 export struct SettingsInfo {
     language: int,         // 0 the system's, then i18n::LANGS
@@ -384,6 +387,11 @@ export global Api {
     callback toast-act();
     callback open-dialog();
     callback open-path(string);
+    // the Open menu (desktop): its save folders, read when it opens; a file opens, a folder
+    // opens its one save or starts the picker there
+    in property <[OpenPlace]> open-places;
+    callback list-places();
+    callback open-location(string);
     // Android: pick a folder holding the save (MHGU Recomp's save folder); the folder or
     // files the open save came from, as the system's picker names them ("" on the desktop)
     callback open-tree();

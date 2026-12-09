@@ -202,6 +202,18 @@ fn compare(ui: &AppWindow, st: &State, dir: &str, other: i32) {
     api.set_diff_title(trn("{n} difference", "{n} differences", n as i64, &[]).into());
 }
 
+/// The system's file picker, starting in `dir`; the file picked opens.
+#[cfg(not(target_os = "android"))]
+fn pick(ui: &AppWindow, st: &Shared, dir: Option<&Path>) {
+    let mut d = rfd::FileDialog::new().set_title(tr("Open MHGU save (system)"));
+    if let Some(dir) = dir {
+        d = d.set_directory(dir);
+    }
+    if let Some(p) = d.pick_file() {
+        open(ui, st, &p);
+    }
+}
+
 pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
     let api = ui.global::<Api>();
     // Android: the system's picker (android/source.rs sets these two)
@@ -211,12 +223,46 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
         let st = st.clone();
         api.on_open_dialog(move || {
             let Some(ui) = w.upgrade() else { return };
-            let mut d = rfd::FileDialog::new().set_title(tr("Open MHGU save (system)"));
-            if let Some(dir) = system::detect_saves().first().and_then(|p| p.parent()) {
-                d = d.set_directory(dir);
-            }
-            if let Some(p) = d.pick_file() {
+            pick(&ui, &st, system::detect_saves().first().and_then(|p| p.parent()));
+        });
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let w = ui.as_weak();
+        api.on_list_places(move || {
+            let Some(ui) = w.upgrade() else { return };
+            let rows = system::save_places()
+                .into_iter()
+                .map(|(name, p)| {
+                    let path = p.display().to_string();
+                    crate::OpenPlace { name: name.into(), short: fmt::elide_path(&path, 60).into(), path: path.into() }
+                })
+                .collect();
+            ui.global::<Api>().set_open_places(model(rows));
+        });
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let w = ui.as_weak();
+        let st = st.clone();
+        api.on_open_location(move |text| {
+            let Some(ui) = w.upgrade() else { return };
+            let text = text.trim();
+            // typed by hand: "~/…" as a shell reads it
+            let p = match (text.strip_prefix("~/"), dirs::home_dir()) {
+                (Some(rest), Some(h)) => h.join(rest),
+                _ => PathBuf::from(text),
+            };
+            if p.is_file() {
                 open(&ui, &st, &p);
+            } else if p.is_dir() {
+                // one save there opens at once; else the picker starts in the folder
+                match system::find_saves(&p).as_slice() {
+                    [one] => open(&ui, &st, one),
+                    _ => pick(&ui, &st, Some(&p)),
+                }
+            } else {
+                toast(&ui, trf("No file or folder at {}", &[&p.display()]), true);
             }
         });
     }
