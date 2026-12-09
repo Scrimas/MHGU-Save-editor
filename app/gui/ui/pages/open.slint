@@ -1,5 +1,98 @@
-import { Button, ListView, Palette } from "std-widgets.slint";
+import { Button, ListView, Palette, LineEdit } from "std-widgets.slint";
 import { Api, Tok, Card, Muted, Hairline, DetectedSave, KeyActivate, FocusRing } from "../common.slint";
+
+// "Open save…": the save folders on this computer, then a path typed or pasted, or the
+// system's picker. Give it the size of the area it may cover; show-at() takes coordinates
+// in that area, `above` puts the menu's bottom at `y`. As in MoreButton, the menu closes
+// first and the open runs on the next turn of the event loop, so a file dialog does not
+// come up over it.
+export component OpenMenu inherits Rectangle {
+    property <length> px;
+    property <length> py;
+    property <bool> above;
+    property <string> pending;
+    property <bool> armed;
+    property <string> typed;
+    public function show-at(x: length, y: length, above: bool) {
+        Api.list-places();
+        root.px = x;
+        root.py = y;
+        root.above = above;
+        pop.show();
+    }
+    function go(path: string) {
+        root.pending = path;
+        root.armed = true;
+        pop.close();
+    }
+    Timer {
+        interval: 1ms;
+        running: root.armed;
+        triggered => {
+            root.armed = false;
+            // "" is Browse…
+            if root.pending == "" {
+                Api.open-dialog();
+            } else {
+                Api.open-location(root.pending);
+            }
+        }
+    }
+    pop := PopupWindow {
+        width: min(560px, root.width - 16px);
+        x: clamp(root.px, 8px, root.width - self.width - 8px);
+        y: clamp(root.above ? root.py - self.height : root.py, 8px, root.height - self.height - 8px);
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Tok.raised;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Tok.line;
+            drop-shadow-blur: 20px;
+            drop-shadow-color: #0006;
+            VerticalLayout {
+                padding: 6px;
+                spacing: 2px;
+                for p in Api.open-places: Rectangle {
+                    height: 48px;
+                    border-radius: 4px;
+                    background: ta.has-hover ? Tok.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: p.name;
+                    accessible-description: p.path;
+                    accessible-action-default => { root.go(p.path); }
+                    VerticalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        alignment: center;
+                        spacing: 2px;
+                        Text { text: p.name; font-weight: 600; overflow: elide; }
+                        Text { text: p.short; color: Tok.muted; font-size: Tok.small; font-family: "monospace"; overflow: elide; }
+                    }
+                    fk := KeyActivate { activated => { root.go(p.path); } }
+                    FocusRing { shown: fk.has-focus; border-radius: 4px; }
+                    ta := TouchArea { clicked => { root.go(p.path); } }
+                }
+                if Api.open-places.length > 0: Hairline { }
+                HorizontalLayout {
+                    padding: 6px;
+                    spacing: Tok.tight;
+                    LineEdit {
+                        horizontal-stretch: 1;
+                        placeholder-text: @tr("Path to a save file or folder");
+                        text <=> root.typed;
+                        accepted => {
+                            if root.typed != "" {
+                                root.go(root.typed);
+                            }
+                        }
+                    }
+                    Button { text: @tr("Browse…"); clicked => { root.go(""); } }
+                }
+            }
+        }
+    }
+}
 
 // Saves with their characters, not bare paths (R12); a click opens one.
 component SaveList inherits VerticalLayout {
@@ -41,6 +134,7 @@ component SaveList inherits VerticalLayout {
 }
 
 export component OpenPage inherits Rectangle {
+    menu := OpenMenu { width: root.width; height: root.height; }
     VerticalLayout {
         alignment: center;
         HorizontalLayout {
@@ -57,7 +151,9 @@ export component OpenPage inherits Rectangle {
                     Button {
                         text: @tr("Open save…");
                         primary: true;
-                        clicked => { Api.open-dialog(); }
+                        clicked => {
+                            menu.show-at(self.absolute-position.x - root.absolute-position.x, self.absolute-position.y - root.absolute-position.y + self.height + 4px, false);
+                        }
                     }
                 }
                 if Api.recent.length > 0: SaveList { title: @tr("Recent"); saves: Api.recent; rows: 3; }

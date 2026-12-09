@@ -4,7 +4,7 @@ import {
     Modal, EmptyState, ChangeRow, Chevron, SectionTitle, Reveal, SettingsInfo, KeyActivate, FocusRing, Picker, ListRow, VersionRow, ChangeLine,
 } from "common.slint";
 import { FillDialog } from "fill.slint";
-import { OpenPage } from "pages/open.slint";
+import { OpenPage, OpenMenu } from "pages/open.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { CharacterPage } from "pages/character.slint";
 import { ItemsPage } from "pages/items.slint";
@@ -1324,7 +1324,11 @@ export component AppWindow inherits Window {
                         Api.snapshots-open = true;
                     }
                 }
-                NavButton { text: @tr("Open save…"); clicked => { Api.open-dialog(); } }
+                NavButton {
+                    text: @tr("Open save…");
+                    // beside the sidebar, its bottom level with the button's
+                    clicked => { open-menu.show-at(side + 6px, self.absolute-position.y + self.height, true); }
+                }
                 NavButton { text: @tr("Settings…"); clicked => { Api.settings-open = true; } }
                 NavButton { text: @tr("About"); clicked => { root.about-open = true; } }
             }
@@ -1469,6 +1473,7 @@ export component AppWindow inherits Window {
         TouchArea { clicked => { Api.review-open = false; } }
         ReviewPanel { x: parent.width - self.width * root.open; width: min(400px, parent.width - 40px); height: parent.height; }
     }
+    open-menu := OpenMenu { width: root.width; height: root.height; }
     if Api.write-open: WriteDialog { }
     if Api.snapshots-open: SnapshotsDialog { }
     if Api.characters-open: CharactersDialog { }
