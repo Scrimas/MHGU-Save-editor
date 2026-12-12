@@ -218,9 +218,9 @@ Keep your own backup anyway. This is an unofficial tool.
   </tr>
 </table>
 
-**Keyboard**: Ctrl+S write, Ctrl+Z undo, Ctrl+F search, Ctrl+O open, Ctrl+Up/Down change
-page, Ctrl+Left/Right change tab, the arrows move between entries and Enter edits one,
-Escape closes. The mouse's Back/Forward buttons go through the pages you saw.
+**Keyboard**: Ctrl+S write, Ctrl+Z undo, Ctrl+F search, Ctrl+O open, Ctrl+, settings,
+Ctrl+Up/Down change page, Ctrl+Left/Right change tab, the arrows move between entries and
+Enter edits one, Escape closes. The mouse's Back/Forward buttons go through the pages you saw.
 
 ## Settings
 

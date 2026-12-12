@@ -138,6 +138,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
         }
         views::show_changes(&ui);
     }
+    // after the save's toast, which would cover its own
+    #[cfg(not(target_os = "android"))]
+    views::fit_scale(&ui);
     // MHGU_SNAPSHOT=out.png: render the window to a PNG and quit (for checking the UI
     // without capturing the screen). Waits until the compositor has sized the window:
     // maximized, or the same size for a second (a sized floating window, e.g. parked

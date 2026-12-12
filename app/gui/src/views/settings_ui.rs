@@ -5,6 +5,48 @@ use crate::i18n;
 use crate::theme;
 use std::cell::RefCell;
 
+/// An interface size too large for the screen puts the sidebar's Settings… past its edge,
+/// with no way back from inside: the largest size that fits is kept instead, and the
+/// editor starts again, as the size applies only when the window is made.
+#[cfg(not(target_os = "android"))]
+pub fn fit_scale(ui: &AppWindow) {
+    use slint::winit_030::WinitWindowAccessor;
+    if let Some(from) = settings::scale_too_large() {
+        let to = match settings::get().scale {
+            0 => tr("System").to_string(),
+            n => format!("{n} %"),
+        };
+        toast(ui, trf("Interface size {} % is too large for this screen: set to {}", &[&from, &to]), false);
+        return;
+    }
+    let Some(now) = settings::scale_started().filter(|&s| s > 0) else { return };
+    let w = ui.as_weak();
+    let _ = slint::spawn_local(async move {
+        let Some(ui) = w.upgrade() else { return };
+        let Ok(win) = ui.window().winit_window().await else { return };
+        // Wayland does not always say
+        let Some(m) = win.current_monitor() else { return };
+        // app.slint's min-width and min-height, below the title bar and the taskbar (about
+        // 100 px at the system's own size)
+        let (sw, sh) = (m.size().width as f64, m.size().height as f64 - 100.0 * m.scale_factor());
+        let fits = |p: u32| 760.0 * p as f64 / 100.0 <= sw && 520.0 * p as f64 / 100.0 <= sh;
+        if fits(now) {
+            return;
+        }
+        let to = settings::SCALES.iter().copied().filter(|&p| p > 0 && fits(p)).max().unwrap_or(0);
+        settings::update(|s| s.scale = to);
+        let Some(exe) = update::target().or_else(|| std::env::current_exe().ok()) else { return };
+        let started = std::process::Command::new(exe)
+            .args(std::env::args_os().skip(1))
+            .env_remove("SLINT_SCALE_FACTOR")
+            .env(settings::TOO_LARGE_VAR, now.to_string())
+            .spawn();
+        if started.is_ok() {
+            let _ = slint::quit_event_loop();
+        }
+    });
+}
+
 /// The Settings dialog's values.
 pub(super) fn settings_ui(ui: &AppWindow) {
     let s = settings::get();

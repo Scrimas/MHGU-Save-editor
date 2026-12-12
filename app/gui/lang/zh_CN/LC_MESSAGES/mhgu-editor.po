@@ -418,7 +418,8 @@ msgstr "语言"
 msgid "Theme"
 msgstr "主题"
 
-#: app/gui/ui/app.slint app/gui/ui/mobile/pages/settings.slint
+#: app/gui/src/views/settings_ui.rs app/gui/ui/app.slint
+#: app/gui/ui/mobile/pages/settings.slint
 msgid "System"
 msgstr "跟随系统"
 
@@ -7115,6 +7116,11 @@ msgstr "由环境变量 SLINT_SCALE_FACTOR 设置"
 #: app/gui/src/views/settings_ui.rs
 msgid "Applies the next time the editor starts"
 msgstr "下次启动编辑器时生效"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/settings_ui.rs
+msgid "Interface size {} % is too large for this screen: set to {}"
+msgstr "界面大小 {} % 超出此屏幕：已改为 {}"
 
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_BACKEND in the environment"
