@@ -112,7 +112,8 @@ pub(super) fn wire_characters(ui: &AppWindow, st: &Shared) {
                     return;
                 }
                 let sv = s.save();
-                (character::get(sv, sv.base(k)).name, slots::export(sv, k), s.changed(sv.base(k), slots::LEN))
+                let staged = s.changed(sv.base(k), slots::LEN) || s.changed(sv.de_room(sv.base(k)), mhgu_save::save::DE_LEN);
+                (character::get(sv, sv.base(k)).name, slots::export(sv, k), staged)
             };
             let sub = if staged { tr("With its changes not written yet") } else { "" };
             save_file(&ui, tr("Export character"), (tr("MHGU character"), CHARACTER_EXT), &name, &bytes, (trf("Exported {}", &[&name]), sub));
@@ -195,6 +196,10 @@ fn import_character(ui: &AppWindow, st: &Shared, k: usize, p: PathBuf, f: Vec<u8
         let Ok(name) = slots::name_of(&f) else {
             return toast(ui, tr("Not imported: the file is not a character exported by this editor"), true);
         };
+        if slots::importable(st.borrow().save(), &f) == Err(slots::ImportError::NoRoom) {
+            let sub = tr("Its item box past slot 2300 or its equipment past 2000 needs a save with Definitive Edition 4.0.2 or later, not from a Switch");
+            return toast_full(ui, trf("Not imported: this save cannot hold {}'s Definitive Edition items and gear", &[&name]), sub, "", ToastAct::None, true);
+        }
         {
             let mut s = st.borrow_mut();
             let title = trf("Import {} into slot {}", &[&name, &(k + 1)]);

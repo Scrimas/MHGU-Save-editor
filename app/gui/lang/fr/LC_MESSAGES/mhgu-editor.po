@@ -5087,6 +5087,15 @@ msgstr "Pas une sauvegarde MHXX : {}"
 msgid "Not imported: the file is not a character exported by this editor"
 msgstr "Non importé : le fichier n'est pas un personnage exporté par cet éditeur"
 
+#: app/gui/src/views/characters.rs
+msgid "Its item box past slot 2300 or its equipment past 2000 needs a save with Definitive Edition 4.0.2 or later, not from a Switch"
+msgstr "Sa boîte d'objets au-delà de l'emplacement 2300 ou son équipement au-delà de 2000 demande une sauvegarde avec Definitive Edition 4.0.2 ou plus récent, hors Switch"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/characters.rs
+msgid "Not imported: this save cannot hold {}'s Definitive Edition items and gear"
+msgstr "Non importé : cette sauvegarde ne peut pas contenir les objets et l'équipement Definitive Edition de {}"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/characters.rs
 msgid "Import {} into slot {}"
@@ -7182,6 +7191,11 @@ msgstr "Set de Palico {} vidé"
 msgid "My Set {} cleared"
 msgstr "Set perso {} vidé"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/settings_ui.rs
+msgid "Interface size {} % is too large for this screen: set to {}"
+msgstr "Taille de l'interface {} % trop grande pour cet écran : réglée sur {}"
+
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_SCALE_FACTOR in the environment"
 msgstr "Défini par SLINT_SCALE_FACTOR dans l'environnement"
@@ -7189,11 +7203,6 @@ msgstr "Défini par SLINT_SCALE_FACTOR dans l'environnement"
 #: app/gui/src/views/settings_ui.rs
 msgid "Applies the next time the editor starts"
 msgstr "S'applique au prochain démarrage de l'éditeur"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/settings_ui.rs
-msgid "Interface size {} % is too large for this screen: set to {}"
-msgstr "Taille de l'interface {} % trop grande pour cet écran : réglée sur {}"
 
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_BACKEND in the environment"

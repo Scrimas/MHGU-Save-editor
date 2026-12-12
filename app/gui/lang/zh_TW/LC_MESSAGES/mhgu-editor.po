@@ -5041,6 +5041,15 @@ msgstr "不是 MHXX 存檔：{}"
 msgid "Not imported: the file is not a character exported by this editor"
 msgstr "未匯入：該檔案不是由本編輯器匯出的角色"
 
+#: app/gui/src/views/characters.rs
+msgid "Its item box past slot 2300 or its equipment past 2000 needs a save with Definitive Edition 4.0.2 or later, not from a Switch"
+msgstr "道具箱第 2300 格之後的道具或第 2000 件之後的裝備，需要 Definitive Edition 4.0.2 或更新版本的存檔，且非 Switch 存檔"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/characters.rs
+msgid "Not imported: this save cannot hold {}'s Definitive Edition items and gear"
+msgstr "未匯入：此存檔無法容納 {} 的 Definitive Edition 道具與裝備"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/characters.rs
 msgid "Import {} into slot {}"
@@ -7109,6 +7118,11 @@ msgstr "已清空隨從個人組合 {}"
 msgid "My Set {} cleared"
 msgstr "已清空個人組合裝備 {}"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/settings_ui.rs
+msgid "Interface size {} % is too large for this screen: set to {}"
+msgstr "介面大小 {} % 超出此螢幕：已改為 {}"
+
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_SCALE_FACTOR in the environment"
 msgstr "由環境變數 SLINT_SCALE_FACTOR 設定"
@@ -7116,11 +7130,6 @@ msgstr "由環境變數 SLINT_SCALE_FACTOR 設定"
 #: app/gui/src/views/settings_ui.rs
 msgid "Applies the next time the editor starts"
 msgstr "下次啟動編輯器時生效"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/settings_ui.rs
-msgid "Interface size {} % is too large for this screen: set to {}"
-msgstr "介面大小 {} % 超出此螢幕：已改為 {}"
 
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_BACKEND in the environment"
