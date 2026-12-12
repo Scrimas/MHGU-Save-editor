@@ -963,7 +963,7 @@ impl Target {
                 },
             },
             Obtained => range(base + items::OBTAINED, 376),
-            Wystones => range(base + items::WYSTONES, 4),
+            Wystones => range(base + items::WYSTONES, 2),
             Smithy(i) => match smithy::at(&smithy::lists()[i].list) {
                 Some((listed, new, n)) => [range(base + listed, n), range(base + new, n)].concat(),
                 None => vec![],
