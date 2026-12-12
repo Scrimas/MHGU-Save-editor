@@ -2,14 +2,14 @@
 
 use super::*;
 
-/// The Wystone picker's choices after No Wystone: (type, level) in the order of the mod's
-/// picker (Brace, Force, Element, Drive), each Lv1 then Lv2.
-const WYSTONE_CHOICES: [(u8, u8); 8] = [(1, 1), (1, 2), (3, 1), (3, 2), (2, 1), (2, 2), (4, 1), (4, 2)];
+/// The Wystone picker's choices after No Wystone: the types in the order of the mod's picker
+/// (module/wystone_ui.c s_order).
+const WYSTONE_CHOICES: [u8; 15] = [1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
-/// A Wystone slot's stone by its item's name ("Wystone Lv1: Brace"), or No Wystone.
-pub fn wystone_name(v: Option<(u8, u8)>) -> String {
+/// A Wystone slot's stone by its item's name ("Brace Wystone"), or No Wystone.
+pub fn wystone_name(v: Option<u8>) -> String {
     match v {
-        Some((t, l)) => assets::item_name(items::WYSTONE_ITEM + 4 * (l as u16 - 1) + t as u16 - 1),
+        Some(t) => assets::item_name(items::wystone_item(t)),
         None => tr("No Wystone").into(),
     }
 }
@@ -214,7 +214,7 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
             return;
         }
         let (k, v) = (k as usize, (i > 0).then(|| WYSTONE_CHOICES[i as usize - 1]));
-        if let Some((t, _)) = v
+        if let Some(t) = v
             && !items::wystone_allowed(s.save(), s.base(), k, t)
         {
             toast(&ui, trf("Not changed: the other slot has {}", &[&wystone_name(items::wystone(s.save(), s.base(), 1 - k))]), true);
