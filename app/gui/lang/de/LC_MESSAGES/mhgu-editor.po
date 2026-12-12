@@ -423,7 +423,8 @@ msgstr "Sprache"
 msgid "Theme"
 msgstr "Design"
 
-#: app/gui/ui/app.slint app/gui/ui/mobile/pages/settings.slint
+#: app/gui/src/views/settings_ui.rs app/gui/ui/app.slint
+#: app/gui/ui/mobile/pages/settings.slint
 msgid "System"
 msgstr "System"
 
@@ -7188,6 +7189,11 @@ msgstr "Durch SLINT_SCALE_FACTOR in der Umgebung festgelegt"
 #: app/gui/src/views/settings_ui.rs
 msgid "Applies the next time the editor starts"
 msgstr "Gilt ab dem nächsten Start des Editors"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/settings_ui.rs
+msgid "Interface size {} % is too large for this screen: set to {}"
+msgstr "Oberflächengröße {} % ist zu groß für diesen Bildschirm: auf {} gesetzt"
 
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_BACKEND in the environment"

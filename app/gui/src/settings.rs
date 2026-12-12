@@ -237,12 +237,24 @@ pub fn reset() {
 thread_local! {
     /// The interface size this run started with; None when the environment set it.
     static STARTED: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(Some(0)) };
+    /// The interface size the run before found too large for the screen (views::fit_scale).
+    static TOO_LARGE: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
 }
+
+/// Set for the run that views::fit_scale starts.
+#[cfg_attr(target_os = "android", allow(dead_code))]
+pub const TOO_LARGE_VAR: &str = "MHGU_SCALE_TOO_LARGE";
 
 /// Before the window exists: the interface size becomes SLINT_SCALE_FACTOR, unless the
 /// environment already sets it.
 #[cfg_attr(target_os = "android", allow(dead_code))]
 pub fn apply_scale() {
+    if let Some(v) = std::env::var_os(TOO_LARGE_VAR) {
+        TOO_LARGE.set(v.to_str().and_then(|v| v.parse().ok()));
+        // SAFETY: called first thing in main, before any other thread exists; removed so
+        // that a run this one starts (an update) does not say it again
+        unsafe { std::env::remove_var(TOO_LARGE_VAR) };
+    }
     if std::env::var_os("SLINT_SCALE_FACTOR").is_some() {
         return STARTED.set(None);
     }
@@ -256,6 +268,11 @@ pub fn apply_scale() {
 
 pub fn scale_started() -> Option<u32> {
     STARTED.get()
+}
+
+#[cfg_attr(target_os = "android", allow(dead_code))]
+pub fn scale_too_large() -> Option<u32> {
+    TOO_LARGE.get()
 }
 
 #[cfg(test)]

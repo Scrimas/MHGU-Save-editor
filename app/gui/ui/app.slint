@@ -1198,8 +1198,8 @@ export component AppWindow inherits Window {
     property <int> nav-focus-seq;
     property <[string]> nav-titles: [@tr("Overview"), @tr("Character"), @tr("Items"), @tr("Equipment"), @tr("Palicoes"), @tr("Quests"), @tr("Requests"), @tr("Collections"), @tr("Unlocks"), @tr("Monsters"), @tr("Guild Cards"), @tr("Options"), @tr("Database"), @tr("Save map")];
     // Shortcuts: Ctrl+S Write…, Ctrl+Z undo the latest change, Ctrl+F search the page,
-    // Ctrl+O open a save, Ctrl+Up/Down the previous/next page, Ctrl+Left/Right the
-    // previous/next tab of the page, Escape closes Review. Dialogs take the keyboard while
+    // Ctrl+O open a save, Ctrl+, Settings, Ctrl+Up/Down the previous/next page,
+    // Ctrl+Left/Right the previous/next tab of the page, Escape closes Review. Dialogs take the keyboard while
     // open (Modal); when the last one closes the window takes it back. The mouse's
     // Back/Forward buttons walk the pages shown (nav.rs).
     forward-focus: keys;
@@ -1250,6 +1250,11 @@ export component AppWindow inherits Window {
             }
             if e.text == "o" || e.text == "O" {
                 Api.open-dialog();
+                return accept;
+            }
+            // the way to Settings when the sidebar's button is out of reach
+            if e.text == "," {
+                Api.settings-open = true;
                 return accept;
             }
         }
