@@ -5087,6 +5087,15 @@ msgstr "Kein MHXX-Spielstand: {}"
 msgid "Not imported: the file is not a character exported by this editor"
 msgstr "Nicht importiert: Die Datei ist kein von diesem Editor exportierter Charakter"
 
+#: app/gui/src/views/characters.rs
+msgid "Its item box past slot 2300 or its equipment past 2000 needs a save with Definitive Edition 4.0.2 or later, not from a Switch"
+msgstr "Seine Gegenstandsbox ab Platz 2300 oder seine Ausrüstung ab 2000 braucht einen Spielstand mit Definitive Edition 4.0.2 oder neuer, nicht von einer Switch"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/characters.rs
+msgid "Not imported: this save cannot hold {}'s Definitive Edition items and gear"
+msgstr "Nicht importiert: Dieser Spielstand kann die Definitive-Edition-Gegenstände und -Ausrüstung von {} nicht aufnehmen"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/characters.rs
 msgid "Import {} into slot {}"
@@ -7182,6 +7191,11 @@ msgstr "Kameraden-Set {} geleert"
 msgid "My Set {} cleared"
 msgstr "Ausrüstungsset {} geleert"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/settings_ui.rs
+msgid "Interface size {} % is too large for this screen: set to {}"
+msgstr "Oberflächengröße {} % ist zu groß für diesen Bildschirm: auf {} gesetzt"
+
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_SCALE_FACTOR in the environment"
 msgstr "Durch SLINT_SCALE_FACTOR in der Umgebung festgelegt"
@@ -7189,11 +7203,6 @@ msgstr "Durch SLINT_SCALE_FACTOR in der Umgebung festgelegt"
 #: app/gui/src/views/settings_ui.rs
 msgid "Applies the next time the editor starts"
 msgstr "Gilt ab dem nächsten Start des Editors"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/settings_ui.rs
-msgid "Interface size {} % is too large for this screen: set to {}"
-msgstr "Oberflächengröße {} % ist zu groß für diesen Bildschirm: auf {} gesetzt"
 
 #: app/gui/src/views/settings_ui.rs
 msgid "Set by SLINT_BACKEND in the environment"

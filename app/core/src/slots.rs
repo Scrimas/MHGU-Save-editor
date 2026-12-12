@@ -9,12 +9,14 @@
 //! DERIVED.
 
 use crate::character;
-use crate::save::{DE_LEN, LAST_PLAYED, SLOT_SIZE, Save};
+use crate::save::{DE_EQ, DE_LEN, LAST_PLAYED, SLOT_SIZE, Save};
 use std::fmt;
 
 /// Bytes of a slot: the stride's last byte is alignment, and slot 3 ends before it.
 pub const LEN: usize = SLOT_SIZE - 1;
-/// Start of an exported character file, then the slot's `LEN` bytes.
+/// Start of an exported character file, then the slot's `LEN` bytes, then the character's
+/// Definitive Edition room (`DE_LEN` bytes) when it holds anything: without it the file is
+/// the one earlier versions wrote and read.
 pub const MAGIC: &[u8; 8] = b"MHGUCHR1";
 
 /// A file that is not an exported character.
@@ -28,6 +30,16 @@ impl fmt::Display for NotACharacter {
 }
 
 impl std::error::Error for NotACharacter {}
+
+/// Why `import` took nothing.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ImportError {
+    NotACharacter,
+    /// The character has Definitive Edition item box slots (2300..) or equipment (2000..)
+    /// this save cannot hold (`Save::de_box`, `Save::de_eq`): no room for them, and its worn
+    /// gear and My Sets would point at nothing.
+    NoRoom,
+}
 
 /// A slot no character was made in, as the game writes it (tools/empty_slot.py).
 pub fn empty() -> Vec<u8> {
@@ -93,24 +105,46 @@ pub fn delete(s: &mut Save, slot: usize) {
 
 /// The character of `slot` as a file.
 pub fn export(s: &Save, slot: usize) -> Vec<u8> {
-    [MAGIC.as_slice(), s.get(s.base(slot), LEN)].concat()
+    let r = room(s, slot);
+    let r = if r.iter().any(|&b| b != 0) { r.as_slice() } else { &[] };
+    [MAGIC.as_slice(), s.get(s.base(slot), LEN), r].concat()
 }
 
-/// The slot bytes of a file made by `export`.
-fn body(file: &[u8]) -> Result<&[u8], NotACharacter> {
-    file.strip_prefix(MAGIC.as_slice()).filter(|b| b.len() == LEN).ok_or(NotACharacter)
+/// The slot bytes of a file made by `export`, and its Definitive Edition room if it has one.
+fn body(file: &[u8]) -> Result<(&[u8], Option<&[u8]>), NotACharacter> {
+    let b = file.strip_prefix(MAGIC.as_slice()).ok_or(NotACharacter)?;
+    match b.len() {
+        LEN => Ok((b, None)),
+        n if n == LEN + DE_LEN => Ok((&b[..LEN], Some(&b[LEN..]))),
+        _ => Err(NotACharacter),
+    }
 }
 
 /// The name of the character in a file made by `export`.
 pub fn name_of(file: &[u8]) -> Result<String, NotACharacter> {
-    let n = &body(file)?[character::PLAYER_NAME..character::PLAYER_NAME + character::NAME_LEN];
+    let n = &body(file)?.0[character::PLAYER_NAME..character::PLAYER_NAME + character::NAME_LEN];
     let end = n.iter().position(|&c| c == 0).unwrap_or(n.len());
     Ok(String::from_utf8_lossy(&n[..end]).into_owned())
 }
 
+/// Whether `import` takes the file into this save.
+pub fn importable(s: &Save, file: &[u8]) -> Result<(), ImportError> {
+    let (_, room) = body(file).map_err(|_| ImportError::NotACharacter)?;
+    let held = |b: &[u8]| b.iter().any(|&x| x != 0);
+    match room {
+        Some(r) if (held(&r[..DE_EQ]) && !s.de_box()) || (held(&r[DE_EQ..]) && !s.de_eq()) => Err(ImportError::NoRoom),
+        _ => Ok(()),
+    }
+}
+
 /// A file made by `export` becomes the character of `slot`, over what it held.
-pub fn import(s: &mut Save, slot: usize, file: &[u8]) -> Result<(), NotACharacter> {
-    put(s, slot, body(file)?);
+pub fn import(s: &mut Save, slot: usize, file: &[u8]) -> Result<(), ImportError> {
+    importable(s, file)?;
+    let (b, room) = body(file).map_err(|_| ImportError::NotACharacter)?;
+    put(s, slot, b);
+    if let Some(r) = room {
+        set_room(s, slot, r);
+    }
     Ok(())
 }
 
@@ -182,14 +216,32 @@ mod tests {
     #[test]
     fn export_import_round_trip() {
         let mut s = two();
+        set_room(&mut s, 1, &[0; DE_LEN]);
         s.set_str(s.base(1) + character::PLAYER_NAME, character::NAME_LEN, "Scrimas2");
         let f = export(&s, 1);
         assert_eq!(name_of(&f).as_deref(), Ok("Scrimas2"));
-        assert_eq!(f.len(), MAGIC.len() + LEN);
+        assert_eq!(f.len(), MAGIC.len() + LEN, "no room: the file earlier versions read");
         import(&mut s, 2, &f).unwrap();
         assert!(s.slot_used(2));
         assert_eq!(s.get(s.base(2), LEN), s.get(s.base(1), LEN));
-        assert_eq!(import(&mut s, 2, &f[..100]), Err(NotACharacter));
-        assert_eq!(import(&mut s, 2, &[b"XXXXXXXX".as_slice(), &f[8..]].concat()), Err(NotACharacter));
+        assert_eq!(import(&mut s, 2, &f[..100]), Err(ImportError::NotACharacter));
+        assert_eq!(import(&mut s, 2, &[b"XXXXXXXX".as_slice(), &f[8..]].concat()), Err(ImportError::NotACharacter));
+    }
+
+    #[test]
+    fn a_definitive_edition_character_takes_its_room_along_where_it_fits() {
+        let mut s = two();
+        s.set_u8(s.de_room(s.base(1)), 7);
+        let f = export(&s, 1);
+        assert_eq!(f.len(), MAGIC.len() + LEN + DE_LEN);
+        // slot 2's room holds box slots (its first byte) and equipment (its last)
+        assert_eq!(import(&mut s, 2, &f), Err(ImportError::NoRoom), "no Definitive Edition files");
+        assert!(!s.slot_used(2), "nothing written");
+        s.set_de(true, false);
+        assert_eq!(import(&mut s, 2, &f), Err(ImportError::NoRoom), "a Switch save: no room for equipment");
+        s.set_de(true, true);
+        import(&mut s, 2, &f).unwrap();
+        assert_eq!(room(&s, 2), room(&s, 1));
+        assert_eq!(name_of(&f).map(|_| ()), Ok(()));
     }
 }
