@@ -96,7 +96,9 @@ pub struct State {
 impl State {
     pub fn open(&mut self, path: &Path) -> Result<(), String> {
         self.version += 1;
-        let (save, loc, copies, mut de) = modfiles::open(path, &crate::assets::de_quests()).map_err(|e| e.to_string())?;
+        // a Switch's backup: the game there never reads Definitive Edition's equipment pair
+        let pair = crate::system::console_backup(path).is_none();
+        let (save, loc, copies, mut de) = modfiles::open(path, &crate::assets::de_quests(), pair).map_err(|e| e.to_string())?;
         // Android: the editor writes into the picked files only, it cannot add one beside them
         de.no_new_files = cfg!(target_os = "android");
         crate::assets::set_de(de.active());
@@ -116,7 +118,7 @@ impl State {
         let Some(path) = self.path() else { return Ok(0) };
         let (slot, ops) = (self.slot, std::mem::take(&mut self.ops));
         self.open(&path)?;
-        let orig = self.save().original().to_vec();
+        let orig = self.save().all_original().to_vec();
         self.ops = ops;
         for k in 0..self.ops.len() {
             let prev = before_op(&self.ops, k, &orig);
@@ -162,7 +164,7 @@ impl State {
             return false;
         }
         self.version += 1;
-        let before = doc.save.bytes().to_vec();
+        let before = doc.save.all().to_vec();
         let base = doc.save.base(slot);
         let mut targets = e.targets;
         for t in f(&mut doc.save, base) {
@@ -170,8 +172,15 @@ impl State {
                 targets.push(t);
             }
         }
-        let after = doc.save.bytes();
+        let after = doc.save.all();
         let bytes: Vec<(usize, u8)> = before.iter().zip(after).enumerate().filter(|(_, (a, b))| a != b).map(|(i, (_, b))| (i, *b)).collect();
+        // Definitive Edition's room (box slots 2300.., equipment entries 2000..): written as the mod's own code
+        // splits it, not checked in game yet
+        let conf = if bytes.iter().any(|&(a, _)| a >= mhgu_save::save::FILE_SIZE) { Conf::Derived } else { e.conf };
+        if conf != Conf::Confirmed && crate::settings::get().confirmed_only {
+            self.replay();
+            return false;
+        }
         let merge = !e.key.is_empty() && self.ops.last().is_some_and(|o| o.key == e.key && o.slot == slot);
         if bytes.is_empty() && !merge {
             return false;
@@ -181,7 +190,7 @@ impl State {
         let values: Vec<(Target, String)> = targets.iter().map(|t| (*t, t.read(&doc.save, slot))).collect();
         if merge {
             let k = self.ops.len() - 1;
-            let prev = before_op(&self.ops, k, doc.save.original());
+            let prev = before_op(&self.ops, k, doc.save.all_original());
             let last = &mut self.ops[k];
             for (a, v) in bytes {
                 match last.bytes.iter_mut().find(|(x, _)| *x == a) {
@@ -195,6 +204,9 @@ impl State {
             last.title = e.title;
             last.detail = e.detail;
             last.note = e.note;
+            if conf != Conf::Confirmed {
+                last.conf = conf;
+            }
             for (t, v) in values {
                 match last.values.iter_mut().find(|(x, _)| *x == t) {
                     Some(x) => x.1 = v,
@@ -209,7 +221,7 @@ impl State {
             return true;
         }
         self.next_id += 1;
-        self.ops.push(Op { id: self.next_id, key: e.key, title: e.title, detail: e.detail, note: e.note, conf: e.conf, slot, values, bytes });
+        self.ops.push(Op { id: self.next_id, key: e.key, title: e.title, detail: e.detail, note: e.note, conf, slot, values, bytes });
         true
     }
 
@@ -277,11 +289,11 @@ impl State {
         }
         let Some(doc) = self.doc.as_mut() else { return };
         let t = self.ops[k].values.iter().find(|(t, _)| t.key() == key).unwrap().0;
-        let before = doc.save.bytes().to_vec();
+        let before = doc.save.all().to_vec();
         t.restore(&mut doc.save, &doc.orig, slot);
-        let prev = before_op(&self.ops, k, doc.save.original());
+        let prev = before_op(&self.ops, k, doc.save.all_original());
         let op = &mut self.ops[k];
-        for (a, (b, n)) in before.iter().zip(doc.save.bytes()).enumerate() {
+        for (a, (b, n)) in before.iter().zip(doc.save.all()).enumerate() {
             if b != n {
                 match op.bytes.iter_mut().find(|(x, _)| *x == a) {
                     Some(e) => e.1 = *n,
@@ -318,7 +330,7 @@ impl State {
     /// Absolute offsets touched by pending edits (to mark changed rows).
     pub fn changed(&self, abs: usize, len: usize) -> bool {
         let Some(doc) = self.doc.as_ref() else { return false };
-        doc.save.bytes()[abs..abs + len] != doc.save.original()[abs..abs + len]
+        doc.save.all()[abs..abs + len] != doc.save.all_original()[abs..abs + len]
     }
 
     /// The file's value of `t` in the current character when it differs from the staged

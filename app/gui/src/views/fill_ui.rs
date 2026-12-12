@@ -64,15 +64,17 @@ fn cat_items(k: &str) -> Vec<u16> {
 struct BoxNow {
     held: HashSet<u16>,
     used: usize,
+    /// the box's slots (Definitive Edition's has more)
+    len: usize,
 }
 
 impl BoxNow {
     fn of(st: &State) -> BoxNow {
         let v = items::all(st.save(), st.base(), Store::Box);
-        BoxNow { held: v.iter().filter(|x| !x.is_empty()).map(|x| x.id).collect(), used: v.iter().filter(|x| !x.is_empty()).count() }
+        BoxNow { held: v.iter().filter(|x| !x.is_empty()).map(|x| x.id).collect(), used: v.iter().filter(|x| !x.is_empty()).count(), len: v.len() }
     }
     fn free(&self) -> usize {
-        items::BOX_N - self.used
+        self.len - self.used
     }
     /// Items of `k` the box does not hold yet.
     fn to_add(&self, k: &str) -> Vec<u16> {
@@ -185,13 +187,14 @@ pub(super) fn fill_refresh(ui: &AppWindow, st: &State) {
     );
     api.set_fill_items(model(if compact { vec![] } else { all.iter().map(|&i| item(i)).collect() }));
     api.set_fill_used(b.used as i32);
+    api.set_fill_slots(b.len as i32);
     api.set_fill_picked(p.len() as i32);
     api.set_fill_count(n as i32);
     api.set_fill_legend(strings([
         trf("{} used", &[&num(b.used as i64)]),
         trf("{} picked", &[&num(p.len() as i64)]),
         trf("{} stay free", &[&num(left as i64)]),
-        trf("of {} slots", &[&num(items::BOX_N as i64)]),
+        trf("of {} slots", &[&num(b.len as i64)]),
     ]));
     api.set_fill_action(
         if p.is_empty() { tr("Fill").to_string() } else { trn("Fill {} slot ×{}", "Fill {} slots ×{}", p.len() as i64, &[&num(p.len() as i64), &n]) }.into(),
@@ -287,7 +290,7 @@ pub(super) fn wire_fill(ui: &AppWindow, st: &Shared) {
         ids.sort_unstable();
         let n = count();
         let title = trn("Item box: {} item added ×{}", "Item box: {} items added ×{}", ids.len() as i64, &[&num(ids.len() as i64), &n]);
-        let mut all: Vec<Target> = (0..items::BOX_N).map(|i| Target::Item(Store::Box, i)).collect();
+        let mut all: Vec<Target> = (0..Store::Box.len(s.save())).map(|i| Target::Item(Store::Box, i)).collect();
         all.push(Target::Obtained);
         stage_many(&ui, &mut s, title, tr("Item box"), Conf::Confirmed, all, |sv, base| {
             items::fill(sv, base, &ids, n);

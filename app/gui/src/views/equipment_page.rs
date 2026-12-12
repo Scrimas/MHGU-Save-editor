@@ -107,9 +107,9 @@ pub(super) fn equipment_page(ui: &AppWindow, st: &State) {
     let (rows, used) = box_rows(st, owner, &f, &q);
     api.set_equip_summary(
         if owner == Owner::Hunter {
-            trf("Hunter box: {} / {} slots used · confirmed in game except where marked", &[&num(used as i64), &num(owner.len() as i64)])
+            trf("Hunter box: {} / {} slots used · confirmed in game except where marked", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
         } else {
-            trf("Palico box: {} / {} slots used · confirmed in game", &[&num(used as i64), &num(owner.len() as i64)])
+            trf("Palico box: {} / {} slots used · confirmed in game", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
         }
         .into(),
     );
@@ -139,9 +139,8 @@ fn box_rows(st: &State, owner: Owner, f: &str, q: &str) -> (Vec<EquipRow>, usize
     let s = st.save();
     let orig = st.orig();
     let base = st.base();
-    let off = if owner == Owner::Hunter { equipment::BOX } else { equipment::PALICO_BOX };
     let mut used = 0;
-    let rows: Vec<EquipRow> = (0..owner.len())
+    let rows: Vec<EquipRow> = (0..owner.len(s))
         .filter_map(|i| {
             let e = equipment::get(s, base, owner, i);
             let k = e.kind();
@@ -176,7 +175,7 @@ fn box_rows(st: &State, owner: Owner, f: &str, q: &str) -> (Vec<EquipRow>, usize
             }
             let rarity = piece_rarity(owner, &e);
             let (img, has) = icon(assets::equip_icon(k.code(), rarity));
-            let changed = st.changed(base + off + equipment::ENTRY * i, equipment::ENTRY);
+            let changed = st.changed(equipment::entry_at(s, base, owner, i), equipment::ENTRY);
             let status = if !changed {
                 ""
             } else {
@@ -213,7 +212,7 @@ fn equip_detail(st: &State, owner: Owner, sel: i32) -> EquipDetail {
     let base = st.base();
     let off = if owner == Owner::Hunter { equipment::BOX } else { equipment::PALICO_BOX };
     let mut d = EquipDetail { slot: -1, category: -1, ..Default::default() };
-    if sel >= 0 && (sel as usize) < owner.len() {
+    if sel >= 0 && (sel as usize) < owner.len(s) {
         let i = sel as usize;
         let e = equipment::get(s, base, owner, i);
         let k = e.kind();
@@ -229,7 +228,7 @@ fn equip_detail(st: &State, owner: Owner, sel: i32) -> EquipDetail {
         let field =
             tables().fields.iter().find(|fl| fl.block == "char1" && fl.rel <= off && off < fl.rel + fl.size).map(|fl| fl.label.clone()).unwrap_or_default();
         let was_e = equipment::get(orig, base, owner, i);
-        let staged = st.changed(base + off + equipment::ENTRY * i, equipment::ENTRY);
+        let staged = st.changed(equipment::entry_at(s, base, owner, i), equipment::ENTRY);
         d = EquipDetail {
             slot: sel,
             kind: kind_label(k).into(),
@@ -363,7 +362,7 @@ pub(super) fn wire_equipment(ui: &AppWindow, st: &Shared) {
         let owner = owner_of(&ui);
         let base = s.base();
         let slot = match usize::try_from(slot).ok().or_else(|| equipment::free_slot(s.save(), base, owner)) {
-            Some(i) if i < owner.len() => i,
+            Some(i) if i < owner.len(s.save()) => i,
             _ => return toast(&ui, tr("The equipment box is full"), true),
         };
         let used = if owner == Owner::Hunter { uses_label(s.save(), base, slot) } else { String::new() };

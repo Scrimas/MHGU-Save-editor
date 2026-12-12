@@ -164,7 +164,9 @@ fn compare(ui: &AppWindow, st: &State, dir: &str, other: i32) {
     let read = |d: &str| -> Result<Save, String> {
         // as the game sees it: with the Definitive Edition files the snapshot holds
         let p = store::snapshot_file(&doc.loc, Path::new(d));
-        modfiles::open(&p, &assets::de_quests()).map(|x| x.0).map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))
+        modfiles::open(&p, &assets::de_quests(), system::console_backup(&doc.loc.opened).is_none())
+            .map(|x| x.0)
+            .map_err(|e| trf("Could not read {}: {}", &[&p.display(), &e]))
     };
     let other = usize::try_from(other).ok().filter(|&o| o < snaps.len() && o != me);
     let snap = |k: usize| trf("the snapshot from {}", &[&snaps[k].when]);

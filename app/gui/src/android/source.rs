@@ -118,9 +118,9 @@ pub fn targets() -> Vec<String> {
 }
 
 /// The names a save's files keep in the work folder, after `system`: its backup and MHGU
-/// Definitive Edition's files.
+/// Definitive Edition's files (MainActivity.findSave lists them in this order).
 fn others() -> Vec<String> {
-    std::iter::once("system_backup".to_string()).chain((0..3).map(mhgu_save::modfiles::file_name)).collect()
+    std::iter::once("system_backup".to_string()).chain(mhgu_save::modfiles::names()).collect()
 }
 
 /// The save in a picked folder: its system, system_backup and the mod's files.
@@ -138,7 +138,7 @@ fn resolve(tree: &str) -> Result<Source, String> {
 /// MHGU Definitive Edition's go by their names, the first other one is the save.
 fn from_files(uris: &[String]) -> Result<Source, String> {
     let named: Vec<(String, String)> = uris.iter().map(|u| (u.clone(), super::display_name(u))).collect();
-    let de = |n: &str| (0..3).map(mhgu_save::modfiles::file_name).find(|f| f.eq_ignore_ascii_case(n));
+    let de = |n: &str| mhgu_save::modfiles::names().into_iter().find(|f| f.eq_ignore_ascii_case(n));
     let main = named
         .iter()
         .find(|(_, n)| !n.to_lowercase().contains("backup") && de(n).is_none())

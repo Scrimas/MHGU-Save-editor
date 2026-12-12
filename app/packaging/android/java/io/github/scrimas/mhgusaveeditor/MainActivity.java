@@ -286,8 +286,9 @@ public class MainActivity extends NativeActivity {
     }
 
     // the save in a picked folder: "place\nsystem's URI\nsystem_backup's URI", then the URIs of
-    // MHGU Definitive Edition's mhgu_de_1.bin .. mhgu_de_3.bin (each empty when absent), in the
-    // folder, its save_0, or save/save_0 (the Recomp's whole files folder picked)
+    // MHGU Definitive Edition's mhgu_de_1.bin .. mhgu_de_3.bin and each one's equipment pair
+    // _eq0.bin, _eq1.bin (each empty when absent; the order of the editor's modfiles::names), in
+    // the folder, its save_0, or save/save_0 (the Recomp's whole files folder picked)
     public String findSave(String treeUri) {
         try {
             Uri tree = Uri.parse(treeUri);
@@ -305,7 +306,9 @@ public class MainActivity extends NativeActivity {
                 String sys = child(tree, id, "system", false);
                 if (sys == null) continue;
                 StringBuilder out = new StringBuilder(place).append('\n').append(DocumentsContract.buildDocumentUriUsingTree(tree, sys));
-                String[] more = {"system_backup", "mhgu_de_1.bin", "mhgu_de_2.bin", "mhgu_de_3.bin"};
+                String[] more = {"system_backup", "mhgu_de_1.bin", "mhgu_de_2.bin", "mhgu_de_3.bin",
+                    "mhgu_de_1_eq0.bin", "mhgu_de_1_eq1.bin", "mhgu_de_2_eq0.bin", "mhgu_de_2_eq1.bin",
+                    "mhgu_de_3_eq0.bin", "mhgu_de_3_eq1.bin"};
                 for (String name : more) {
                     String doc = child(tree, id, name, false);
                     out.append('\n').append(doc == null ? "" : DocumentsContract.buildDocumentUriUsingTree(tree, doc).toString());

@@ -253,9 +253,9 @@ pub fn display_name(uri: &str) -> String {
 }
 
 /// The save in a picked folder: its place ("Download/MHGU/save_0"), the document of
-/// `system`, and those of `system_backup` and of MHGU Definitive Edition's
-/// `mhgu_de_1.bin` .. `mhgu_de_3.bin` ("" each when absent). Looks in the folder, its
-/// save_0, and save/save_0.
+/// `system`, and those of `system_backup` and of MHGU Definitive Edition's files
+/// (`modfiles::names`, "" each when absent). Looks in the folder, its save_0, and
+/// save/save_0.
 pub fn find_save(tree: &str) -> Result<(String, String, Vec<String>), String> {
     let s = call_string(jni_str!("findSave"), tree)?;
     let mut it = s.split('\n').map(str::to_string);
