@@ -3,10 +3,13 @@
 //! A box or pouch slot is 19 bits of an LSB-first bit stream: item ID (12 bits), then
 //! count (7 bits). ID 0 = empty.
 
-use crate::save::Save;
+use crate::save::{DE_EXT, Save};
 
 pub const BOX: usize = 0x278;
 pub const BOX_N: usize = 2300;
+/// MHGU Definitive Edition's box (its 4.0.1, notes/item-box.md): slots 2300.. are in the mod's file, kept in the
+/// character's Definitive Edition room (`Save::de_room`).
+pub const DE_BOX_N: usize = BOX_N + crate::modsave::EXT_N;
 pub const POUCH: usize = 0x27BF;
 pub const POUCH_N: usize = 32;
 pub const LOADOUTS: usize = 0x17CF;
@@ -69,40 +72,59 @@ pub enum Store {
 }
 
 impl Store {
-    fn at(self) -> (usize, usize) {
+    fn at(self) -> usize {
         match self {
-            Store::Box => (BOX, BOX_N),
-            Store::Pouch => (POUCH, POUCH_N),
+            Store::Box => BOX,
+            Store::Pouch => POUCH,
         }
     }
     // the number of slots of a store, never empty
     #[allow(clippy::len_without_is_empty)]
-    pub fn len(self) -> usize {
-        self.at().1
+    pub fn len(self, s: &Save) -> usize {
+        match self {
+            Store::Box if s.de_box() => DE_BOX_N,
+            Store::Box => BOX_N,
+            Store::Pouch => POUCH_N,
+        }
     }
 }
 
+/// Where box slot `i` past GU's last is: {u16 item ID, u16 count} in the Definitive Edition room.
+pub fn de_slot(s: &Save, base: usize, i: usize) -> usize {
+    s.de_room(base) + DE_EXT + 4 * (i - BOX_N)
+}
+
 pub fn get(s: &Save, base: usize, store: Store, i: usize) -> Stack {
-    let (off, n) = store.at();
-    assert!(i < n);
+    assert!(i < store.len(s));
+    if store == Store::Box && i >= BOX_N {
+        let o = de_slot(s, base, i);
+        return Stack { id: s.u16(o), count: s.u16(o + 2) as u8 };
+    }
+    let off = store.at();
     Stack { id: s.bits(base + off, 19 * i, 12) as u16, count: s.bits(base + off, 19 * i + 12, 7) as u8 }
 }
 
 pub fn set(s: &mut Save, base: usize, store: Store, i: usize, st: Stack) {
-    let (off, n) = store.at();
-    assert!(i < n);
+    assert!(i < store.len(s));
     // an ID that does not fit the 12-bit field would become another item: empty instead
     let st = if st.id == 0 || st.id > MAX_ID || st.count == 0 { Stack::default() } else { st };
+    if store == Store::Box && i >= BOX_N {
+        let o = de_slot(s, base, i);
+        s.set_u16(o, st.id);
+        s.set_u16(o + 2, st.count.min(MAX_COUNT) as u16);
+        return;
+    }
+    let off = store.at();
     s.set_bits(base + off, 19 * i, 12, st.id as u32);
     s.set_bits(base + off, 19 * i + 12, 7, st.count.min(MAX_COUNT) as u32);
 }
 
 pub fn all(s: &Save, base: usize, store: Store) -> Vec<Stack> {
-    (0..store.len()).map(|i| get(s, base, store, i)).collect()
+    (0..store.len(s)).map(|i| get(s, base, store, i)).collect()
 }
 
 pub fn set_all(s: &mut Save, base: usize, store: Store, v: &[Stack]) {
-    for i in 0..store.len() {
+    for i in 0..store.len(s) {
         set(s, base, store, i, v.get(i).copied().unwrap_or_default());
     }
 }
@@ -289,6 +311,21 @@ mod tests {
         let ids: Vec<u16> = (100..100 + BOX_N as u16).collect();
         assert_eq!(fill(&mut s, SLOT1_BASE, &ids, 1), BOX_N - 4);
         assert_eq!(fill(&mut s, SLOT1_BASE, &[5], 1), 0);
+    }
+
+    #[test]
+    fn the_definitive_edition_box_goes_past_gus_last_slot_in_the_characters_room() {
+        let mut s = blank();
+        assert_eq!(Store::Box.len(&s), BOX_N);
+        s.set_de(true, false);
+        assert_eq!(Store::Box.len(&s), DE_BOX_N);
+        let file = s.bytes().to_vec();
+        set(&mut s, SLOT1_BASE, Store::Box, BOX_N + 1, Stack { id: 3071, count: 5 });
+        assert_eq!(s.bytes(), &file[..], "GU's file never holds those slots");
+        let o = s.de_room(SLOT1_BASE) + 4;
+        assert_eq!((s.u16(o), s.u16(o + 2)), (3071, 5), "u16 ID, u16 count, as the mod's extension");
+        assert_eq!(get(&s, SLOT1_BASE, Store::Box, BOX_N + 1), Stack { id: 3071, count: 5 });
+        assert_eq!(get(&s, s.base(1), Store::Box, BOX_N + 1), Stack::default(), "each character has its own");
     }
 
     #[test]

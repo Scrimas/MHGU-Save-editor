@@ -239,7 +239,7 @@ fn equip_make(k: EquipKind, id: u16, have: &HashMap<u16, u32>) -> (Vec<DropTable
 /// Pieces of equipment in the box, by (box type, ID).
 fn equip_counts(st: &State) -> HashMap<(u8, u16), u32> {
     let mut m: HashMap<(u8, u16), u32> = HashMap::new();
-    for i in 0..Owner::Hunter.len() {
+    for i in 0..Owner::Hunter.len(st.save()) {
         let e = equipment::get(st.save(), st.base(), Owner::Hunter, i);
         if !e.is_empty() {
             *m.entry((e.kind().code(), e.id())).or_default() += 1;

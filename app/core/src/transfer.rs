@@ -219,7 +219,7 @@ pub fn referenced(s: &Save, base: usize, owner: Owner) -> BTreeSet<usize> {
             }
         }
     }
-    v.retain(|&i| i < owner.len());
+    v.retain(|&i| i < owner.len(s));
     v
 }
 

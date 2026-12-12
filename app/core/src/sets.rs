@@ -261,7 +261,7 @@ pub fn save_current(s: &mut Save, base: usize, k: usize) {
     }
     for p in 0..PIECES {
         let i = s.u16(base + equipment::WORN + 2 * p);
-        set_my_set_piece(s, base, k, p, (i != NO_BOX && (i as usize) < equipment::BOX_N).then_some(i as usize));
+        set_my_set_piece(s, base, k, p, (i != NO_BOX && (i as usize) < equipment::Owner::Hunter.len(s)).then_some(i as usize));
     }
     let pg = pigment(s, base);
     let modes = s.u32(base + PLAYER_MODES);

@@ -295,7 +295,7 @@ pub fn arts(s: &Save, base: usize, a: &sets::Arts, weapon: Option<u8>) -> Option
 
 /// The class of the weapon in hunter box entry `i` (none: no weapon there).
 fn box_weapon(s: &Save, base: usize, i: u16) -> Option<u8> {
-    match (i as usize) < equipment::BOX_N {
+    match (i as usize) < Owner::Hunter.len(s) {
         true => match equipment::get(s, base, Owner::Hunter, i as usize).kind() {
             Kind::Weapon(c) => Some(c),
             _ => None,
@@ -321,7 +321,7 @@ fn my_set(s: &Save, base: usize, k: usize, p: SetPart) -> Option<String> {
                 6 => k == Kind::Talisman,
                 _ => k.code() as usize == j,
             };
-            match (g as usize) < equipment::BOX_N {
+            match (g as usize) < Owner::Hunter.len(s) {
                 false => Some(trf("box slot {} does not exist", &[&(g as usize + 1)])),
                 true => {
                     let e = equipment::get(s, base, Owner::Hunter, g as usize);

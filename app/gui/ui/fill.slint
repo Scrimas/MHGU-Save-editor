@@ -439,10 +439,10 @@ export component FillDialog inherits Modal {
         border-radius: 4px;
         background: Tok.track;
         clip: true;
-        Rectangle { x: 0; width: parent.width * Api.fill-used / 2300; background: Tok.faint; }
+        Rectangle { x: 0; width: parent.width * Api.fill-used / Api.fill-slots; background: Tok.faint; }
         Rectangle {
-            x: parent.width * Api.fill-used / 2300;
-            width: parent.width * Api.fill-picked / 2300;
+            x: parent.width * Api.fill-used / Api.fill-slots;
+            width: parent.width * Api.fill-picked / Api.fill-slots;
             background: Tok.accent;
             animate width { duration: Tok.anim; }
         }

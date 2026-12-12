@@ -22,6 +22,13 @@ const SLOT_PTR_BASE: usize = 0x24;
 pub const SLOT1_BASE: usize = 0x18CC9C;
 /// Bytes of one character slot (the stride between slot bases, docs/11).
 pub const SLOT_SIZE: usize = 0x11F8C4;
+/// MHGU Definitive Edition's room past GU's file, per character, after the file's bytes in the edit buffer (never
+/// written to `system`: modfiles.rs moves it to and from the mod's files). First the item box's slots 2300..4599 (its
+/// 4.0.1), {u16 item ID, u16 count} each as the mod's extension record unpacks them, then the equipment box's entries
+/// 2000..3999 (its 4.0.2), 36 B each as in GU's box.
+pub const DE_EXT: usize = 0;
+pub const DE_EQ: usize = crate::modsave::EXT_BYTES;
+pub const DE_LEN: usize = DE_EQ + crate::modsave::EQ_BYTES;
 
 #[derive(Debug)]
 pub enum Error {
@@ -64,14 +71,18 @@ impl From<std::io::Error> for Error {
     }
 }
 
-/// The whole file. `orig` is what was read; `buf` carries the edits. Both are shared
-/// copy-on-write: a clone costs nothing, and `buf` is copied only by the first write that
-/// changes a byte (a clone made to try an edit, the "was" copy of a save).
+/// The whole file, then each character's `DE_LEN` bytes of Definitive Edition's room. `orig` is what was read; `buf`
+/// carries the edits. Both are shared copy-on-write: a clone costs nothing, and `buf` is copied only by the first
+/// write that changes a byte (a clone made to try an edit, the "was" copy of a save).
 #[derive(Clone)]
 pub struct Save {
     orig: Arc<Vec<u8>>,
     buf: Arc<Vec<u8>>,
     bases: [usize; 3],
+    /// The game has Definitive Edition's room (modfiles.rs): its 4600-slot item box, and (not on a Switch) its
+    /// 4000-entry equipment box.
+    de_box: bool,
+    de_eq: bool,
 }
 
 /// The header bytes the slot table and the slots-in-use flags live in.
@@ -109,8 +120,13 @@ impl Save {
             return Err(Error::Size(bytes.len()));
         }
         let bases = bases_of(&bytes)?;
+        Ok(Save::with_room(bytes, bases))
+    }
+
+    fn with_room(mut bytes: Vec<u8>, bases: [usize; 3]) -> Self {
+        bytes.resize(FILE_SIZE + 3 * DE_LEN, 0);
         let orig = Arc::new(bytes);
-        Ok(Save { buf: orig.clone(), orig, bases })
+        Save { buf: orig.clone(), orig, bases, de_box: false, de_eq: false }
     }
 
     /// The save at `path` with only the header and the first `slot_bytes` bytes of each
@@ -134,16 +150,44 @@ impl Save {
                 f.read_exact(&mut bytes[b..b + slot_bytes.min(SLOT_SIZE)]).map_err(file)?;
             }
         }
-        let orig = Arc::new(bytes);
-        Ok(Save { buf: orig.clone(), orig, bases })
+        Ok(Save::with_room(bytes, bases))
     }
 
+    /// The file's bytes, as written.
     pub fn bytes(&self) -> &[u8] {
-        &self.buf
+        &self.buf[..FILE_SIZE]
     }
 
     pub fn original(&self) -> &[u8] {
+        &self.orig[..FILE_SIZE]
+    }
+
+    /// Every byte an edit can change: the file, then Definitive Edition's room.
+    pub fn all(&self) -> &[u8] {
+        &self.buf
+    }
+
+    pub fn all_original(&self) -> &[u8] {
         &self.orig
+    }
+
+    /// Where the Definitive Edition room of the character at `base` starts (`DE_LEN` bytes).
+    pub fn de_room(&self, base: usize) -> usize {
+        let k = self.bases.iter().position(|&b| b == base).expect("a character's base");
+        FILE_SIZE + DE_LEN * k
+    }
+
+    pub fn de_box(&self) -> bool {
+        self.de_box
+    }
+
+    pub fn de_eq(&self) -> bool {
+        self.de_eq
+    }
+
+    pub fn set_de(&mut self, item_box: bool, equipment: bool) {
+        self.de_box = item_box;
+        self.de_eq = equipment;
     }
 
     pub fn slot_used(&self, slot: usize) -> bool {

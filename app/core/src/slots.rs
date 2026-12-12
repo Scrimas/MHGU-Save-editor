@@ -9,7 +9,7 @@
 //! DERIVED.
 
 use crate::character;
-use crate::save::{LAST_PLAYED, SLOT_SIZE, Save};
+use crate::save::{DE_LEN, LAST_PLAYED, SLOT_SIZE, Save};
 use std::fmt;
 
 /// Bytes of a slot: the stride's last byte is alignment, and slot 3 ends before it.
@@ -40,11 +40,21 @@ fn bytes(s: &Save, slot: usize) -> Vec<u8> {
     s.get(s.base(slot), LEN).to_vec()
 }
 
+/// The character's Definitive Edition room (`Save::de_room`): it follows the character.
+fn room(s: &Save, slot: usize) -> Vec<u8> {
+    s.get(s.de_room(s.base(slot)), DE_LEN).to_vec()
+}
+
+fn set_room(s: &mut Save, slot: usize, b: &[u8]) {
+    s.put(s.de_room(s.base(slot)), b);
+}
+
 /// The character of `from` also in `to`, over what `to` held.
 pub fn copy(s: &mut Save, from: usize, to: usize) {
     if from != to {
-        let b = bytes(s, from);
+        let (b, r) = (bytes(s, from), room(s, from));
         s.put(s.base(to), &b);
+        set_room(s, to, &r);
         s.set_slot_used(to, s.slot_used(from));
     }
 }
@@ -55,9 +65,12 @@ pub fn swap(s: &mut Save, a: usize, b: usize) {
         return;
     }
     let (x, y) = (bytes(s, a), bytes(s, b));
+    let (rx, ry) = (room(s, a), room(s, b));
     let (ua, ub) = (s.slot_used(a), s.slot_used(b));
     s.put(s.base(a), &y);
     s.put(s.base(b), &x);
+    set_room(s, a, &ry);
+    set_room(s, b, &rx);
     s.set_slot_used(a, ub);
     s.set_slot_used(b, ua);
     let last = s.u8(LAST_PLAYED) as usize;
@@ -70,6 +83,7 @@ pub fn swap(s: &mut Save, a: usize, b: usize) {
 /// last moves to the first slot still in use.
 pub fn delete(s: &mut Save, slot: usize) {
     s.put(s.base(slot), &empty());
+    set_room(s, slot, &[0; DE_LEN]);
     s.set_slot_used(slot, false);
     if s.u8(LAST_PLAYED) as usize == slot {
         let first = (0..3).find(|&k| s.slot_used(k)).unwrap_or(0);
@@ -101,10 +115,11 @@ pub fn import(s: &mut Save, slot: usize, file: &[u8]) -> Result<(), NotACharacte
 }
 
 /// The slot bytes `b` (`LEN`, as `export` or `mhxx::Mhxx::character` give them) become
-/// the character of `slot`.
+/// the character of `slot`; what the character before held in Definitive Edition's room goes.
 pub fn put(s: &mut Save, slot: usize, b: &[u8]) {
     assert_eq!(b.len(), LEN, "one slot");
     s.put(s.base(slot), b);
+    set_room(s, slot, &[0; DE_LEN]);
     s.set_slot_used(slot, true);
 }
 
@@ -125,6 +140,7 @@ mod tests {
             s.set_slot_used(k, true);
             s.set_u8(s.base(k), 10 + k as u8);
             s.set_u8(s.base(k) + LEN - 1, 20 + k as u8);
+            s.set_u8(s.de_room(s.base(k)) + DE_LEN - 1, 30 + k as u8);
         }
         s.set_u8(LAST_PLAYED, 1);
         s
@@ -136,6 +152,7 @@ mod tests {
         copy(&mut s, 0, 2);
         assert!(s.slot_used(2));
         assert_eq!(s.get(s.base(2), LEN), s.get(s.base(0), LEN));
+        assert_eq!(s.u8(s.de_room(s.base(2)) + DE_LEN - 1), 30, "Definitive Edition's room follows");
         // slot 3's last byte is the file's last slot byte, and the zero tail stays
         assert_eq!(s.u8(s.base(2) + LEN), 0);
     }
@@ -146,6 +163,7 @@ mod tests {
         swap(&mut s, 1, 2);
         assert_eq!((s.slot_used(1), s.slot_used(2)), (false, true));
         assert_eq!((s.u8(s.base(2)), s.u8(s.base(2) + LEN - 1)), (11, 21));
+        assert_eq!((s.u8(s.de_room(s.base(1)) + DE_LEN - 1), s.u8(s.de_room(s.base(2)) + DE_LEN - 1)), (0, 31));
         assert_eq!(s.u8(s.base(1)), 0);
         assert_eq!(s.u8(LAST_PLAYED), 2);
     }

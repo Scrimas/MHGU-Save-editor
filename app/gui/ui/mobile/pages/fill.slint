@@ -200,10 +200,10 @@ export component FillSheet inherits Sheet {
                 border-radius: 4px;
                 background: M.secondary-container;
                 clip: true;
-                Rectangle { x: 0; width: parent.width * Api.fill-used / 2300; background: M.outline; }
+                Rectangle { x: 0; width: parent.width * Api.fill-used / Api.fill-slots; background: M.outline; }
                 Rectangle {
-                    x: parent.width * Api.fill-used / 2300;
-                    width: parent.width * Api.fill-picked / 2300;
+                    x: parent.width * Api.fill-used / Api.fill-slots;
+                    width: parent.width * Api.fill-picked / Api.fill-slots;
                     background: M.primary;
                     animate width { duration: M.anim; }
                 }

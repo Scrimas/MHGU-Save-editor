@@ -7,10 +7,13 @@
 //!   +0x06 3 x u16 decoration item IDs
 //!   +0x0C 24 B talisman: skill IDs u8 x2, points i8 x2 (+0x0E), slots u8 (+0x10), u16 charm item ID 353-356 (+0x12; its low byte is the tier 97-100, the high byte 1)
 
-use crate::save::Save;
+use crate::save::{DE_EQ, Save};
 
 pub const BOX: usize = 0x62EE;
 pub const BOX_N: usize = 2000;
+/// MHGU Definitive Edition's hunter box off a Switch (its 4.0.2, notes/equip-box.md): entries 2000.. are in the
+/// mod's pair files, kept in the character's Definitive Edition room (`Save::de_room`).
+pub const DE_BOX_N: usize = BOX_N + crate::modsave::EQ_N;
 pub const PALICO_BOX: usize = 0x17C2E;
 pub const PALICO_BOX_N: usize = 1000;
 pub const ENTRY: usize = 36;
@@ -207,29 +210,33 @@ pub enum Owner {
 }
 
 impl Owner {
-    fn at(self) -> (usize, usize) {
-        match self {
-            Owner::Hunter => (BOX, BOX_N),
-            Owner::Palico => (PALICO_BOX, PALICO_BOX_N),
-        }
-    }
     // the number of entries of a box, never empty
     #[allow(clippy::len_without_is_empty)]
-    pub fn len(self) -> usize {
-        self.at().1
+    pub fn len(self, s: &Save) -> usize {
+        match self {
+            Owner::Hunter if s.de_eq() => DE_BOX_N,
+            Owner::Hunter => BOX_N,
+            Owner::Palico => PALICO_BOX_N,
+        }
+    }
+}
+
+/// Where entry `i` of a box is: GU's box, or past its last the Definitive Edition room.
+pub fn entry_at(s: &Save, base: usize, owner: Owner, i: usize) -> usize {
+    assert!(i < owner.len(s));
+    match owner {
+        Owner::Hunter if i >= BOX_N => s.de_room(base) + DE_EQ + ENTRY * (i - BOX_N),
+        Owner::Hunter => base + BOX + ENTRY * i,
+        Owner::Palico => base + PALICO_BOX + ENTRY * i,
     }
 }
 
 pub fn get(s: &Save, base: usize, owner: Owner, i: usize) -> Entry {
-    let (off, n) = owner.at();
-    assert!(i < n);
-    Entry { raw: s.get(base + off + ENTRY * i, ENTRY).try_into().unwrap() }
+    Entry { raw: s.get(entry_at(s, base, owner, i), ENTRY).try_into().unwrap() }
 }
 
 pub fn set(s: &mut Save, base: usize, owner: Owner, i: usize, e: &Entry) {
-    let (off, n) = owner.at();
-    assert!(i < n);
-    s.put(base + off + ENTRY * i, &e.raw);
+    s.put(entry_at(s, base, owner, i), &e.raw);
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -258,7 +265,7 @@ pub fn uses(s: &Save, base: usize, i: usize) -> Vec<Use> {
 
 /// The first empty entry that nothing refers to.
 pub fn free_slot(s: &Save, base: usize, owner: Owner) -> Option<usize> {
-    (0..owner.len()).find(|&i| get(s, base, owner, i).is_empty() && (owner == Owner::Palico || uses(s, base, i).is_empty()))
+    (0..owner.len(s)).find(|&i| get(s, base, owner, i).is_empty() && (owner == Owner::Palico || uses(s, base, i).is_empty()))
 }
 
 #[cfg(test)]

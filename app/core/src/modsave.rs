@@ -1,6 +1,6 @@
-// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit a189e29): the game's module, that
-// installer and this editor have to split and merge the same way, so this file is never edited here: copy it
-// again when it changes there (lib.rs keeps rustfmt off it: that repo formats at 120 columns).
+// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit 0e99a6a, release 4.1.1): the game's
+// module, that installer and this editor have to split and merge the same way, so this file is never edited here:
+// copy it again when it changes there (lib.rs keeps rustfmt off it: that repo formats at 120 columns).
 //! The mod's own save files (core 3.0.0, notes/mod-save-format.md): the split of one character's slot into GU's
 //! vanilla bytes and the file `mhgu_de_<slot>.bin`, and the merge back. The third implementation, byte for byte the
 //! same as tools/modsave.py (the reference) and module/modsave.c (the game): tools/test_modsave.py runs all three on
@@ -17,6 +17,15 @@ pub const LINK_N: usize = 16;
 /// link states: the file holds the rest / the last save could not write the file (GU's slot holds everything)
 pub const SPLIT: u8 = 1;
 pub const FULL: u8 = 2;
+/// Full, and the file of the link's generation holds the item box's slots 2300.. as packed: only those come from
+/// it (module/savefile.c go_full).
+pub const FULL_EXT: u8 = 3;
+/// The item box's slots 2300..4599 (notes/item-box.md): GU's slot never holds them, the extension record does.
+pub const EXT_N: usize = 2300;
+/// Their bytes in sItemBox's layout: `EXT_N` x {u16 item ID, u16 count}.
+pub const EXT_BYTES: usize = 4 * EXT_N;
+/// A file with the extension record: its check word inverted (the releases before it refuse it).
+const VERSION_EXT: u32 = 2;
 
 const BOX: usize = 0x278;
 const BOX_N: usize = 2300;
@@ -71,6 +80,7 @@ const K_REGION: u8 = 4;
 const K_BITS: u8 = 5;
 const K_QUESTS: u8 = 6;
 const K_ASIDE: u8 = 7;
+const K_EXT: u8 = 8;
 
 /// A quest list index that is the mod's, and its quest (the manifest's `save_format.quests`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -286,10 +296,14 @@ impl Out<'_> {
 
 /// The split of one slot: the mod file (its bytes in use: pad to `FILE_SIZE` to write it) and the records the budget
 /// left in the slot, or None when the slot cannot be split (the hunter holds an added weapon and the box has neither
-/// a vanilla weapon nor an empty entry). With `clean`, the slot loses what the file holds and gets the link record
-/// "split"; without, the slot is not changed. `aside` = records a merge could not place, appended as aside records.
+/// a vanilla weapon nor an empty entry) and `ext` is empty; with something in `ext`, such a slot gets a file of the
+/// extension record and the asides alone, the rest staying in it. With `clean`, the slot loses what the file holds
+/// and gets the link record "split"; without, the slot is not changed. `aside` = records a merge could not place,
+/// appended as aside records. The extension record comes first, so the budget never cuts it.
+#[allow(clippy::too_many_arguments)]
 pub fn split(
     slot: &mut [u8],
+    ext: Option<&[u8]>, // the item box's slots 2300..4599 (`EXT_BYTES`); None or empty: nothing there
     q: &[Quest],
     link: u32,
     generation: u32,
@@ -309,6 +323,7 @@ pub fn split(
     let mut van = worn.clone();
     let mut placeholder = NONE;
     let mut worn_rec: Option<([u8; 14], Option<usize>, Vec<(usize, u8)>)> = None;
+    let mut stuck = false;
     if worn.iter().any(|&b| is_added(b)) {
         let mut starter_at = None;
         let mut cls_new = 0;
@@ -331,10 +346,14 @@ pub fn split(
                 }
             }
             if got == NONE {
-                let j = (0..EQBOX_N).find(|&j| empty0[j])?; // nothing for the hunter to hold
-                got = j as u32;
-                starter_at = Some(j);
-                cls_new = STARTER_CLASS;
+                match (0..EQBOX_N).find(|&j| empty0[j]) {
+                    Some(j) => {
+                        got = j as u32;
+                        starter_at = Some(j);
+                        cls_new = STARTER_CLASS;
+                    }
+                    None => stuck = true, // nothing for the hunter to hold: the slot keeps the rest
+                }
             }
             van[0] = got;
         }
@@ -354,222 +373,244 @@ pub fn split(
         worn_rec = Some((v, starter_at, cls));
     }
     let mut w = Out { f: vec![0u8; HEADER], cap, left: 0, slot, clean };
-    if let Some((v, starter_at, cls)) = worn_rec {
-        w.bytes(WORN, &v);
-        if let Some(j) = starter_at {
-            w.bytes(EQBOX + ENTRY * j, &starter_entry());
+    // the extension first, so the budget never cuts it (GU's slot never holds those slots: nothing to clean): u16 N
+    // (the last stack holding anything + 1), N stacks as GU's own 19-bit stream (u12 ID, u7 count, LSB first)
+    let ext_n =
+        ext.map_or(0, |x| (0..EXT_N.min(x.len() / 4)).rev().find(|&i| rd32(x, 4 * i) != 0).map_or(0, |i| i + 1));
+    let has_ext = ext_n > 0 && w.put(K_EXT, 2 + (19 * ext_n).div_ceil(8));
+    if let Some(x) = ext.filter(|_| has_ext) {
+        let mut p = vec![0u8; 2 + (19 * ext_n).div_ceil(8)];
+        wr16(&mut p, 0, ext_n as u32);
+        for i in 0..ext_n {
+            setbits(&mut p, 2, 19 * i as u32, 12, rd16(x, 4 * i));
+            setbits(&mut p, 2, 19 * i as u32 + 12, 7, rd16(x, 4 * i + 2));
         }
-        for (o, b) in cls {
-            w.bytes(o, &[b]);
-        }
+        w.f.extend_from_slice(&p);
     }
-    // the slot header's copies of the worn pieces
-    for k in 0..7 {
-        let o = WORN_CACHE + 44 * k + 4;
-        if !any(&w.slot[o..o + ENTRY]) {
-            continue;
-        }
-        let e = if entry_added(&w.slot[o..]) {
-            if k == 0 && placeholder != NONE {
-                let p = EQBOX + ENTRY * placeholder as usize;
-                if !any(&w.slot[p..p + ENTRY]) { starter_entry() } else { entry_clean(&w.slot[p..]) }
-            } else {
-                [0u8; ENTRY]
+    if stuck && !has_ext {
+        return None;
+    }
+    if !stuck {
+        if let Some((v, starter_at, cls)) = worn_rec {
+            w.bytes(WORN, &v);
+            if let Some(j) = starter_at {
+                w.bytes(EQBOX + ENTRY * j, &starter_entry());
             }
-        } else {
-            entry_clean(&w.slot[o..])
-        };
-        if e[..] != w.slot[o..o + ENTRY] {
-            w.bytes(o, &e);
-        }
-    }
-    // the own Guild Card's equipment snapshot
-    for k in 0..7 {
-        let o = CARD_GEAR + 44 * k;
-        if !any(&w.slot[o..o + 44]) {
-            continue;
-        }
-        let mut cg = [0u8; 44];
-        cg.copy_from_slice(&w.slot[o..o + 44]);
-        let mut e36 = [0u8; ENTRY];
-        e36[..4].copy_from_slice(&cg[..4]);
-        if entry_added(&e36) {
-            cg = [0; 44];
-        } else {
-            jewels_clean(&mut cg[8..14]);
-            if kind_of(&e36).0 == 1 && rd16(&cg, 0x28) >= ARMOR {
-                wr16(&mut cg, 0x28, 0);
+            for (o, b) in cls {
+                w.bytes(o, &[b]);
             }
         }
-        if cg[..] != w.slot[o..o + 44] {
-            w.bytes(o, &cg);
-        }
-    }
-    // the card's quest history
-    for k in 0..HISTORY_N {
-        let o = CARD_HISTORY + HISTORY * k;
-        let id = rd16(w.slot, o + 6);
-        if q.iter().any(|x| x.id == id) {
-            w.bytes(o, &[0u8; HISTORY]);
-        }
-    }
-    // the Item Register touch panels
-    for &(o0, n) in &REGISTER {
-        for j in 0..n {
-            let o = o0 + 2 * j;
-            let id = rd16(w.slot, o);
-            if id != 0 && item_added(id) {
-                w.bytes(o, &[0, 0]);
-            }
-        }
-    }
-    // the Melding Pot's talismans
-    for k in 0..MELDING_N {
-        for j in 0..3 {
-            let o = MELDING + MELDING_SZ * k + 4 + ENTRY * j;
+        // the slot header's copies of the worn pieces
+        for k in 0..7 {
+            let o = WORN_CACHE + 44 * k + 4;
             if !any(&w.slot[o..o + ENTRY]) {
                 continue;
             }
-            let e = entry_clean(&w.slot[o..]);
+            let e = if entry_added(&w.slot[o..]) {
+                if k == 0 && placeholder != NONE {
+                    let p = EQBOX + ENTRY * placeholder as usize;
+                    if !any(&w.slot[p..p + ENTRY]) { starter_entry() } else { entry_clean(&w.slot[p..]) }
+                } else {
+                    // GU's own empty piece of the part (0x2756cc): a zero copy left the slot select's hunter unfinished
+                    let mut e = [0u8; ENTRY];
+                    e[0] = k as u8;
+                    e
+                }
+            } else {
+                entry_clean(&w.slot[o..])
+            };
             if e[..] != w.slot[o..o + ENTRY] {
                 w.bytes(o, &e);
             }
         }
-    }
-    // the dummy entries' tallies (D2)
-    for &(o0, sz) in &TALLIES {
-        let (o, n) = (o0 + sz * 105, sz * 7);
-        if any(&w.slot[o..o + n]) {
-            w.region(o, n);
-        }
-    }
-    // My Sets
-    for k in 0..MYSET_N {
-        let o = MYSETS + MYSET * k;
-        let mut v = [0u8; MYSET];
-        v.copy_from_slice(&w.slot[o..o + MYSET]);
-        for j in 0..7 {
-            if is_added(rd16(&v, 0x30 + 2 * j)) {
-                wr16(&mut v, 0x30 + 2 * j, NONE);
-                v[0x3E + 6 * j..0x3E + 6 * j + 6].fill(0);
-            }
-            jewels_clean(&mut v[0x3E + 6 * j..0x3E + 6 * j + 6]);
-        }
-        if v[..] != w.slot[o..o + MYSET] {
-            w.bytes(o, &v);
-        }
-    }
-    // the reserved block past the link record: runs of non-zero bytes, gaps under 8 zeros inside a run
-    let (lo, hi) = (RESERVED + LINK_N, RESERVED + RESERVED_N);
-    let mut a = lo;
-    while a < hi {
-        if w.slot[a] == 0 {
-            a += 1;
-            continue;
-        }
-        let (mut b, mut z) = (a, 0);
-        while b < hi && z < 8 {
-            z = if w.slot[b] != 0 { 0 } else { z + 1 };
-            b += 1;
-        }
-        b -= z;
-        w.region(a, b - a);
-        a = b;
-    }
-    // bit maps: runs of set bits
-    for k in 0..BIT_RANGES {
-        let (o, first, n) = bit_range(k);
-        let mut b = first;
-        while b < n {
-            if !getbit(w.slot, o, b) {
-                b += 1;
+        // the own Guild Card's equipment snapshot
+        for k in 0..7 {
+            let o = CARD_GEAR + 44 * k;
+            if !any(&w.slot[o..o + 44]) {
                 continue;
             }
-            let mut x = b;
-            while x < n && x - b < 0xFFFF && getbit(w.slot, o, x) {
-                x += 1;
-            }
-            if w.put(K_BITS, 8) {
-                w.f.extend((o as u32).to_le_bytes());
-                w.f.extend((b as u16).to_le_bytes());
-                w.f.extend(((x - b) as u16).to_le_bytes());
-                if clean {
-                    for y in b..x {
-                        setbit(w.slot, o, y, false);
-                    }
+            let mut cg = [0u8; 44];
+            cg.copy_from_slice(&w.slot[o..o + 44]);
+            let mut e36 = [0u8; ENTRY];
+            e36[..4].copy_from_slice(&cg[..4]);
+            if entry_added(&e36) {
+                cg = [0; 44];
+            } else {
+                jewels_clean(&mut cg[8..14]);
+                if kind_of(&e36).0 == 1 && rd16(&cg, 0x28) >= ARMOR {
+                    wr16(&mut cg, 0x28, 0);
                 }
             }
-            b = x;
-        }
-    }
-    // quest bits by quest ID
-    for (k, &map) in QUEST_MAPS.iter().enumerate() {
-        let set: Vec<u32> =
-            q.iter().filter(|x| x.index < QUEST_MAP_BITS && getbit(w.slot, map, x.index)).map(|x| x.id).collect();
-        if set.is_empty() || !w.put(K_QUESTS, 3 + 4 * set.len()) {
-            continue;
-        }
-        w.f.push(k as u8);
-        w.f.extend((set.len() as u16).to_le_bytes());
-        for id in &set {
-            w.f.extend(id.to_le_bytes());
-        }
-        if clean {
-            for x in q.iter().filter(|x| x.index < QUEST_MAP_BITS) {
-                setbit(w.slot, map, x.index, false);
+            if cg[..] != w.slot[o..o + 44] {
+                w.bytes(o, &cg);
             }
         }
-    }
-    // gear
-    for (i, &is) in added.iter().enumerate() {
-        let o = EQBOX + ENTRY * i;
-        if is {
-            if !w.put(K_GEAR, 2 + ENTRY) {
+        // the card's quest history
+        for k in 0..HISTORY_N {
+            let o = CARD_HISTORY + HISTORY * k;
+            let id = rd16(w.slot, o + 6);
+            if q.iter().any(|x| x.id == id) {
+                w.bytes(o, &[0u8; HISTORY]);
+            }
+        }
+        // the Item Register touch panels
+        for &(o0, n) in &REGISTER {
+            for j in 0..n {
+                let o = o0 + 2 * j;
+                let id = rd16(w.slot, o);
+                if id != 0 && item_added(id) {
+                    w.bytes(o, &[0, 0]);
+                }
+            }
+        }
+        // the Melding Pot's talismans
+        for k in 0..MELDING_N {
+            for j in 0..3 {
+                let o = MELDING + MELDING_SZ * k + 4 + ENTRY * j;
+                if !any(&w.slot[o..o + ENTRY]) {
+                    continue;
+                }
+                let e = entry_clean(&w.slot[o..]);
+                if e[..] != w.slot[o..o + ENTRY] {
+                    w.bytes(o, &e);
+                }
+            }
+        }
+        // the dummy entries' tallies (D2)
+        for &(o0, sz) in &TALLIES {
+            let (o, n) = (o0 + sz * 105, sz * 7);
+            if any(&w.slot[o..o + n]) {
+                w.region(o, n);
+            }
+        }
+        // My Sets
+        for k in 0..MYSET_N {
+            let o = MYSETS + MYSET * k;
+            let mut v = [0u8; MYSET];
+            v.copy_from_slice(&w.slot[o..o + MYSET]);
+            for j in 0..7 {
+                if is_added(rd16(&v, 0x30 + 2 * j)) {
+                    wr16(&mut v, 0x30 + 2 * j, NONE);
+                    v[0x3E + 6 * j..0x3E + 6 * j + 6].fill(0);
+                }
+                jewels_clean(&mut v[0x3E + 6 * j..0x3E + 6 * j + 6]);
+            }
+            if v[..] != w.slot[o..o + MYSET] {
+                w.bytes(o, &v);
+            }
+        }
+        // the reserved block past the link record: runs of non-zero bytes, gaps under 8 zeros inside a run
+        let (lo, hi) = (RESERVED + LINK_N, RESERVED + RESERVED_N);
+        let mut a = lo;
+        while a < hi {
+            if w.slot[a] == 0 {
+                a += 1;
                 continue;
             }
-            w.f.extend((i as u16).to_le_bytes());
-            w.f.extend_from_slice(&w.slot[o..o + ENTRY]);
-            if clean {
-                w.slot[o..o + ENTRY].fill(0);
+            let (mut b, mut z) = (a, 0);
+            while b < hi && z < 8 {
+                z = if w.slot[b] != 0 { 0 } else { z + 1 };
+                b += 1;
             }
-        } else if kind_of(&w.slot[o..]).0 != 0 {
-            let e = entry_clean(&w.slot[o..]);
-            if e[..] != w.slot[o..o + ENTRY] {
-                w.bytes(o, &e);
+            b -= z;
+            w.region(a, b - a);
+            a = b;
+        }
+        // bit maps: runs of set bits
+        for k in 0..BIT_RANGES {
+            let (o, first, n) = bit_range(k);
+            let mut b = first;
+            while b < n {
+                if !getbit(w.slot, o, b) {
+                    b += 1;
+                    continue;
+                }
+                let mut x = b;
+                while x < n && x - b < 0xFFFF && getbit(w.slot, o, x) {
+                    x += 1;
+                }
+                if w.put(K_BITS, 8) {
+                    w.f.extend((o as u32).to_le_bytes());
+                    w.f.extend((b as u16).to_le_bytes());
+                    w.f.extend(((x - b) as u16).to_le_bytes());
+                    if clean {
+                        for y in b..x {
+                            setbit(w.slot, o, y, false);
+                        }
+                    }
+                }
+                b = x;
             }
         }
-    }
-    // items
-    for (k, &(o, n)) in [(BOX, BOX_N), (POUCH, POUCH_N)].iter().enumerate() {
-        for i in 0..n as u32 {
-            let id = getbits(w.slot, o, 19 * i, 12);
-            let cnt = getbits(w.slot, o, 19 * i + 12, 7);
-            if id == 0 || !item_added(id) || !w.put(K_ITEM, 6) {
+        // quest bits by quest ID
+        for (k, &map) in QUEST_MAPS.iter().enumerate() {
+            let set: Vec<u32> =
+                q.iter().filter(|x| x.index < QUEST_MAP_BITS && getbit(w.slot, map, x.index)).map(|x| x.id).collect();
+            if set.is_empty() || !w.put(K_QUESTS, 3 + 4 * set.len()) {
                 continue;
             }
             w.f.push(k as u8);
-            w.f.extend((i as u16).to_le_bytes());
-            w.f.extend((id as u16).to_le_bytes());
-            w.f.push(cnt as u8);
+            w.f.extend((set.len() as u16).to_le_bytes());
+            for id in &set {
+                w.f.extend(id.to_le_bytes());
+            }
             if clean {
-                setbits(w.slot, o, 19 * i, 19, 0);
+                for x in q.iter().filter(|x| x.index < QUEST_MAP_BITS) {
+                    setbit(w.slot, map, x.index, false);
+                }
             }
         }
-    }
-    for k in 0..LOADOUT_N {
-        for j in 0..32 {
-            let o = LOADOUTS + LOADOUT_SZ * k + LOADOUT_ITEMS + 4 * j;
-            let id = rd16(w.slot, o);
-            if id == 0 || !item_added(id) || !w.put(K_ITEM, 6) {
-                continue;
+        // gear
+        for (i, &is) in added.iter().enumerate() {
+            let o = EQBOX + ENTRY * i;
+            if is {
+                if !w.put(K_GEAR, 2 + ENTRY) {
+                    continue;
+                }
+                w.f.extend((i as u16).to_le_bytes());
+                w.f.extend_from_slice(&w.slot[o..o + ENTRY]);
+                if clean {
+                    w.slot[o..o + ENTRY].fill(0);
+                }
+            } else if kind_of(&w.slot[o..]).0 != 0 {
+                let e = entry_clean(&w.slot[o..]);
+                if e[..] != w.slot[o..o + ENTRY] {
+                    w.bytes(o, &e);
+                }
             }
-            let cnt = rd16(w.slot, o + 2);
-            w.f.push(2);
-            w.f.extend(((32 * k + j) as u16).to_le_bytes());
-            w.f.extend((id as u16).to_le_bytes());
-            w.f.push(cnt as u8);
-            if clean {
-                w.slot[o..o + 4].fill(0);
+        }
+        // items
+        for (k, &(o, n)) in [(BOX, BOX_N), (POUCH, POUCH_N)].iter().enumerate() {
+            for i in 0..n as u32 {
+                let id = getbits(w.slot, o, 19 * i, 12);
+                let cnt = getbits(w.slot, o, 19 * i + 12, 7);
+                if id == 0 || !item_added(id) || !w.put(K_ITEM, 6) {
+                    continue;
+                }
+                w.f.push(k as u8);
+                w.f.extend((i as u16).to_le_bytes());
+                w.f.extend((id as u16).to_le_bytes());
+                w.f.push(cnt as u8);
+                if clean {
+                    setbits(w.slot, o, 19 * i, 19, 0);
+                }
+            }
+        }
+        for k in 0..LOADOUT_N {
+            for j in 0..32 {
+                let o = LOADOUTS + LOADOUT_SZ * k + LOADOUT_ITEMS + 4 * j;
+                let id = rd16(w.slot, o);
+                if id == 0 || !item_added(id) || !w.put(K_ITEM, 6) {
+                    continue;
+                }
+                let cnt = rd16(w.slot, o + 2);
+                w.f.push(2);
+                w.f.extend(((32 * k + j) as u16).to_le_bytes());
+                w.f.extend((id as u16).to_le_bytes());
+                w.f.push(cnt as u8);
+                if clean {
+                    w.slot[o..o + 4].fill(0);
+                }
             }
         }
     }
@@ -592,14 +633,14 @@ pub fn split(
     let (mut f, left) = (w.f, w.left);
     let n = f.len() as u32;
     f[0..4].copy_from_slice(b"MHDE");
-    wr16(&mut f, 4, 1);
+    wr16(&mut f, 4, if has_ext { VERSION_EXT } else { 1 });
     wr16(&mut f, 6, 0);
     wr32(&mut f, 8, n);
     wr32(&mut f, 16, link);
     wr32(&mut f, 20, generation);
     wr32(&mut f, 24, slot_hash);
     wr32(&mut f, 28, 0);
-    let c = fnv(&f[16..], fnv(&f[0..12], BASIS));
+    let c = fnv(&f[16..], fnv(&f[0..12], BASIS)) ^ if has_ext { 0xFFFF_FFFF } else { 0 };
     wr32(&mut f, 12, c);
     Some((f, left))
 }
@@ -607,7 +648,7 @@ pub fn split(
 /// Whether the slot holds anything of the mod's (a record to split, or an added weapon held with no way to swap it).
 pub fn holds_added(slot: &[u8], q: &[Quest]) -> bool {
     let mut s = slot.to_vec();
-    match split(&mut s, q, 0, 0, &[], usize::MAX, false) {
+    match split(&mut s, None, q, 0, 0, &[], usize::MAX, false) {
         Some((f, _)) => f.len() > HEADER,
         None => true,
     }
@@ -620,13 +661,16 @@ pub fn link(slot: &[u8]) -> Option<Link> {
     (&p[..4] == LINK_MAGIC).then(|| Link { id: rd32(p, 4), generation: rd32(p, 8), state: p[12] })
 }
 
+/// Bytes 13..15 (the equipment pair's name, `eq_name`) are kept when the slot is linked already.
 pub fn set_link(slot: &mut [u8], l: Link) {
     let p = &mut slot[RESERVED..RESERVED + LINK_N];
+    if &p[..4] != LINK_MAGIC {
+        p[13..16].fill(0);
+    }
     p[..4].copy_from_slice(LINK_MAGIC);
     wr32(p, 4, l.id);
     wr32(p, 8, l.generation);
     p[12] = l.state;
-    p[13..16].fill(0);
 }
 
 // ------------------------------------------------------------------------------------------ merge
@@ -636,8 +680,11 @@ pub fn parse(f: &[u8]) -> Option<Header> {
     if f.len() < HEADER || &f[..4] != b"MHDE" {
         return None;
     }
-    let n = rd32(f, 8) as usize;
-    if n < HEADER || n > f.len() || rd32(f, 12) != fnv(&f[16..n], fnv(&f[..12], BASIS)) {
+    let (n, ver) = (rd32(f, 8) as usize, rd16(f, 4));
+    if ver != 1 && ver != VERSION_EXT || n < HEADER || n > f.len() {
+        return None;
+    }
+    if rd32(f, 12) != fnv(&f[16..n], fnv(&f[..12], BASIS)) ^ if ver == VERSION_EXT { 0xFFFF_FFFF } else { 0 } {
         return None;
     }
     let mut o = HEADER;
@@ -677,13 +724,16 @@ fn aside_put(a: &mut Vec<u8>, kind: u8, flags: u8, p: &[u8]) {
     a.extend_from_slice(p);
 }
 
-/// The merge: the file's records back into the slot (notes/mod-save-format.md "The merge"). Returns what it did and
-/// the records without a place (aside records for the next split), or None when `f` is not a valid file.
-pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>)> {
+/// The merge: the file's records back into the slot (notes/mod-save-format.md "The merge"). Returns what it did, the
+/// records without a place (aside records for the next split) and the item box's slots 2300..4599 (`EXT_BYTES`, from
+/// the extension record, else empty), or None when `f` is not a valid file.
+pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, Vec<u8>)> {
     assert_eq!(slot.len(), SLOT_SIZE);
     let h = parse(f)?;
     let mut st = Stats { exact: fnv(slot, BASIS) == h.slot_hash, ..Default::default() };
     let mut aside = vec![];
+    let mut ext = vec![0u8; EXT_BYTES];
+    let mut got_ext = false;
     let mut moved = vec![NONE; EQBOX_N];
     let recs = records(f, h.used);
     let empty = |s: &[u8], j: usize| !any(&s[EQBOX + ENTRY * j..EQBOX + ENTRY * (j + 1)]);
@@ -840,6 +890,20 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>)>
                 st.placed += 1;
                 st.moved += (j != at) as u32;
             }
+            K_EXT
+                if !got_ext
+                    && p.len() >= 2
+                    && rd16(p, 0) as usize <= EXT_N
+                    && p.len() >= 2 + (19 * rd16(p, 0) as usize).div_ceil(8) =>
+            {
+                // GU never changes those slots: back to their own index
+                for i in 0..rd16(p, 0) as usize {
+                    wr16(&mut ext, 4 * i, getbits(p, 2, 19 * i as u32, 12));
+                    wr16(&mut ext, 4 * i + 2, getbits(p, 2, 19 * i as u32 + 12, 7));
+                }
+                got_ext = true;
+                st.placed += 1;
+            }
             K_GEAR => {}
             _ => aside_put(&mut aside, kind, fl, p), // a kind this release doesn't know: kept
         }
@@ -849,7 +913,231 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>)>
         st.aside += 1;
         i += 4 + rd16(&aside, i + 2) as usize;
     }
-    Some((st, aside))
+    Some((st, aside, ext))
+}
+
+// ------------------------------------------------------------------------------------------ the equipment pair
+
+/// The equipment box's entries 2000..3999 (notes/equip-box.md): in `mhgu_de_<slot>_eq0.bin` / `_eq1.bin`, written
+/// alternately, each in its own commit before GU's; GU's slot never holds them.
+pub const EQ_N: usize = 2000;
+/// Their bytes: GU's 36-B file layout of each entry.
+pub const EQ_BYTES: usize = ENTRY * EQ_N;
+/// Each pair file's fixed size: the largest file fits.
+pub const EQ_FILE_SIZE: usize = 0x18000;
+
+/// A pair file's header fields.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EqHeader {
+    pub used: usize,
+    pub link: u32,
+    pub seq: u32,
+    pub n: usize,
+}
+
+/// Which pair file a load takes, and where the next write goes (`eq_pick`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EqPick {
+    /// 0 = `_eq0`, 1 = `_eq1`, None: no file of the character's
+    pub pick: Option<usize>,
+    /// the file the next write goes to, and its sequence
+    pub to: usize,
+    pub seq: u32,
+    /// that file is newer than the one taken (its GU save never committed): write it at the next save even unchanged
+    pub leftover: bool,
+    /// the name GU's slot holds is in no valid file and some file can't be read: merge nothing, write nothing
+    pub blocked: bool,
+}
+
+/// The sequence of the pair file GU's slot was saved with, 0 = none (a release from before the pair writes zeros).
+pub fn eq_name(slot: &[u8]) -> u32 {
+    if link(slot).is_some() { rd32(slot, RESERVED + 12) >> 8 } else { 0 }
+}
+
+/// The pair file of a slot as packed and the entries 2000..3999 (`EQ_BYTES`; None: empty): every box index past 1999
+/// in the worn gear and My Sets is replaced (tools/modsave.py eq_split), the originals kept in the file. With `clean`
+/// the slot gets the replacements and its link record (made "full", generation 0, when it has none) names `seq`. Run
+/// before `split`.
+pub fn eq_split(slot: &mut [u8], entries: Option<&[u8]>, link_id: u32, seq: u32, clean: bool) -> Vec<u8> {
+    assert_eq!(slot.len(), SLOT_SIZE);
+    let zero = [0u8; ENTRY];
+    let ent = |i: usize| entries.filter(|_| i < EQ_N).map_or(&zero[..], |x| &x[ENTRY * i..ENTRY * (i + 1)]);
+    let n = (0..EQ_N).rev().find(|&i| any(ent(i))).map_or(0, |i| i + 1);
+    let past = |b: u32| b != NONE && b as usize >= EQBOX_N;
+    let worn: Vec<u32> = (0..7).map(|k| rd16(slot, WORN + 2 * k)).collect();
+    // the worn weapon: a vanilla one below 2000 of its class, of any class, a starter in the first empty entry, none
+    let (mut got, mut starter) = (NONE, false);
+    if past(worn[0]) {
+        let cls = kind_of(ent(worn[0] as usize - EQBOX_N)).1;
+        let vanilla = |j: usize, same: bool| {
+            let (k, c) = kind_of(&slot[EQBOX + ENTRY * j..]);
+            k == 3 && !entry_added(&slot[EQBOX + ENTRY * j..]) && (!same || c == cls)
+        };
+        let found = (0..EQBOX_N).find(|&j| vanilla(j, true)).or_else(|| (0..EQBOX_N).find(|&j| vanilla(j, false)));
+        got = match found {
+            Some(j) => j as u32,
+            None => match (0..EQBOX_N).find(|&j| !any(&slot[EQBOX + ENTRY * j..EQBOX + ENTRY * (j + 1)])) {
+                Some(j) => {
+                    starter = true;
+                    j as u32
+                }
+                None => NONE,
+            },
+        };
+    }
+    let cls = if starter {
+        STARTER_CLASS
+    } else if got != NONE {
+        kind_of(&slot[EQBOX + ENTRY * got as usize..]).1
+    } else {
+        0
+    };
+    let copy0 = if got == NONE {
+        [0u8; ENTRY]
+    } else if starter {
+        starter_entry()
+    } else {
+        entry_clean(&slot[EQBOX + ENTRY * got as usize..])
+    };
+    let mut w = Out { f: vec![0u8; HEADER], cap: usize::MAX, left: 0, slot, clean };
+    for i in 0..n {
+        w.f.extend_from_slice(ent(i));
+    }
+    let none = (NONE as u16).to_le_bytes();
+    if past(worn[0]) {
+        w.bytes(WORN, &(got as u16).to_le_bytes());
+    }
+    for k in 1..7 {
+        if past(worn[k]) {
+            w.bytes(WORN + 2 * k, &none);
+        }
+    }
+    if starter {
+        w.bytes(EQBOX + ENTRY * got as usize, &starter_entry());
+    }
+    if got != NONE {
+        for &o in &WEAPON_CLASS {
+            if w.slot[o] as u32 != cls {
+                w.bytes(o, &[cls as u8]);
+            }
+        }
+    }
+    // the slot header's copy of the replaced weapon; armor and talisman keep theirs: GU's own pieces, which the slot
+    // select draws before any merge (the main split cleans added ones)
+    if past(worn[0]) && copy0[..] != w.slot[WORN_CACHE + 4..WORN_CACHE + 4 + ENTRY] {
+        w.bytes(WORN_CACHE + 4, &copy0);
+    }
+    // My Sets
+    for m in 0..MYSET_N {
+        for j in 0..7 {
+            let (o, d) = (MYSETS + MYSET * m + 0x30 + 2 * j, MYSETS + MYSET * m + 0x3E + 6 * j);
+            if past(rd16(w.slot, o)) {
+                w.bytes(o, &none);
+                if any(&w.slot[d..d + 6]) {
+                    w.bytes(d, &[0; 6]);
+                }
+            }
+        }
+    }
+    if clean {
+        if link(w.slot).is_none() {
+            set_link(w.slot, Link { id: link_id, generation: 0, state: FULL });
+        }
+        w.slot[RESERVED + 13..RESERVED + 16].copy_from_slice(&seq.to_le_bytes()[..3]);
+    }
+    let mut f = w.f;
+    let used = f.len() as u32;
+    f[0..4].copy_from_slice(b"MHEQ");
+    wr16(&mut f, 4, 1);
+    wr32(&mut f, 8, used);
+    wr32(&mut f, 16, link_id);
+    wr32(&mut f, 20, seq);
+    wr16(&mut f, 24, n as u32);
+    let c = fnv(&f[16..], fnv(&f[..12], BASIS));
+    wr32(&mut f, 12, c);
+    f
+}
+
+/// The pair file's header, when it is a valid file of this version (bytes records only, each inside the slot).
+pub fn eq_parse(f: &[u8]) -> Option<EqHeader> {
+    if f.len() < HEADER || &f[..4] != b"MHEQ" || rd16(f, 4) != 1 {
+        return None;
+    }
+    let (u, n) = (rd32(f, 8) as usize, rd16(f, 24) as usize);
+    if u < HEADER || u > f.len() || rd32(f, 12) != fnv(&f[16..u], fnv(&f[..12], BASIS)) {
+        return None;
+    }
+    if n > EQ_N || HEADER + ENTRY * n > u {
+        return None;
+    }
+    let mut o = HEADER + ENTRY * n;
+    while o < u {
+        if o + 10 > u {
+            return None;
+        }
+        let (at, m) = (rd32(f, o + 4) as usize, rd16(f, o + 8) as usize);
+        if f[o] != K_BYTES || rd16(f, o + 2) as usize != 6 + 2 * m || o + 10 + 2 * m > u || at + m > SLOT_SIZE {
+            return None;
+        }
+        o += 10 + 2 * m;
+    }
+    Some(EqHeader { used: u, link: rd32(f, 16), seq: rd32(f, 20), n })
+}
+
+/// Run after `merge`: the file's entries (`EQ_BYTES`) and its records back where GU's slot still holds what the split
+/// gave it (`placed`, else `kept`: GU's wins), or None when `f` is not a valid file.
+pub fn eq_merge(slot: &mut [u8], f: &[u8]) -> Option<(Stats, Vec<u8>)> {
+    assert_eq!(slot.len(), SLOT_SIZE);
+    let h = eq_parse(f)?;
+    let mut ents = f[HEADER..HEADER + ENTRY * h.n].to_vec();
+    ents.resize(EQ_BYTES, 0);
+    let mut st = Stats::default();
+    let mut o = HEADER + ENTRY * h.n;
+    while o < h.used {
+        let (at, m) = (rd32(f, o + 4) as usize, rd16(f, o + 8) as usize);
+        let (orig, van) = (&f[o + 10..o + 10 + m], &f[o + 10 + m..o + 10 + 2 * m]);
+        o += 10 + 2 * m;
+        if slot[at..at + m] == *orig {
+            continue;
+        }
+        if slot[at..at + m] != *van {
+            st.kept += 1;
+            continue;
+        }
+        slot[at..at + m].copy_from_slice(orig);
+        st.placed += 1;
+    }
+    Some((st, ents))
+}
+
+/// Which pair file a load takes (`files` = `_eq0`, `_eq1`, None: no file) and where the next write goes: the valid
+/// files of the slot's link, the one GU's slot names, else the newest (tools/modsave.py eq_pick).
+pub fn eq_pick(slot: &[u8], files: [Option<&[u8]>; 2]) -> EqPick {
+    let (l, name) = (link(slot), eq_name(slot));
+    let mut bad = false;
+    let hd: Vec<Option<EqHeader>> = files
+        .iter()
+        .map(|f| {
+            let h = f.and_then(eq_parse);
+            bad |= f.is_some() && h.is_none();
+            h.filter(|h| l.is_some_and(|l| l.id == h.link))
+        })
+        .collect();
+    let seq = |i: usize| hd[i].map_or(0, |h| h.seq);
+    let exact = (0..2).find(|&i| hd[i].is_some() && name != 0 && seq(i) == name);
+    let mut pick = exact;
+    for i in (0..2).filter(|&i| exact.is_none() && hd[i].is_some()) {
+        if pick.is_none_or(|p| seq(i) > seq(p)) {
+            pick = Some(i);
+        }
+    }
+    let top = (0..2).filter(|&i| hd[i].is_some()).map(seq).fold(name, u32::max);
+    if exact.is_none() && name != 0 && bad {
+        return EqPick { pick: None, to: 0, seq: top + 1, leftover: false, blocked: true };
+    }
+    let to = pick.map_or(0, |p| 1 - p);
+    let leftover = pick.is_some_and(|p| hd[to].is_some() && seq(to) > seq(p));
+    EqPick { pick, to, seq: top + 1, leftover, blocked: false }
 }
 
 /// A file ready to write: the bytes in use, then zeros up to `FILE_SIZE` (the size the game creates it at and never
@@ -918,7 +1206,7 @@ mod tests {
     fn split_then_merge_gives_the_slot_back_byte_for_byte() {
         let orig = synthetic();
         let mut s = orig.clone();
-        let (f, left) = split(&mut s, &Q, 0x1234_5679, 1, &[], FILE_SIZE, true).unwrap();
+        let (f, left) = split(&mut s, None, &Q, 0x1234_5679, 1, &[], FILE_SIZE, true).unwrap();
         assert_eq!(left, 0);
         assert!(!holds_added(&s, &Q), "nothing of the mod's left in GU's slot");
         assert_eq!(link(&s), Some(Link { id: 0x1234_5679, generation: 1, state: SPLIT }));
@@ -928,10 +1216,10 @@ mod tests {
         assert_eq!((h.used, h.link, h.generation), (f.len(), 0x1234_5679, 1));
         // the compute-only split writes the same records and leaves the slot alone
         let mut t = orig.clone();
-        let (g, _) = split(&mut t, &Q, 0x1234_5679, 1, &[], FILE_SIZE, false).unwrap();
+        let (g, _) = split(&mut t, None, &Q, 0x1234_5679, 1, &[], FILE_SIZE, false).unwrap();
         assert_eq!(t, orig);
         assert_eq!((&g[..12], &g[16..24], &g[32..]), (&f[..12], &f[16..24], &f[32..]));
-        let (st, aside) = merge(&mut s, &f, &Q).unwrap();
+        let (st, aside, _) = merge(&mut s, &f, &Q).unwrap();
         assert!(st.exact && aside.is_empty() && st.moved == 0 && st.kept == 0, "{st:?}");
         s[RESERVED..RESERVED + LINK_N].fill(0);
         assert!(s == orig, "merge(split(x)) == x");
@@ -940,12 +1228,12 @@ mod tests {
     #[test]
     fn a_careful_merge_moves_what_found_its_place_taken() {
         let mut s = synthetic();
-        let (f, _) = split(&mut s, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        let (f, _) = split(&mut s, None, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
         // without the mod: a GU item where the added one was, a GU piece in the added head's entry
         setbits(&mut s, BOX, 19, 12, 101);
         setbits(&mut s, BOX, 31, 7, 1);
         s[EQBOX + 2 * ENTRY] = 3;
-        let (st, aside) = merge(&mut s, &f, &Q).unwrap();
+        let (st, aside, _) = merge(&mut s, &f, &Q).unwrap();
         assert!(!st.exact && st.moved == 2 && aside.is_empty(), "{st:?}");
         assert_eq!(getbits(&s, BOX, 19, 12), 101, "GU's item kept");
         assert_eq!(getbits(&s, BOX, 19 * 2, 12), 2991, "the added item in the next free place");
@@ -956,7 +1244,7 @@ mod tests {
     #[test]
     fn damaged_files_are_refused_and_unknown_kinds_kept() {
         let mut s = synthetic();
-        let (mut f, _) = split(&mut s, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        let (mut f, _) = split(&mut s, None, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
         assert!(parse(&f[..f.len() - 1]).is_none(), "cut short");
         let mut g = f.clone();
         g[40] ^= 1;
@@ -968,9 +1256,9 @@ mod tests {
         wr32(&mut f, 8, n);
         let c = fnv(&f[16..], fnv(&f[..12], BASIS));
         wr32(&mut f, 12, c);
-        let (st, aside) = merge(&mut s, &f, &Q).unwrap();
+        let (st, aside, _) = merge(&mut s, &f, &Q).unwrap();
         assert_eq!((st.aside, &aside[..]), (1, &[9u8, 0, 2, 0, 0xAB, 0xCD][..]));
-        let (f2, _) = split(&mut s, &Q, 7, 2, &aside, FILE_SIZE, true).unwrap();
+        let (f2, _) = split(&mut s, None, &Q, 7, 2, &aside, FILE_SIZE, true).unwrap();
         assert!(f2.ends_with(&[7, 0, 6, 0, 9, 0, 2, 0, 0xAB, 0xCD]));
     }
 
@@ -978,11 +1266,69 @@ mod tests {
     fn a_tiny_budget_leaves_the_rest_in_the_slot() {
         let orig = synthetic();
         let mut s = orig.clone();
-        let (f, left) = split(&mut s, &Q, 7, 1, &[], HEADER + 30, true).unwrap();
+        let (f, left) = split(&mut s, None, &Q, 7, 1, &[], HEADER + 30, true).unwrap();
         assert!(f.len() <= HEADER + 30 && left > 0);
         assert!(holds_added(&s, &Q), "what the budget left is still in the slot");
         merge(&mut s, &f, &Q).unwrap();
         s[RESERVED..RESERVED + LINK_N].fill(0);
         assert!(s == orig);
+    }
+
+    #[test]
+    fn the_item_box_extension_round_trips_and_survives_a_weapon_it_cannot_swap() {
+        let mut ext = vec![0u8; EXT_BYTES];
+        wr16(&mut ext, 0, 100);
+        wr16(&mut ext, 2, 99);
+        wr16(&mut ext, 4 * (EXT_N - 1), 2991);
+        wr16(&mut ext, 4 * (EXT_N - 1) + 2, 7);
+        let orig = synthetic();
+        let mut s = orig.clone();
+        let (f, _) = split(&mut s, Some(&ext), &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        assert_eq!((rd16(&f, 4), f[HEADER]), (VERSION_EXT, K_EXT), "version 2, the record first");
+        let (_, aside, back) = merge(&mut s, &f, &Q).unwrap();
+        assert!(aside.is_empty() && back == ext);
+        // a file without it: version 1, the extension comes back empty
+        let (f1, _) = split(&mut orig.clone(), None, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        assert_eq!(rd16(&f1, 4), 1);
+        assert!(merge(&mut orig.clone(), &f1, &Q).unwrap().2.iter().all(|&b| b == 0));
+        // the worn added weapon with neither a GU weapon nor an empty entry: only the extension leaves the slot
+        let mut w = orig.clone();
+        w[EQBOX + ENTRY..EQBOX + 2 * ENTRY].fill(0);
+        for j in 1..EQBOX_N {
+            if !any(&w[EQBOX + ENTRY * j..EQBOX + ENTRY * (j + 1)]) {
+                wr16(&mut w, EQBOX + ENTRY * j, 1);
+                wr16(&mut w, EQBOX + ENTRY * j + 2, 10);
+            }
+        }
+        assert!(split(&mut w.clone(), None, &Q, 7, 1, &[], FILE_SIZE, true).is_none());
+        let mut g = w.clone();
+        let (f, _) = split(&mut g, Some(&ext), &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        assert_eq!(records(&f, f.len()).iter().map(|r| r.0).collect::<Vec<_>>(), [K_EXT]);
+        g[RESERVED..RESERVED + LINK_N].fill(0);
+        assert!(g == w, "everything else stays in GU's slot");
+    }
+
+    #[test]
+    fn the_equipment_pair_leaves_no_index_past_1999_and_comes_back() {
+        let mut ents = vec![0u8; EQ_BYTES];
+        wr16(&mut ents, ENTRY * 500, 7 + 4); // entry 2500: a weapon of class 4
+        wr16(&mut ents, ENTRY * 500 + 2, 30);
+        let orig = synthetic();
+        let mut s = orig.clone();
+        wr16(&mut s, WORN, 2500);
+        wr16(&mut s, MYSETS + 0x30 + 2, 2600);
+        let packed = s.clone();
+        let f = eq_split(&mut s, Some(&ents), 7, 3, true);
+        assert_eq!((rd16(&s, WORN), rd16(&s, MYSETS + 0x30 + 2)), (1, NONE), "the GU weapon of the class, none");
+        assert_eq!(eq_name(&s), 3);
+        let (mf, _) = split(&mut s, None, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
+        assert_eq!(eq_name(&s), 3, "the main split keeps the name");
+        merge(&mut s, &mf, &Q).unwrap();
+        let (st, back) = eq_merge(&mut s, &f).unwrap();
+        assert!(back == ents && st.kept == 0);
+        s[RESERVED..RESERVED + LINK_N].copy_from_slice(&packed[RESERVED..RESERVED + LINK_N]);
+        assert!(s == packed, "merge(split) == the slot as packed");
+        let p = eq_pick(&s, [Some(&f), None]);
+        assert_eq!((p.pick, p.to, p.seq), (None, 0, 1), "the link record put back: unlinked, nothing taken");
     }
 }

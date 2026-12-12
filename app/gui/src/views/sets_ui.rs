@@ -40,7 +40,7 @@ fn fits(palico: bool, j: usize, k: Kind) -> bool {
 
 /// The piece in box entry `g` as Review shows a set's gear.
 pub fn box_piece_value(s: &mhgu_save::Save, base: usize, owner: Owner, g: u16) -> String {
-    if g as usize >= owner.len() {
+    if g as usize >= owner.len(s) {
         return format!("#{g}");
     }
     equip_name(owner, &equipment::get(s, base, owner, g as usize))
@@ -52,7 +52,7 @@ fn piece_choices(s: &mhgu_save::Save, base: usize, palico: bool, j: usize, held:
     let owner = if palico { Owner::Palico } else { Owner::Hunter };
     let mut labels = vec![tr("None").to_string()];
     let mut ids = vec![None];
-    for i in 0..owner.len() {
+    for i in 0..owner.len(s) {
         let e = equipment::get(s, base, owner, i);
         if fits(palico, j, e.kind()) || i == held as usize {
             let name = if e.kind() == Kind::Talisman { talisman_skills(&e) } else { equip_name(owner, &e) };
@@ -139,7 +139,7 @@ fn pigment_rows(p: &Pigment) -> Vec<PigmentRow> {
 /// The weapon class of a set's weapon (none without one).
 fn set_weapon(s: &mhgu_save::Save, base: usize, m: &sets::MySet) -> Option<u8> {
     let g = m.gear[0] as usize;
-    match g < equipment::BOX_N {
+    match g < Owner::Hunter.len(s) {
         true => match equipment::get(s, base, Owner::Hunter, g).kind() {
             Kind::Weapon(c) => Some(c),
             _ => None,

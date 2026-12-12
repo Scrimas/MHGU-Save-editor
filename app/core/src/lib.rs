@@ -102,7 +102,7 @@ mod real_save {
         use equipment::{Entry, Kind, Owner, Use};
         let s = load();
         let base = s.base(0);
-        for i in 0..Owner::Hunter.len() {
+        for i in 0..Owner::Hunter.len(&s) {
             let e = equipment::get(&s, base, Owner::Hunter, i);
             match e.kind() {
                 Kind::Talisman => assert_eq!(e.talisman().unwrap().tier, equipment::talisman_tier(e.id()), "talisman {i}"),

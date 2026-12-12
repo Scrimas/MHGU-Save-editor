@@ -98,8 +98,9 @@ fn item_rows(st: &State, store: Store, all: &[Stack]) -> Vec<ItemSlot> {
         .filter(|(_, x)| f.is_empty() || (!x.is_empty() && assets::item_name(x.id).to_lowercase().contains(&f)))
         .map(|(i, x)| {
             let (img, has) = if x.is_empty() { (Image::default(), false) } else { icon(assets::item_icon(x.id)) };
-            let bit = 19 * i;
-            let changed = st.changed(base + off + bit / 8, 3) && !st.was(Target::Item(store, i)).is_empty();
+            // past GU's last slot: Definitive Edition's room
+            let (at, len) = if store == Store::Box && i >= items::BOX_N { (items::de_slot(st.save(), base, i), 4) } else { (base + off + 19 * i / 8, 3) };
+            let changed = st.changed(at, len) && !st.was(Target::Item(store, i)).is_empty();
             ItemSlot {
                 slot: i as i32,
                 id: x.id as i32,

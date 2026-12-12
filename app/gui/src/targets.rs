@@ -823,7 +823,7 @@ impl Target {
     /// share (the blocked users, the title menu's settings): what a comparison of two
     /// saves goes through. Whole slots and Palico copies are left out: their parts are
     /// listed one by one.
-    pub fn all() -> (Vec<Target>, Vec<Target>) {
+    pub fn all(s: &Save) -> (Vec<Target>, Vec<Target>) {
         use Target::*;
         let t = tables();
         let mut v = vec![Name, Hr, HrPoints, Funds, Wycademy, Playtime, VillageStar, HubStar, Appearance, Gender, Greeting, Title, Scene, Pose, Pigment, Arts];
@@ -831,11 +831,11 @@ impl Target {
         v.extend((0..ch::VENUES.len()).flat_map(|venue| (0..ch::USE_WEAPONS.len()).map(move |w| WeaponUse(venue, w))));
         v.extend((0..ch::QUEST_KINDS.len()).map(CardQuests));
         v.extend((0..ch::STYLES.len()).map(StyleUse));
-        v.extend((0..Store::Box.len()).map(|i| Item(Store::Box, i)));
-        v.extend((0..Store::Pouch.len()).map(|i| Item(Store::Pouch, i)));
+        v.extend((0..Store::Box.len(s)).map(|i| Item(Store::Box, i)));
+        v.extend((0..Store::Pouch.len(s)).map(|i| Item(Store::Pouch, i)));
         v.extend((0..items::LOADOUT_N).map(Loadout));
-        v.extend((0..Owner::Hunter.len()).map(|i| Equip(Owner::Hunter, i)));
-        v.extend((0..Owner::Palico.len()).map(|i| Equip(Owner::Palico, i)));
+        v.extend((0..Owner::Hunter.len(s)).map(|i| Equip(Owner::Hunter, i)));
+        v.extend((0..Owner::Palico.len(s)).map(|i| Equip(Owner::Palico, i)));
         v.extend((0..sets::MY_SETS_N).flat_map(|k| SET_PARTS.map(|p| MySet(k, p))));
         v.extend((0..sets::PALICO_SETS_N).map(PalicoSet));
         let pal = [Pal::Name, Pal::Level, Pal::Exp, Pal::Bias, Pal::Greeting, Pal::Owner, Pal::Target, Pal::Moves, Pal::Skills, Pal::Looks];
@@ -897,9 +897,10 @@ impl Target {
             HubStar => [range(base + pg::HUB_STAR, 2), hr_copies()].concat(),
             Points(v, g) => range(base + if g { ch::POINTS_G } else { ch::POINTS_LR } + 4 * v, 4),
             WeaponUse(v, w) => range(base + ch::WEAPON_USE + 2 * (15 * v + w), 2),
+            Item(Store::Box, i) if i >= items::BOX_N => range(items::de_slot(s, base, i), 4),
             Item(st, i) => bits(base + if st == Store::Pouch { items::POUCH } else { items::BOX }, 19 * i, 19),
             Loadout(k) => range(base + items::LOADOUTS + items::LOADOUT_SZ * k, items::LOADOUT_SZ),
-            Equip(o, i) => range(base + if o == Owner::Palico { equipment::PALICO_BOX } else { equipment::BOX } + equipment::ENTRY * i, equipment::ENTRY),
+            Equip(o, i) => range(equipment::entry_at(s, base, o, i), equipment::ENTRY),
             Palico(i, f) => {
                 let o = base + palico::offset(i);
                 match f {

@@ -73,7 +73,7 @@ fn talisman_text(st: &State, selected: bool) -> String {
     let en = assets::english();
     let skill = |k: u8| en.skills.get(k as usize).filter(|n| !n.is_empty()).cloned().unwrap_or_else(|| k.to_string());
     let sel = view(|v| v.equip_sel);
-    let lines: Vec<String> = (0..Owner::Hunter.len())
+    let lines: Vec<String> = (0..Owner::Hunter.len(sv))
         .filter(|&i| !selected || i as i32 == sel)
         .filter_map(|i| equipment::get(sv, base, Owner::Hunter, i).talisman())
         .map(|t| transfer::talisman_line(&t, skill))
@@ -126,13 +126,14 @@ pub(super) fn wire_transfer(ui: &AppWindow, st: &Shared) {
                 }
                 let (n, en) = (assets::names(), assets::english());
                 let lookup = |name: &str| find(&n.items, &en.items, name).and_then(|i| u16::try_from(i).ok()).filter(|&i| i != 0);
-                let v = match transfer::read_items(&text, items::BOX_N, lookup) {
+                let len = Store::Box.len(st.borrow().save());
+                let v = match transfer::read_items(&text, len, lookup) {
                     Ok(v) => v,
                     Err(e) => return toast_full(ui, tr("Item box not imported"), &problem(&e), "", ToastAct::None, true),
                 };
                 {
                     let mut s = st.borrow_mut();
-                    let all = (0..items::BOX_N).map(|i| Target::Item(Store::Box, i)).collect();
+                    let all = (0..len).map(|i| Target::Item(Store::Box, i)).collect();
                     stage_many(ui, &mut s, tr("Import the item box").into(), tr("Item box"), Conf::Confirmed, all, |sv, base| {
                         items::set_all(sv, base, Store::Box, &v)
                     });
@@ -151,7 +152,7 @@ pub(super) fn wire_transfer(ui: &AppWindow, st: &Shared) {
                 return;
             }
             let owner = owner_of(&ui);
-            let v: Vec<_> = (0..owner.len()).map(|i| equipment::get(s.save(), s.base(), owner, i)).collect();
+            let v: Vec<_> = (0..owner.len(s.save())).map(|i| equipment::get(s.save(), s.base(), owner, i)).collect();
             let text = transfer::equipment_csv(&v, |e| equip_name(owner, e));
             let what = if owner == Owner::Hunter { tr("equipment box") } else { tr("Palico equipment box") };
             save_csv(&ui, tr("Export the equipment box"), &file_name(&s, what), &text, tr("Equipment box exported").into());
@@ -171,7 +172,8 @@ pub(super) fn wire_transfer(ui: &AppWindow, st: &Shared) {
                 if st.borrow().doc.is_none() {
                     return;
                 }
-                let v = match transfer::read_equipment(&text, owner.len()) {
+                let len = owner.len(st.borrow().save());
+                let v = match transfer::read_equipment(&text, len) {
                     Ok(v) => v,
                     Err(e) => return toast_full(ui, tr("Equipment box not imported"), &problem(&e), "", ToastAct::None, true),
                 };
@@ -181,7 +183,7 @@ pub(super) fn wire_transfer(ui: &AppWindow, st: &Shared) {
                     // what the worn gear and the sets point at stays where it is
                     let used = transfer::referenced(sv, base, owner);
                     let kept = used.iter().filter(|&&i| v[i] != equipment::get(sv, base, owner, i)).count();
-                    let all = (0..owner.len()).map(|i| Target::Equip(owner, i)).collect();
+                    let all = (0..len).map(|i| Target::Equip(owner, i)).collect();
                     let title = if owner == Owner::Hunter { tr("Import the equipment box") } else { tr("Import the Palico equipment box") };
                     stage_many(ui, &mut s, title.into(), tr("Equipment box"), Conf::Confirmed, all, |sv, base| {
                         for (i, e) in v.iter().enumerate().filter(|(i, _)| !used.contains(i)) {
@@ -231,7 +233,7 @@ pub(super) fn wire_transfer(ui: &AppWindow, st: &Shared) {
                 let s = st.borrow();
                 let (sv, base) = (s.save(), s.base());
                 let used = transfer::referenced(sv, base, Owner::Hunter);
-                (0..Owner::Hunter.len()).filter(|&i| equipment::get(sv, base, Owner::Hunter, i).is_empty() && !used.contains(&i)).take(ts.len()).collect()
+                (0..Owner::Hunter.len(sv)).filter(|&i| equipment::get(sv, base, Owner::Hunter, i).is_empty() && !used.contains(&i)).take(ts.len()).collect()
             };
             if free.len() < ts.len() {
                 return toast(

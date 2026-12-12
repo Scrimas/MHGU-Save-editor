@@ -34,14 +34,20 @@ fn who(a: &Save, b: &Save, k: usize) -> String {
 
 /// What differs from `a` (old) to `b` (new). The container header is left out.
 pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
-    let (x, y) = (a.bytes(), b.bytes());
+    // a save without Definitive Edition's room (a snapshot from before the mod) reads it as empty
+    let (mut a, mut b) = (a.clone(), b.clone());
+    let (de_box, de_eq) = (a.de_box() || b.de_box(), a.de_eq() || b.de_eq());
+    a.set_de(de_box, de_eq);
+    b.set_de(de_box, de_eq);
+    let (a, b) = (&a, &b);
+    let (x, y) = (a.all(), b.all());
     let mut changed: Vec<bool> = x.iter().zip(y).map(|(p, q)| p != q).collect();
     changed[..store::HEADER].fill(false);
     if !changed.contains(&true) {
         return vec![];
     }
     let mut out = vec![];
-    let (per_slot, shared) = Target::all();
+    let (per_slot, shared) = Target::all(b);
     let check = |t: &Target, k: usize, group: &str, out: &mut Vec<Line>, changed: &mut Vec<bool>| {
         let bytes = t.bytes(b, k);
         if !bytes.iter().any(|&i| changed[i]) {
@@ -57,8 +63,12 @@ pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
     };
     for k in 0..3 {
         let (base, end) = (b.base(k), b.base(k) + slots::LEN);
+        // Definitive Edition's room is the character's too
+        let room = b.de_room(base)..b.de_room(base) + save::DE_LEN;
         // an empty slot's bytes are not a character: they go to the fields below
-        if (!changed[base..end].contains(&true) && !changed[save::SLOT_USED + k]) || (!a.slot_used(k) && !b.slot_used(k)) {
+        if (!changed[base..end].contains(&true) && !changed[room.clone()].contains(&true) && !changed[save::SLOT_USED + k])
+            || (!a.slot_used(k) && !b.slot_used(k))
+        {
             continue;
         }
         let who = who(a, b, k);
@@ -67,6 +77,7 @@ pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
             let name = |s: &Save| if s.slot_used(k) { character::get(s, base).name } else { tr("Empty").to_string() };
             line(&mut out, &who, trf("Slot {}", &[&(k + 1)]), name(a), name(b));
             changed[base..end].fill(false);
+            changed[room].fill(false);
             changed[save::SLOT_USED + k] = false;
             continue;
         }
