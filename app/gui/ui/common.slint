@@ -600,11 +600,11 @@ export global Api {
     callback select-loadout(int);
     callback set-loadout-item(int /* position */, int /* id */, int /* count */);
     callback set-loadout-name(string);
-    // MHGU Definitive Edition's two Wystone slots, on its saves only: the picker's choices
-    // (0 No Wystone), each slot's choice, the staged value
+    // MHGU Definitive Edition's Wystone slots, on its saves only (0-1 the hunter's, 2-3 the
+    // Prowler's): the picker's choices (0 No Wystone), each slot's choice, the staged value
     in property <bool> wystones-on;
     in property <[string]> wystones;
-    in property <[int]> wystone-sel: [0, 0];
+    in property <[int]> wystone-sel: [0, 0, 0, 0];
     in property <string> was-wystones;
     callback set-wystone(int /* slot */, int /* choice */);
 

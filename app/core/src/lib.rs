@@ -8,6 +8,7 @@ pub mod arena;
 pub mod cards;
 pub mod character;
 pub mod data;
+pub mod destore;
 pub mod equipment;
 pub mod guildcard;
 pub mod items;

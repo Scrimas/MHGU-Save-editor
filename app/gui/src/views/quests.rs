@@ -17,6 +17,25 @@ pub(super) fn lock_text(l: &Lock) -> (String, bool) {
     }
 }
 
+/// What keeps one of MHGU Definitive Edition's quests off the board (its module/quest.c): an
+/// Apex quest (2000000 + a permit quest's ID) waits for that permit quest's clear; the others
+/// are listed with their board's star level.
+fn de_lock<S: std::ops::Deref<Target = mhgu_save::save::Save>>(c: &Char<S>, q: &mhgu_save::data::Quest) -> (String, bool) {
+    let permit = q.id.checked_sub(2_000_000).and_then(|id| tables().quest_index(id).map(|i| (id, i)));
+    match permit {
+        Some((id, i)) if !c.quest(QuestBit::Cleared, i) => {
+            let name = tables().quests.iter().find(|x| x.index == i).map_or_else(|| format!("#{id}"), |x| x.name.clone());
+            lock_text(&Lock::Locked(vec![vec![name]]))
+        }
+        _ => (String::new(), false),
+    }
+}
+
+/// The edits' confidence: the mod's quests are DERIVED from its code.
+fn quest_conf(indices: impl IntoIterator<Item = usize>) -> Conf {
+    if indices.into_iter().any(|i| assets::de_quest(i).is_some()) { Conf::Derived } else { Conf::Confirmed }
+}
+
 /// Deviant of a Special Permit quest index.
 pub(super) fn deviant_of(index: usize) -> Option<usize> {
     (0..DEVIANTS.len()).find(|&d| {
@@ -122,8 +141,9 @@ pub(super) fn quests_page(ui: &AppWindow, st: &State) {
 
 /// A category's quests in the order of its tab: by deviant, rank, then number.
 fn category_quests(cat: &str) -> Vec<&'static mhgu_save::data::Quest> {
-    let mut qs: Vec<_> = Char::real_quests(true).into_iter().filter(|q| q.category == cat).collect();
-    qs.sort_by_key(|q| (deviant_of(q.index).unwrap_or(0), q.rank.parse::<u32>().unwrap_or(99), q.id));
+    let mut qs: Vec<_> = assets::quests().into_iter().filter(|q| q.category == cat).collect();
+    // G ranks by their name, the mod's Apex EX after them
+    qs.sort_by_key(|q| (deviant_of(q.index).unwrap_or(0), q.rank.parse::<u32>().unwrap_or(99), q.rank == "EX", q.rank.clone(), q.id));
     qs
 }
 
@@ -159,7 +179,13 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
                 ..Default::default()
             });
         }
-        let (lock, locked) = if cl { (String::new(), false) } else { lock_text(&c.lock(q.id)) };
+        let (lock, locked) = if cl {
+            (String::new(), false)
+        } else if assets::de_quest(q.index).is_some() {
+            de_lock(&c, q)
+        } else {
+            lock_text(&c.lock(q.id))
+        };
         // its own bits: a byte holds eight quests' flags
         let changed = [mhgu_save::progress::CLEARED, mhgu_save::progress::SEEN, mhgu_save::progress::FAILED]
             .iter()
@@ -208,8 +234,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
     });
     on!(ui, st, on_quest_select_group, |ui, s, group: SharedString| {
         let cat = quest_tabs().get(view(|v| v.quest_tab)).cloned().unwrap_or_default();
-        let members: Vec<usize> =
-            Char::real_quests(true).into_iter().filter(|q| q.category == cat && quest_group(q) == group.as_str()).map(|q| q.index).collect();
+        let members: Vec<usize> = assets::quests().into_iter().filter(|q| q.category == cat && quest_group(q) == group.as_str()).map(|q| q.index).collect();
         view(|v| v.quest_sel.extend(members));
         let _ = (&ui, &s);
     });
@@ -221,7 +246,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
     on!(ui, st, on_quest_mark_selected, |ui, s, cleared: bool| {
         let picked: Vec<usize> = view(|v| std::mem::take(&mut v.quest_sel)).into_iter().collect();
         ui.global::<Api>().set_quest_selecting(false);
-        if picked.is_empty() {
+        if picked.is_empty() || refused(&ui, quest_conf(picked.iter().copied())) {
             return;
         }
         let slot = s.slot;
@@ -235,7 +260,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             },
             detail: tr("Quests").into(),
             note: if cleared { tr("Completed quest sets are recorded too, as the game does").into() } else { String::new() },
-            conf: Conf::Confirmed,
+            conf: quest_conf(picked.iter().copied()),
             targets: vec![],
         };
         s.edit(e, |sv, _| {
@@ -265,11 +290,14 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             "failed" => QuestBit::Failed,
             _ => QuestBit::Cleared,
         };
+        if refused(&ui, quest_conf([index as usize])) {
+            return;
+        }
         let slot = s.slot;
         let t = Target::Quest(index as usize);
         let title = t.label(s.save(), slot);
         let mut sets = vec![];
-        let mut e = Edit::one(t, title, Conf::Confirmed);
+        let mut e = Edit::one(t, title, quest_conf([index as usize]));
         e.key = format!("{}:{bit}", t.key());
         s.edit(e, |sv, _| {
             let mut c = Char::new(sv, slot);
@@ -291,8 +319,10 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
         let tabs = quest_tabs();
         let cat = tabs.get(view(|v| v.quest_tab)).cloned().unwrap_or_default();
         let slot = s.slot;
-        let members: Vec<usize> =
-            Char::real_quests(true).into_iter().filter(|q| q.category == cat && quest_group(q) == group.as_str()).map(|q| q.index).collect();
+        let members: Vec<usize> = assets::quests().into_iter().filter(|q| q.category == cat && quest_group(q) == group.as_str()).map(|q| q.index).collect();
+        if refused(&ui, quest_conf(members.iter().copied())) {
+            return;
+        }
         let label = match group.split_once(':') {
             Some(("dev", d)) => {
                 trf("{} quests marked cleared", &[&d.parse::<usize>().ok().and_then(|d| DEVIANTS.get(d)).map(|&d| tr(d)).unwrap_or(tr("Deviant"))])
@@ -305,7 +335,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             title: label,
             detail: tr("Quests").into(),
             note: tr("Completed quest sets are recorded too, as the game does").into(),
-            conf: Conf::Confirmed,
+            conf: quest_conf(members.iter().copied()),
             targets: vec![],
         };
         s.edit(e, |sv, _| {

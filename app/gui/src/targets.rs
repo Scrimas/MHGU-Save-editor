@@ -86,11 +86,13 @@ pub enum Target {
     /// Special Permit levels cleared of a deviant.
     Levels(usize),
     Monster(usize, Mon),
+    /// A monster MHGU Definitive Edition adds, by its index in `monsters::DE_MONSTERS`.
+    DeMonster(usize, Mon),
     /// The items-obtained map, as one value.
     Obtained,
-    /// MHGU Definitive Edition's two Wystone slots, as one value.
+    /// MHGU Definitive Edition's Wystone slots, the hunter's and the Prowler's pairs, as one value.
     Wystones,
-    /// A Smithy list, by its index in `smithy::lists()`: listed and NEW bits.
+    /// A Smithy list, by its index in `assets::smithy_lists()`: listed and NEW bits (and the mod's store).
     Smithy(usize),
     /// The own Guild Card's title (three words), scene and pose.
     Title,
@@ -324,7 +326,7 @@ pub fn arena_grade(g: u8) -> &'static str {
 
 /// "Smithy · Great Sword", "Smithy · Head", "Palico smithy · Mail".
 pub fn smithy_label(i: usize) -> String {
-    let l = &smithy::lists()[i].list;
+    let l = &crate::assets::smithy_lists()[i].list;
     let (kind, n) = l.split_once(':').unwrap_or((l, ""));
     let k: usize = n.parse().unwrap_or(0);
     match kind {
@@ -336,6 +338,16 @@ pub fn smithy_label(i: usize) -> String {
             "helm" => tr("Palico smithy · Helms").into(),
             _ => tr("Palico smithy · Mail").into(),
         },
+    }
+}
+
+fn mon_label(f: Mon) -> &'static str {
+    match f {
+        Mon::Hunts => tr("Hunted"),
+        Mon::Captures => tr("Captured"),
+        Mon::Min => tr("Smallest"),
+        Mon::Max => tr("Largest"),
+        Mon::Notes => tr("Hunter's Notes"),
     }
 }
 
@@ -377,7 +389,7 @@ impl Target {
             Request(_) => "requests",
             Art(_) | Dish(_) | Ingredient(_) | Award(_) | Permits(_) | PermitPoints(..) | Levels(_) => "collections",
             Unlock(_) | Pet(_) | Moofahs | MoofahGifts => "unlocks",
-            Monster(..) => "monsters",
+            Monster(..) | DeMonster(..) => "monsters",
             Cards(_) | Blacklist => "cards",
             Opt(_) | Phrase(..) | AutoOn | ChatGroup | Brightness | Rumble | Language => "options",
             Slot(_) => "overview",
@@ -412,6 +424,7 @@ impl Target {
             PermitPoints(d, w) => format!("{}:{d}", if w { "permit-wait" } else { "permit-points" }),
             Levels(d) => format!("levels:{d}"),
             Monster(i, f) => format!("mon:{i}:{}", mon_field(f)),
+            DeMonster(k, f) => format!("demon:{k}:{}", mon_field(f)),
             Obtained => "obtained".into(),
             Wystones => "wystones".into(),
             Smithy(i) => format!("smithy:{i}"),
@@ -459,6 +472,7 @@ impl Target {
     pub fn row_key(&self) -> String {
         match *self {
             Target::Monster(i, _) => format!("mon:{i}"),
+            Target::DeMonster(k, _) => format!("demon:{k}"),
             Target::Levels(d) => format!("levels:{d}"),
             _ => self.key(),
         }
@@ -523,7 +537,7 @@ impl Target {
                     format!("{n} · {what}")
                 }
             }
-            Quest(i) => t.quests.iter().find(|q| q.index == i).map(|q| q.name.clone()).unwrap_or_else(|| trf("Quest {}", &[&i])),
+            Quest(i) => crate::assets::quest_at(i).map(|q| q.name.clone()).unwrap_or_else(|| trf("Quest {}", &[&i])),
             Request(i) => t
                 .requests
                 .iter()
@@ -544,15 +558,10 @@ impl Target {
             }
             Levels(d) => trf("{} · levels cleared", &[&tr(DEVIANTS[d])]),
             Monster(i, f) => {
-                let what = match f {
-                    Mon::Hunts => tr("Hunted"),
-                    Mon::Captures => tr("Captured"),
-                    Mon::Min => tr("Smallest"),
-                    Mon::Max => tr("Largest"),
-                    Mon::Notes => tr("Hunter's Notes"),
-                };
+                let what = mon_label(f);
                 format!("{} · {what}", crate::assets::monster_name(i).unwrap_or(&t.monsters[i - 1].name))
             }
+            DeMonster(k, f) => format!("{} · {}", crate::assets::de_monster_name(&monsters::DE_MONSTERS[k]), mon_label(f)),
             Obtained => tr("Items obtained").into(),
             Wystones => tr("Wystones").into(),
             Smithy(i) => smithy_label(i),
@@ -709,13 +718,28 @@ impl Target {
                     Mon::Notes => yes(monsters::notes(s, base, i).unwrap_or(false), tr("Unlocked"), tr("Locked")),
                 }
             }
+            DeMonster(k, f) => {
+                let m = &monsters::DE_MONSTERS[k];
+                let r = monsters::de_get(s, base, m).unwrap_or_default();
+                let pct = |v: u16| if v == 0 { "—".to_string() } else { format!("{v} %") };
+                match f {
+                    Mon::Hunts => num(r.hunts),
+                    Mon::Captures => num(r.captures),
+                    Mon::Min => pct(r.min),
+                    Mon::Max => pct(r.max),
+                    Mon::Notes => yes(monsters::de_notes(s, base, m).unwrap_or(false), tr("Unlocked"), tr("Locked")),
+                }
+            }
             Obtained => {
                 let n = (1..=items::OBTAINED_MAX_ID).filter(|&id| items::obtained(s, base, id)).count() as i64;
                 trn("{} item", "{} items", n, &[&num(n)])
             }
-            Wystones => (0..2).map(|k| crate::views::wystone_name(items::wystone(s, base, k))).collect::<Vec<_>>().join(", "),
+            Wystones => {
+                let pair = |p: usize| (2 * p..2 * p + 2).map(|k| crate::views::wystone_name(items::wystone(s, base, k))).collect::<Vec<_>>().join(", ");
+                trf("{0}; Prowler: {1}", &[&pair(0), &pair(1)])
+            }
             Smithy(i) => {
-                let (n, all) = smithy::count(s, base, &smithy::lists()[i], ch::get(s, base).gender);
+                let (n, all) = smithy::count(s, base, &crate::assets::smithy_lists()[i], ch::get(s, base).gender);
                 trf("{} of {} listed", &[&num(n as i64), &num(all as i64)])
             }
             Title => card_title(gc::title(s, base)),
@@ -854,9 +878,10 @@ impl Target {
         v.extend((0..132).map(Award));
         v.extend((0..DEVIANTS.len()).flat_map(|d| [Permits(d), PermitPoints(d, false), PermitPoints(d, true), Levels(d)]));
         v.extend((1..=monsters::N).flat_map(|i| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max, Mon::Notes].map(|f| Monster(i, f))));
+        v.extend((0..monsters::DE_MONSTERS.len()).flat_map(|k| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max, Mon::Notes].map(|f| DeMonster(k, f))));
         v.push(Obtained);
         v.push(Wystones);
-        v.extend((0..smithy::lists().len()).map(Smithy));
+        v.extend((0..crate::assets::smithy_lists().len()).map(Smithy));
         v.extend((0..gc::MAPS.len()).map(CardMap));
         v.extend((0..arena::quests().len()).map(Arena));
         v.extend((0..unlocks::maps().len()).map(Unlock));
@@ -924,7 +949,7 @@ impl Target {
             Quest(i) => {
                 let mut v = vec![bit(base, pg::CLEARED, i), bit(base, pg::SEEN, i), bit(base, pg::FAILED, i)];
                 // the quest sets it completes
-                if let Some(q) = tables().quests.iter().find(|q| q.index == i) {
+                if let Some(q) = crate::assets::quest_at(i) {
                     v.extend(q.sets.iter().map(|&set| bit(base, pg::QUESTSETS, set as usize)));
                 }
                 v
@@ -962,9 +987,22 @@ impl Target {
                     None => vec![],
                 },
             },
+            DeMonster(k, f) => {
+                let m = &monsters::DE_MONSTERS[k];
+                match (m.slot, f) {
+                    (_, Mon::Notes) => m.notes.map_or(vec![], |b| vec![bit(base, monsters::NOTES, b), bit(base, monsters::NOTES_NEW, b)]),
+                    (Some(i), _) => Monster(i, f).footprint(s, slot),
+                    // a leased monster's record is somewhere in the mod's store
+                    (None, _) => range(base + mhgu_save::destore::AT, mhgu_save::destore::LEN),
+                }
+            }
             Obtained => range(base + items::OBTAINED, 376),
-            Wystones => range(base + items::WYSTONES, 2),
-            Smithy(i) => match smithy::at(&smithy::lists()[i].list) {
+            Wystones => range(base + items::WYSTONES, 6),
+            Smithy(i) => match smithy::at(&crate::assets::smithy_lists()[i].list) {
+                // an armor list past 576 records keeps the rest in the mod's store
+                Some((listed, new, n)) if crate::assets::smithy_lists()[i].list.starts_with("armor:") && crate::assets::smithy_lists()[i].records > 2 * n => {
+                    [range(base + listed, n), range(base + new, n), range(base + mhgu_save::destore::AT, mhgu_save::destore::LEN)].concat()
+                }
                 Some((listed, new, n)) => [range(base + listed, n), range(base + new, n)].concat(),
                 None => vec![],
             },
@@ -1106,6 +1144,17 @@ impl Target {
     /// Put the file's value back, then redo what depends on it (HR copies, the Guild
     /// Card monster log).
     pub fn restore(&self, live: &mut Save, orig: &Save, slot: usize) {
+        // a leased monster's record goes back by value: the store's other records stay
+        if let Target::DeMonster(k, f) = *self
+            && f != Mon::Notes
+            && monsters::DE_MONSTERS[k].slot.is_none()
+        {
+            let (m, base) = (&monsters::DE_MONSTERS[k], live.base(slot));
+            if let Some(r) = monsters::de_get(orig, base, m) {
+                monsters::de_set(live, base, m, r);
+            }
+            return;
+        }
         for (a, m) in self.footprint(live, slot) {
             let v = (live.u8(a) & !m) | (orig.u8(a) & m);
             if v != live.u8(a) {

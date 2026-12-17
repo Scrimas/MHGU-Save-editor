@@ -173,14 +173,15 @@ export component ItemsPage inherits Rectangle {
                     }
                     ConfidenceTag { level: Confidence.derived; }
                 }
-                Muted { text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot."); }
-                HorizontalLayout {
+                Muted { text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."); }
+                // the hunter's pair, then the Prowler's (Palico Board > Manage Wystones)
+                for p in 2: HorizontalLayout {
                     spacing: Tok.gap;
                     alignment: start;
-                    for k in 2: HorizontalLayout {
+                    for j in 2: HorizontalLayout {
                         spacing: Tok.tight;
-                        Text { text: @tr("Wystone slot {}", k + 1); vertical-alignment: center; }
-                        Picker { width: 240px; model: Api.wystones; value: Api.wystone-sel[k]; picked(i) => { Api.set-wystone(k, i); } }
+                        Text { text: p == 0 ? @tr("Wystone slot {}", j + 1) : @tr("Prowler's Wystone slot {}", j + 1); vertical-alignment: center; }
+                        Picker { width: 240px; model: Api.wystones; value: Api.wystone-sel[2 * p + j]; picked(i) => { Api.set-wystone(2 * p + j, i); } }
                     }
                 }
                 if Api.was-wystones != "": WasLine { was: Api.was-wystones; key: "wystones"; }

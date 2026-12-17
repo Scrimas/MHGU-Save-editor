@@ -1944,13 +1944,18 @@ msgid "Wystones"
 msgstr "抗龍石"
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
-msgid "Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot."
-msgstr "Definitive Edition：出發狩獵時攜帶的抗龍石，與道具箱「管理抗龍石」所選相同。同一種類只能放在一個欄位。"
+msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
+msgstr "Definitive Edition：出發狩獵時攜帶的抗龍石，與「管理抗龍石」所選相同：獵人的在道具箱，獵喵的在隨從看板。同一種類在一組中只能放在一個欄位。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
 msgid "Wystone slot {}"
 msgstr "抗龍石欄位{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
+msgid "Prowler's Wystone slot {}"
+msgstr "獵喵抗龍石欄位{}"
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
 msgid "No slot matches the search."
@@ -3120,6 +3125,16 @@ msgstr "已報告：{}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/assets.rs
+msgid "Apex {}"
+msgstr "極限個體{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/assets.rs
+msgid "{} tails"
+msgstr "{}的尾巴"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/assets.rs
 msgid "Item #{}"
 msgstr "道具 #{}"
 
@@ -4273,6 +4288,11 @@ msgstr "未解鎖"
 #: app/gui/src/targets.rs
 msgid "Not earned"
 msgstr "未獲得"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/targets.rs
+msgid "{0}; Prowler: {1}"
+msgstr "{0}；獵喵：{1}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/targets.rs
@@ -5783,7 +5803,7 @@ msgstr "別名魔物素材"
 msgid "From the 18 Deviants"
 msgstr "來自18種別名魔物"
 
-#: app/gui/src/views/fill_ui.rs
+#: app/gui/src/views/fill_ui.rs app/gui/src/views/monsters_page.rs
 msgid "Definitive Edition"
 msgstr "Definitive Edition"
 
@@ -6176,6 +6196,14 @@ msgstr "迷你皇冠 ≤ {} % · 銀皇冠 ≥ {} % · 金皇冠 ≥ {} %"
 #: app/gui/src/views/monsters_page.rs
 msgid "{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked"
 msgstr "{} 種大型魔物，其中 {} 種在公會名片清單中 · 顯示 {} 種 · 除標註處外皆已在遊戲中確認"
+
+#: app/gui/src/views/monsters_page.rs
+msgid "no crowns"
+msgstr "無皇冠"
+
+#: app/gui/src/views/monsters_page.rs
+msgid "Not changed: the mod's store is full or holds another tool's data"
+msgstr "未變更：模組的存放區已滿或含有其他工具的資料"
 
 #: app/gui/src/views/monsters_page.rs
 msgid "Also rebuilds the Guild Card monster log"

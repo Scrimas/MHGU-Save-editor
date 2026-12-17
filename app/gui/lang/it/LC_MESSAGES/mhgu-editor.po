@@ -1959,13 +1959,18 @@ msgid "Wystones"
 msgstr "Wypietre"
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
-msgid "Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot."
-msgstr "Definitive Edition: le Wypietre portate in missione, come le sceglie la voce Wypietre della cassa oggetti. Un tipo va in un solo slot."
+msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
+msgstr "Definitive Edition: le Wypietre portate in missione, come le sceglie la voce Wypietre: quelle del cacciatore nella cassa oggetti, quelle del Cacciamiao nella Bacheca compagni. Un tipo va in un solo slot di una coppia."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
 msgid "Wystone slot {}"
 msgstr "Slot Wypietra {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
+msgid "Prowler's Wystone slot {}"
+msgstr "Slot Wypietra {} del Cacciamiao"
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
 msgid "No slot matches the search."
@@ -3132,6 +3137,16 @@ msgstr "Accettata: {}"
 #: app/gui/ui/pages/requests.slint
 msgid "Reported: {}"
 msgstr "Riferita: {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/assets.rs
+msgid "Apex {}"
+msgstr "{} Apex"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/assets.rs
+msgid "{} tails"
+msgstr "Code di {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/assets.rs
@@ -4314,6 +4329,11 @@ msgstr "Bloccato"
 #: app/gui/src/targets.rs
 msgid "Not earned"
 msgstr "Non ottenuto"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/targets.rs
+msgid "{0}; Prowler: {1}"
+msgstr "{0}; Cacciamiao: {1}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/targets.rs
@@ -5840,7 +5860,7 @@ msgstr "Materiali dei devianti"
 msgid "From the 18 Deviants"
 msgstr "Dai 18 devianti"
 
-#: app/gui/src/views/fill_ui.rs
+#: app/gui/src/views/fill_ui.rs app/gui/src/views/monsters_page.rs
 msgid "Definitive Edition"
 msgstr "Definitive Edition"
 
@@ -6243,6 +6263,14 @@ msgstr "mini ≤ {} % · argento ≥ {} % · oro ≥ {} %"
 #: app/gui/src/views/monsters_page.rs
 msgid "{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked"
 msgstr "{} mostri grandi, di cui {} nella lista della tessera Gilda · {} mostrati · confermato nel gioco salvo dove indicato"
+
+#: app/gui/src/views/monsters_page.rs
+msgid "no crowns"
+msgstr "nessuna corona"
+
+#: app/gui/src/views/monsters_page.rs
+msgid "Not changed: the mod's store is full or holds another tool's data"
+msgstr "Non modificato: l'archivio della mod è pieno o contiene dati di un altro strumento"
 
 #: app/gui/src/views/monsters_page.rs
 msgid "Also rebuilds the Guild Card monster log"

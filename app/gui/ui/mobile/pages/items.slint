@@ -382,11 +382,12 @@ component StorePane inherits Rectangle {
             padding-right: root.side;
             FormCard {
                 title: @tr("Wystones");
-                text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot.");
+                text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair.");
                 staged: Api.was-wystones != "";
                 ConfidenceLabel { level: Confidence.derived; }
-                for k in 2: ChoiceRow {
-                    label: @tr("Wystone slot {}", k + 1);
+                // the hunter's pair, then the Prowler's (Palico Board > Manage Wystones)
+                for k in 4: ChoiceRow {
+                    label: k < 2 ? @tr("Wystone slot {}", k + 1) : @tr("Prowler's Wystone slot {}", k - 1);
                     value: Api.wystones[Api.wystone-sel[k]];
                     clicked => { Choice.show("wystone", k, @tr("Wystones"), Api.wystones, Api.wystone-sel[k]); }
                 }

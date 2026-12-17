@@ -1,4 +1,4 @@
-// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit 0e99a6a, release 4.1.1): the game's
+// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit a74ae5e, release 6.0.0): the game's
 // module, that installer and this editor have to split and merge the same way, so this file is never edited here:
 // copy it again when it changes there (lib.rs keeps rustfmt off it: that repo formats at 120 columns).
 //! The mod's own save files (core 3.0.0, notes/mod-save-format.md): the split of one character's slot into GU's
@@ -52,6 +52,16 @@ const MELDING: usize = 0x227A7;
 const MELDING_N: usize = 10;
 const MELDING_SZ: usize = 420;
 const RESERVED_N: usize = 3444;
+const OT_BOX: usize = 0x17C2E; // the Palico box: 36-B entries, type 22 weapon, 23 head, 24 body
+const OT_BOX_N: usize = 1000;
+const OT_SETS: usize = 0x21E0E; // Palico sets: +0x2A 3 x u16 Palico box index
+const OT_SET_N: usize = 24;
+const OT_SET: usize = 68;
+const OT_RECS: usize = 0x23BB6; // the Palicoes: +0x100 7 x u16 Palico box index (0xFFFF: the part's empty piece)
+const OT_REC_N: usize = 84;
+const OT_REC: usize = 324;
+const CARD_OT: usize = 0xC7455; // the own card's Palicoes: 3 x 580 B, 7 x 44-B entries each
+const OT_SMITHY: usize = 0x4447; // the Palico Smithy: weapon, head, body x {listed 68 B, NEW 68 B}
 const QUEST_MAP_BITS: u32 = 0x800;
 const NONE: u32 = 0xFFFF;
 
@@ -60,6 +70,10 @@ const ITEM_FIRST_ADDED: u32 = 2977;
 const DECO_LO: u32 = 2889;
 const DECO_HI: u32 = 2899;
 const ARMOR: u32 = 1287;
+const OT_WEAPON: u32 = 509;
+const OT_ARMOR: u32 = 527;
+const OT_WEAPON_CREATE: u32 = 508;
+const OT_ARMOR_CREATE: u32 = 526;
 const DECO_CREATE: u32 = 275;
 const STARTER_CLASS: u32 = 1;
 const STARTER_ID: u32 = 1;
@@ -81,6 +95,7 @@ const K_BITS: u8 = 5;
 const K_QUESTS: u8 = 6;
 const K_ASIDE: u8 = 7;
 const K_EXT: u8 = 8;
+const K_OTGEAR: u8 = 9;
 
 /// A quest list index that is the mod's, and its quest (the manifest's `save_format.quests`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -165,7 +180,7 @@ fn item_added(i: u32) -> bool {
     i >= ITEM_FIRST_ADDED || (DECO_LO..=DECO_HI).contains(&i)
 }
 
-/// entry kind: 0 empty, 1 armor (part), 2 talisman, 3 weapon (class), 4 other
+/// entry kind: 0 empty, 1 armor (part), 2 talisman, 3 weapon (class), 4 other, 5 Palico (0 weapon, 1 head, 2 body)
 fn kind_of(e: &[u8]) -> (u32, u32) {
     let t = rd16(e, 0) & 0x1F;
     match t {
@@ -173,6 +188,7 @@ fn kind_of(e: &[u8]) -> (u32, u32) {
         1..=5 => (1, t),
         6 => (2, 0),
         7..=21 => (3, t - 7),
+        22..=24 => (5, t - 22),
         _ => (4, t),
     }
 }
@@ -180,7 +196,9 @@ fn kind_of(e: &[u8]) -> (u32, u32) {
 fn entry_added(e: &[u8]) -> bool {
     let (k, c) = kind_of(e);
     let i = rd16(e, 2);
-    (k == 1 && i >= ARMOR) || (k == 3 && i >= WEAPONS[c as usize])
+    (k == 1 && i >= ARMOR)
+        || (k == 3 && i >= WEAPONS[c as usize])
+        || (k == 5 && i >= if c != 0 { OT_ARMOR } else { OT_WEAPON })
 }
 
 /// 3 x u16: the vanilla ones kept packed from the first
@@ -210,7 +228,7 @@ fn starter_entry() -> [u8; ENTRY] {
     e
 }
 
-const BIT_RANGES: usize = 1 + 10 + 45 + 8;
+const BIT_RANGES: usize = 1 + 10 + 45 + 8 + 6;
 
 /// the bit maps keyed by an added ID: (offset, first added bit, bits), the order of tools/modsave.py bit_ranges()
 fn bit_range(k: usize) -> (usize, u32, u32) {
@@ -240,6 +258,11 @@ fn bit_range(k: usize) -> (usize, u32, u32) {
         3 => (0x32B7, 123, 128),
         4 => (0x32C7, 123, 128),
         n @ 5..=7 => (0x11CFD4 + 12 * (n - 5), 89, 96),
+        n @ 8..=13 => {
+            let (kind, new) = ((n - 8) / 2, (n - 8) & 1 == 1);
+            let first = if kind > 0 { OT_ARMOR_CREATE } else { OT_WEAPON_CREATE };
+            (OT_SMITHY + 136 * kind + if new { 68 } else { 0 }, first, 544)
+        }
         _ => (0, 0, 0),
     }
 }
@@ -294,6 +317,10 @@ impl Out<'_> {
     }
 }
 
+/// What `split` writes back for the worn gear: the 7 worn pieces' box indices (u16 each), the box entry given the
+/// starter weapon, and the weapon-class bytes to set (offset, class).
+type WornRecord = ([u8; 14], Option<usize>, Vec<(usize, u8)>);
+
 /// The split of one slot: the mod file (its bytes in use: pad to `FILE_SIZE` to write it) and the records the budget
 /// left in the slot, or None when the slot cannot be split (the hunter holds an added weapon and the box has neither
 /// a vanilla weapon nor an empty entry) and `ext` is empty; with something in `ext`, such a slot gets a file of the
@@ -318,11 +345,12 @@ pub fn split(
     let added: Vec<bool> = (0..EQBOX_N).map(|i| entry_added(&slot[EQBOX + ENTRY * i..])).collect();
     let empty0: Vec<bool> = (0..EQBOX_N).map(|i| !any(&slot[EQBOX + ENTRY * i..EQBOX + ENTRY * (i + 1)])).collect();
     let is_added = |b: u32| b != NONE && (b as usize) < EQBOX_N && added[b as usize];
+    let ot_added: Vec<bool> = (0..OT_BOX_N).map(|i| entry_added(&slot[OT_BOX + ENTRY * i..])).collect();
     // the worn gear (before the file, which borrows the slot)
     let worn: Vec<u32> = (0..7).map(|k| rd16(slot, WORN + 2 * k)).collect();
     let mut van = worn.clone();
     let mut placeholder = NONE;
-    let mut worn_rec: Option<([u8; 14], Option<usize>, Vec<(usize, u8)>)> = None;
+    let mut worn_rec: Option<WornRecord> = None;
     let mut stuck = false;
     if worn.iter().any(|&b| is_added(b)) {
         let mut starter_at = None;
@@ -407,7 +435,12 @@ pub fn split(
                 continue;
             }
             let e = if entry_added(&w.slot[o..]) {
-                if k == 0 && placeholder != NONE {
+                if kind_of(&w.slot[o..]).0 == 5 {
+                    // a Prowler's piece: the part's empty piece, as GU's loader makes it
+                    let mut e = [0u8; ENTRY];
+                    wr16(&mut e, 0, rd16(w.slot, o) & 0x1F);
+                    e
+                } else if k == 0 && placeholder != NONE {
                     let p = EQBOX + ENTRY * placeholder as usize;
                     if !any(&w.slot[p..p + ENTRY]) { starter_entry() } else { entry_clean(&w.slot[p..]) }
                 } else {
@@ -443,6 +476,13 @@ pub fn split(
             }
             if cg[..] != w.slot[o..o + 44] {
                 w.bytes(o, &cg);
+            }
+        }
+        // the card's Palicoes' equipment: an added piece zeroed, as the hunter's
+        for k in 0..21 {
+            let o = CARD_OT + 580 * (k / 7) + 44 * (k % 7);
+            if entry_added(&w.slot[o..]) {
+                w.bytes(o, &[0u8; 44]);
             }
         }
         // the card's quest history
@@ -497,6 +537,23 @@ pub fn split(
             }
             if v[..] != w.slot[o..o + MYSET] {
                 w.bytes(o, &v);
+            }
+        }
+        // the Palicoes' gear, then the Palico sets: an added piece's index none
+        let refs = (0..OT_REC_N).map(|k| (OT_RECS + OT_REC * k + 0x100, 7));
+        for (o, n) in refs.chain((0..OT_SET_N).map(|k| (OT_SETS + OT_SET * k + 0x2A, 3))) {
+            let mut v = [0u8; 14];
+            let mut hit = false;
+            for j in 0..n {
+                let mut b = rd16(w.slot, o + 2 * j);
+                if b != NONE && (b as usize) < OT_BOX_N && ot_added[b as usize] {
+                    b = NONE;
+                    hit = true;
+                }
+                wr16(&mut v, 2 * j, b);
+            }
+            if hit {
+                w.bytes(o, &v[..2 * n]);
             }
         }
         // the reserved block past the link record: runs of non-zero bytes, gaps under 8 zeros inside a run
@@ -577,6 +634,18 @@ pub fn split(
                 if e[..] != w.slot[o..o + ENTRY] {
                     w.bytes(o, &e);
                 }
+            }
+        }
+        // the Palico box
+        for (i, _) in ot_added.iter().enumerate().filter(|x| *x.1) {
+            let o = OT_BOX + ENTRY * i;
+            if !w.put(K_OTGEAR, 2 + ENTRY) {
+                continue;
+            }
+            w.f.extend((i as u16).to_le_bytes());
+            w.f.extend_from_slice(&w.slot[o..o + ENTRY]);
+            if clean {
+                w.slot[o..o + ENTRY].fill(0);
             }
         }
         // items
@@ -735,29 +804,32 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
     let mut ext = vec![0u8; EXT_BYTES];
     let mut got_ext = false;
     let mut moved = vec![NONE; EQBOX_N];
+    let mut ot_moved = vec![NONE; OT_BOX_N];
     let recs = records(f, h.used);
-    let empty = |s: &[u8], j: usize| !any(&s[EQBOX + ENTRY * j..EQBOX + ENTRY * (j + 1)]);
-    // gear first: the references follow a piece that had to move
+    // gear first (the hunter's box, the Palico box): the references follow a piece that had to move
     for &(kind, fl, p) in &recs {
-        if kind != K_GEAR || p.len() < 2 + ENTRY {
+        if (kind != K_GEAR && kind != K_OTGEAR) || p.len() < 2 + ENTRY {
             continue;
         }
+        let (box_, bn, mv) =
+            if kind == K_GEAR { (EQBOX, EQBOX_N, &mut moved) } else { (OT_BOX, OT_BOX_N, &mut ot_moved) };
+        let empty = |s: &[u8], j: usize| !any(&s[box_ + ENTRY * j..box_ + ENTRY * (j + 1)]);
         let i = rd16(p, 0) as usize;
-        if i >= EQBOX_N {
+        if i >= bn {
             aside_put(&mut aside, kind, fl, p);
             continue;
         }
-        if slot[EQBOX + ENTRY * i..EQBOX + ENTRY * (i + 1)] == p[2..2 + ENTRY] {
-            moved[i] = i as u32;
+        if slot[box_ + ENTRY * i..box_ + ENTRY * (i + 1)] == p[2..2 + ENTRY] {
+            mv[i] = i as u32;
             continue;
         }
-        let j = if empty(slot, i) { Some(i) } else { (0..EQBOX_N).find(|&j| empty(slot, j)) };
+        let j = if empty(slot, i) { Some(i) } else { (0..bn).find(|&j| empty(slot, j)) };
         let Some(j) = j else {
             aside_put(&mut aside, kind, fl, p);
             continue;
         };
-        slot[EQBOX + ENTRY * j..EQBOX + ENTRY * (j + 1)].copy_from_slice(&p[2..2 + ENTRY]);
-        moved[i] = j as u32;
+        slot[box_ + ENTRY * j..box_ + ENTRY * (j + 1)].copy_from_slice(&p[2..2 + ENTRY]);
+        mv[i] = j as u32;
         st.placed += 1;
         st.moved += (j != i) as u32;
     }
@@ -791,6 +863,19 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
                         let b = rd16(orig, 0x30 + 2 * x) as usize;
                         if b < EQBOX_N && moved[b] != NONE {
                             wr16(slot, at + 0x30 + 2 * x, moved[b]);
+                        }
+                    }
+                } else if ((OT_RECS..OT_RECS + OT_REC * OT_REC_N).contains(&at)
+                    && (at - OT_RECS) % OT_REC == 0x100
+                    && m == 14)
+                    || ((OT_SETS..OT_SETS + OT_SET * OT_SET_N).contains(&at)
+                        && (at - OT_SETS) % OT_SET == 0x2A
+                        && m == 6)
+                {
+                    for x in 0..m / 2 {
+                        let b = rd16(orig, 2 * x) as usize;
+                        if b < OT_BOX_N && ot_moved[b] != NONE {
+                            wr16(slot, at + 2 * x, ot_moved[b]);
                         }
                     }
                 }
@@ -848,8 +933,7 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
                     continue;
                 }
                 let (s_, at, id, cnt) = (p[0], rd16(p, 1), rd16(p, 3), p[5] as u32);
-                let j;
-                if s_ < 2 {
+                let j = if s_ < 2 {
                     let (base, cap) = if s_ == 1 { (POUCH, POUCH_N as u32) } else { (BOX, BOX_N as u32) };
                     if at >= cap {
                         aside_put(&mut aside, kind, fl, p);
@@ -869,7 +953,7 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
                     };
                     setbits(slot, base, 19 * f, 12, id);
                     setbits(slot, base, 19 * f + 12, 7, cnt);
-                    j = f;
+                    f
                 } else {
                     if s_ != 2 || at >= 32 * LOADOUT_N as u32 {
                         aside_put(&mut aside, kind, fl, p);
@@ -885,8 +969,8 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
                     }
                     wr16(slot, lo, id);
                     wr16(slot, lo + 2, cnt);
-                    j = at;
-                }
+                    at
+                };
                 st.placed += 1;
                 st.moved += (j != at) as u32;
             }
@@ -904,7 +988,7 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
                 got_ext = true;
                 st.placed += 1;
             }
-            K_GEAR => {}
+            K_GEAR | K_OTGEAR => {}
             _ => aside_put(&mut aside, kind, fl, p), // a kind this release doesn't know: kept
         }
     }
@@ -1007,8 +1091,8 @@ pub fn eq_split(slot: &mut [u8], entries: Option<&[u8]>, link_id: u32, seq: u32,
     if past(worn[0]) {
         w.bytes(WORN, &(got as u16).to_le_bytes());
     }
-    for k in 1..7 {
-        if past(worn[k]) {
+    for (k, &b) in worn.iter().enumerate().skip(1) {
+        if past(b) {
             w.bytes(WORN + 2 * k, &none);
         }
     }
@@ -1250,16 +1334,16 @@ mod tests {
         g[40] ^= 1;
         assert!(parse(&g).is_none(), "check word");
         assert!(merge(&mut s.clone(), &g, &Q).is_none());
-        // an unknown kind (9) appended: kept aside, and written back by the next split
-        f.extend([9, 0, 2, 0, 0xAB, 0xCD]);
+        // an unknown kind (10) appended: kept aside, and written back by the next split
+        f.extend([10, 0, 2, 0, 0xAB, 0xCD]);
         let n = f.len() as u32;
         wr32(&mut f, 8, n);
         let c = fnv(&f[16..], fnv(&f[..12], BASIS));
         wr32(&mut f, 12, c);
         let (st, aside, _) = merge(&mut s, &f, &Q).unwrap();
-        assert_eq!((st.aside, &aside[..]), (1, &[9u8, 0, 2, 0, 0xAB, 0xCD][..]));
+        assert_eq!((st.aside, &aside[..]), (1, &[10u8, 0, 2, 0, 0xAB, 0xCD][..]));
         let (f2, _) = split(&mut s, None, &Q, 7, 2, &aside, FILE_SIZE, true).unwrap();
-        assert!(f2.ends_with(&[7, 0, 6, 0, 9, 0, 2, 0, 0xAB, 0xCD]));
+        assert!(f2.ends_with(&[7, 0, 6, 0, 10, 0, 2, 0, 0xAB, 0xCD]));
     }
 
     #[test]

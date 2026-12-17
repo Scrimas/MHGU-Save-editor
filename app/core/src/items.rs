@@ -224,9 +224,16 @@ pub fn set_loadout(s: &mut Save, base: usize, k: usize, l: &Loadout) {
 /// file): each slot's type, 0 none. From its 5.0.0 (the Wystone rework, notes/WYSTONES.md) a
 /// stone has no level: 1 Brace, 2 Element, 3 Force, 4 Drive (items 3071-3074), then 5 Focus ..
 /// 15 Overdrive (items 3101-3111, module/wystone.h order); 4.x's level bytes after the types
-/// are no longer read. DERIVED.
+/// are no longer read. From its 6.0.0 the Prowler has a pair of its own at `+0x3698`, picked in
+/// the Palico Board. Slots 0-1 are the hunter's, 2-3 the Prowler's. DERIVED.
 pub const WYSTONES: usize = 0x50CE;
 pub const WYSTONE_TYPES: u8 = 15;
+pub const WYSTONE_SLOTS: usize = 4;
+
+/// Slot `k`'s byte: the Prowler's pair follows the hunter's two unread level bytes.
+fn wystone_at(k: usize) -> usize {
+    WYSTONES + k + 2 * (k / 2)
+}
 
 /// The item of the stone of type `t` (module/wystone.c wystone_item).
 pub fn wystone_item(t: u8) -> u16 {
@@ -235,21 +242,21 @@ pub fn wystone_item(t: u8) -> u16 {
 
 /// Slot `k`'s stone type; None for no stone, as the mod reads any other value.
 pub fn wystone(s: &Save, base: usize, k: usize) -> Option<u8> {
-    let t = s.u8(base + WYSTONES + k);
+    let t = s.u8(base + wystone_at(k));
     (1..=WYSTONE_TYPES).contains(&t).then_some(t)
 }
 
-/// Whether slot `k` may take a stone of type `t`: not while the other slot holds that type
-/// (the mod's menu takes a type once).
+/// Whether slot `k` may take a stone of type `t`: not while the other slot of its pair holds
+/// that type (the mod's menu takes a type once).
 pub fn wystone_allowed(s: &Save, base: usize, k: usize, t: u8) -> bool {
-    wystone(s, base, 1 - k) != Some(t)
+    wystone(s, base, k ^ 1) != Some(t)
 }
 
 /// Slot `k` takes stone `v` (None: no stone); false, nothing written, for a type the other
-/// slot holds.
+/// slot of its pair holds.
 pub fn set_wystone(s: &mut Save, base: usize, k: usize, v: Option<u8>) -> bool {
     v.is_none_or(|t| wystone_allowed(s, base, k, t)) && {
-        s.set_u8(base + WYSTONES + k, v.unwrap_or(0));
+        s.set_u8(base + wystone_at(k), v.unwrap_or(0));
         true
     }
 }
@@ -352,6 +359,12 @@ mod tests {
         assert!(set_wystone(&mut s, SLOT1_BASE, 0, None));
         assert_eq!((wystone(&s, SLOT1_BASE, 0), wystone(&s, SLOT1_BASE, 1)), (None, Some(1)));
         assert_eq!((wystone_item(4), wystone_item(5), wystone_item(15)), (3074, 3101, 3111), "Drive, Focus, Overdrive");
+        // the Prowler's pair: its own, at +0x3698 / +0x3699
+        assert!(set_wystone(&mut s, SLOT1_BASE, 2, Some(1)), "Brace in the hunter's pair only");
+        assert!(!set_wystone(&mut s, SLOT1_BASE, 3, Some(1)));
+        assert!(set_wystone(&mut s, SLOT1_BASE, 3, Some(7)));
+        assert_eq!((s.u8(SLOT1_BASE + WYSTONES + 4), s.u8(SLOT1_BASE + WYSTONES + 5)), (1, 7), "sUserInfo +0x3698 / +0x3699");
+        assert_eq!(s.u8(SLOT1_BASE + WYSTONES + 2), 0, "4.x's level bytes untouched");
     }
 
     #[test]

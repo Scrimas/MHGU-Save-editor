@@ -11,10 +11,11 @@
 //! (`Save::de_room`), never in GU's bytes; `open` fills it, `write` gives it back to the splits.
 //!
 //! The mod's quest list (the list entries that are its own) comes with each of its releases: the caller passes the
-//! one it knows (the editor's asset pack: the release its names come from), and only the split uses it, as the game
-//! does, so that a hunt of the mod's quests on the Guild Card leaves GU's slot too. The merge goes without it: the
-//! mod's quests never show among GU's (their records go back to the file untouched). Nor do quest bits make a save the
-//! mod's: some of its quests reuse list slots of GU event quests, which a player without the mod clears too.
+//! one it knows (the editor's asset pack: the release its names come from), and both the merge and the split use it, as
+//! the game does: its quests' cleared and seen bits show at their list slots (the Quests page edits them), and a hunt of
+//! them on the Guild Card leaves GU's slot too. A quest of another release goes back to the file untouched. Quest bits
+//! never make a save the mod's: some of its quests reuse list slots of GU event quests, which a player without the mod
+//! clears too.
 
 use crate::modsave as ms;
 use crate::save::{DE_EQ, DE_EXT, DE_LEN, Error, Save};
@@ -127,7 +128,7 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
                     None => c.held,
                 };
                 if take {
-                    let (_, aside, ext) = ms::merge(&mut slot, &b, &[]).expect("parsed");
+                    let (_, aside, ext) = ms::merge(&mut slot, &b, &m.quests).expect("parsed");
                     save.put(room + DE_EXT, &ext);
                     c.merged = true;
                     c.aside = aside;
@@ -441,13 +442,16 @@ mod tests {
         let dir = folder("quests", true);
         let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &q, true).unwrap();
         let base = s.base(0);
-        // a hunt of the mod's quest, as the game records it on the card
+        // a hunt of the mod's quest, as the game records it on the card, and the quest cleared
         s.set_u16(base + CARD_HISTORY_QUEST, 11491);
+        s.set_bit(base + 0x2C77, 1509, true);
         write(&mut s, &mut loc, &mut m).unwrap();
         assert_eq!(on_disk(&dir, "0").u16(base + CARD_HISTORY_QUEST), 0, "GU's slot holds no quest of the mod's");
+        assert!(!on_disk(&dir, "0").bit(base + 0x2C77, 1509));
         assert_eq!(s.u16(base + CARD_HISTORY_QUEST), 11491, "the open save still shows it");
         let (s, ..) = open(&dir.join("0/system"), &q, true).unwrap();
         assert_eq!(s.u16(base + CARD_HISTORY_QUEST), 11491, "and it comes back from the file");
+        assert!(s.bit(base + 0x2C77, 1509), "as does the cleared bit");
         fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -9,6 +9,7 @@
 //! showed with its NEW marks).
 
 use crate::data::{SmithyList, tables};
+use crate::destore;
 use crate::save::Save;
 
 /// Weapon lists, classes 0-14: 15 x (20 B listed, 20 B NEW).
@@ -67,24 +68,47 @@ pub fn entries(l: &SmithyList, gender: u8) -> Vec<usize> {
         .collect()
 }
 
+/// Where an armor part's listed bit `b` past GU's 2304 (576 records) lives: MHGU Definitive
+/// Edition's store, key 0xf000 + part + 0x10 per 80 bits (its module/gear.c LISTED_KEY).
+/// GU's NEW array has no room past them, so such an entry gets no NEW mark. DERIVED.
+fn store_key(list: &str, b: usize) -> Option<(u16, usize)> {
+    let part: usize = list.strip_prefix("armor:")?.parse().ok()?;
+    let rel = b.checked_sub(8 * 288)?;
+    Some((0xF000 + part as u16 + 0x10 * (rel / destore::KEY_BITS) as u16, rel % destore::KEY_BITS))
+}
+
+fn listed(s: &Save, base: usize, l: &SmithyList, at: usize, b: usize) -> bool {
+    match store_key(&l.list, b) {
+        Some((key, k)) => destore::bit(s, base, key, k),
+        None => s.bit(base + at, b),
+    }
+}
+
 /// (entries listed, entries) of a list.
 pub fn count(s: &Save, base: usize, l: &SmithyList, gender: u8) -> (usize, usize) {
-    let Some((listed, _, _)) = at(&l.list) else { return (0, 0) };
+    let Some((at, _, _)) = at(&l.list) else { return (0, 0) };
     let e = entries(l, gender);
-    (e.iter().filter(|&&b| s.bit(base + listed, b)).count(), e.len())
+    (e.iter().filter(|&&b| listed(s, base, l, at, b)).count(), e.len())
 }
 
 /// List every entry the hunter can have; each one newly listed gets its NEW mark, as the
 /// game's first listing does. Returns how many were added.
 pub fn list_all(s: &mut Save, base: usize, l: &SmithyList, gender: u8) -> usize {
-    let Some((listed, new, _)) = at(&l.list) else { return 0 };
+    let Some((at, new, _)) = at(&l.list) else { return 0 };
     let mut n = 0;
     for b in entries(l, gender) {
-        if !s.bit(base + listed, b) {
-            s.set_bit(base + listed, b, true);
-            s.set_bit(base + new, b, true);
-            n += 1;
+        if listed(s, base, l, at, b) {
+            continue;
         }
+        let done = match store_key(&l.list, b) {
+            Some((key, k)) => destore::set_bit(s, base, key, k),
+            None => {
+                s.set_bit(base + at, b, true);
+                s.set_bit(base + new, b, true);
+                true
+            }
+        };
+        n += done as usize;
     }
     n
 }
@@ -116,5 +140,19 @@ mod tests {
         assert_eq!(count(&s, B, l, 0), (l.records, l.records));
         assert!(s.bit(B + DECOS_NEW, 0) && s.bit(B + DECOS_NEW, l.records - 1) && !s.bit(B + DECOS_NEW, l.records));
         assert_eq!(list_all(&mut s, B, l, 0), 0);
+    }
+
+    #[test]
+    fn armor_past_576_records_goes_to_the_mods_store() {
+        use crate::save::{SLOT1_BASE as B, blank};
+        let mut s = blank();
+        // Definitive Edition's head records 563..609, two IDs each: 576.. past GU's array
+        let l = SmithyList { list: "armor:1".into(), records: 610, ids: vec![2; 610] };
+        assert_eq!(list_all(&mut s, B, &l, 0), 2 * 610);
+        assert_eq!(count(&s, B, &l, 0), (2 * 610, 2 * 610));
+        assert!(s.bit(B + ARMOR, 4 * 575) && s.bit(B + ARMOR + 288, 4 * 575 + 1), "record 575: GU's arrays, NEW too");
+        assert!(destore::bit(&s, B, 0xF001, 0) && destore::bit(&s, B, 0xF001, 1) && !destore::bit(&s, B, 0xF001, 2));
+        assert!(destore::bit(&s, B, 0xF011, 52) && destore::bit(&s, B, 0xF011, 53), "record 609 under the second key");
+        assert!(s.get(B + ARMOR + ARMOR_STRIDE, ARMOR_STRIDE).iter().all(|&x| x == 0), "the body's arrays untouched");
     }
 }

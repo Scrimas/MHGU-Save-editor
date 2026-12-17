@@ -43,7 +43,7 @@ pub(super) fn items_page(ui: &AppWindow, st: &State) {
     api.set_wystones_on(assets::de_on());
     api.set_wystones(strings(std::iter::once(None).chain(WYSTONE_CHOICES.map(Some)).map(wystone_name)));
     let choice = |k| items::wystone(s, base, k).map_or(0, |v| 1 + WYSTONE_CHOICES.iter().position(|&c| c == v).unwrap_or(0) as i32);
-    api.set_wystone_sel(model(vec![choice(0), choice(1)]));
+    api.set_wystone_sel(model((0..items::WYSTONE_SLOTS).map(choice).collect()));
     api.set_was_wystones(st.was(Target::Wystones).into());
     // the loadout being edited: its 32 pouch positions
     let sel = view(|v| v.loadout_sel);
@@ -208,16 +208,16 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
         });
         let _ = &ui;
     });
-    // choice i of the Wystone picker (0 No Wystone) in slot k
+    // choice i of the Wystone picker (0 No Wystone) in slot k (2, 3: the Prowler's)
     on!(ui, st, on_set_wystone, |ui, s, k: i32, i: i32| {
-        if !(0..2).contains(&k) || !(0..=WYSTONE_CHOICES.len() as i32).contains(&i) || refused(&ui, Conf::Derived) {
+        if !(0..items::WYSTONE_SLOTS as i32).contains(&k) || !(0..=WYSTONE_CHOICES.len() as i32).contains(&i) || refused(&ui, Conf::Derived) {
             return;
         }
         let (k, v) = (k as usize, (i > 0).then(|| WYSTONE_CHOICES[i as usize - 1]));
         if let Some(t) = v
             && !items::wystone_allowed(s.save(), s.base(), k, t)
         {
-            toast(&ui, trf("Not changed: the other slot has {}", &[&wystone_name(items::wystone(s.save(), s.base(), 1 - k))]), true);
+            toast(&ui, trf("Not changed: the other slot has {}", &[&wystone_name(items::wystone(s.save(), s.base(), k ^ 1))]), true);
             return;
         }
         let title = Target::Wystones.label(s.save(), s.slot);
