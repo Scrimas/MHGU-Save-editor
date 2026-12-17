@@ -130,7 +130,7 @@ pub fn apply(id: &str, s: &mut Save, slot: usize) -> Vec<Target> {
     match parts[..] {
         ["quests"] => {
             let mut c = Char::new(s, slot);
-            let todo: Vec<usize> = Char::real_quests(true).iter().filter(|q| !c.quest(QuestBit::Cleared, q.index)).map(|q| q.index).collect();
+            let todo: Vec<usize> = assets::quests().iter().filter(|q| !c.quest(QuestBit::Cleared, q.index)).map(|q| q.index).collect();
             c.clear_quests(&todo);
             out.extend(todo.iter().map(|&i| Target::Quest(i)));
             let mut seen = std::collections::HashSet::new();
@@ -262,7 +262,7 @@ pub fn apply(id: &str, s: &mut Save, slot: usize) -> Vec<Target> {
         }
         ["smithy"] => {
             let gender = ch::get(s, base).gender;
-            for (i, l) in smithy::lists().iter().enumerate() {
+            for (i, l) in assets::smithy_lists().iter().enumerate() {
                 if smithy::list_all(s, base, l, gender) > 0 {
                     out.push(Target::Smithy(i));
                 }
@@ -357,7 +357,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             let mut by_cat = std::collections::BTreeMap::<String, usize>::new();
             for t in &p.targets {
                 if let Target::Quest(i) = t
-                    && let Some(x) = tables().quests.iter().find(|x| x.index == *i)
+                    && let Some(x) = assets::quest_at(*i)
                 {
                     *by_cat.entry(x.category.clone()).or_default() += 1;
                 }
@@ -533,7 +533,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
         ["smithy"] => {
             p.title = tr("List every Smithy entry").into();
             let gender = ch::get(s, base).gender;
-            let k: usize = smithy::lists()
+            let k: usize = assets::smithy_lists()
                 .iter()
                 .map(|l| {
                     let (a, b) = smithy::count(s, base, l, gender);
@@ -766,6 +766,12 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
     }
     if let Some(d) = GOALS.iter().find(|g| g.id == id) {
         p.conf = Some(d.conf);
+    }
+    // MHGU Definitive Edition's quests and Smithy rows are DERIVED from its code
+    if p.targets.iter().any(|t| matches!(t, Target::Quest(i) if assets::de_quest(*i).is_some()))
+        || (id == "smithy" && assets::de_on() && !assets::english().de_smithy.is_empty())
+    {
+        p.conf = Some(Conf::Derived);
     }
     if p.review.is_empty() {
         p.review = p.title.clone();

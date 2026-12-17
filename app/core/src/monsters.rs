@@ -78,18 +78,21 @@ pub fn set(s: &mut Save, base: usize, i: usize, r: Record) {
     s.set_u16(base + HUNTS + 2 * i, r.hunts.min(MAX_COUNT));
     s.set_u16(base + CAPTURES + 2 * i, r.captures.min(MAX_COUNT));
     if meta(i).size_record {
-        // the game fills both on the first hunt: one size alone stands for both
-        let (mut lo, mut hi) = match (r.min, r.max) {
-            (0, x) | (x, 0) => (x, x),
-            p => p,
-        };
-        if lo > hi {
-            std::mem::swap(&mut lo, &mut hi);
-        }
+        let (lo, hi) = size_pair(r);
         s.set_u16(base + SIZES + 4 * i, lo);
         s.set_u16(base + SIZES + 4 * i + 2, hi);
     }
     sync_card(s, base, i);
+}
+
+/// A record's (smallest, largest) as the game keeps them: it fills both on the first hunt,
+/// so one size alone stands for both.
+fn size_pair(r: Record) -> (u16, u16) {
+    let (lo, hi) = match (r.min, r.max) {
+        (0, x) | (x, 0) => (x, x),
+        p => p,
+    };
+    (lo.min(hi), lo.max(hi))
 }
 
 /// The game's crown rule (0x67310): mini from the smallest size, silver/gold from the
@@ -260,10 +263,167 @@ pub fn sync_card(s: &mut Save, base: usize, i: usize) {
     }
 }
 
+/// What sets a monster MHGU Definitive Edition adds apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeKind {
+    Plain,
+    /// An Apex Deviant: named as GU's monster it is made from.
+    Apex,
+    /// Dalamadur's or Shah Dalamadur's severed tail half: both count in one slot.
+    Tails,
+}
+
+/// A large monster MHGU Definitive Edition adds (its allocations.toml and packages'
+/// [size], release 6.0.0; IDs never move between its releases). `slot`: the GU tally slot
+/// it keeps, as an editor index (106-112 = the mod's save_index 105-111, the 'dummy' slots);
+/// None: it leases a slot per quest and its numbers live in the mod's store under its em
+/// ID (`destore`). `notes`: its Hunter's Notes bit, set by the talk after its unlock quest
+/// (module/notes.c; later monsters' pages follow their cleared quests). `size`: base cm, and
+/// the mini / silver / gold factors of a monster with crowns. DERIVED.
+#[derive(Debug, Clone, Copy)]
+pub struct DeMonster {
+    pub em: u16,
+    /// Its monsterName entry.
+    pub name: u16,
+    pub kind: DeKind,
+    pub slot: Option<usize>,
+    pub notes: Option<usize>,
+    pub size: Option<(f32, Option<[f32; 3]>)>,
+}
+
+const fn de(em: u16, name: u16, slot: Option<usize>, notes: Option<usize>, size: Option<(f32, Option<[f32; 3]>)>) -> DeMonster {
+    DeMonster { em, name, kind: DeKind::Plain, slot, notes, size }
+}
+const fn apex(em: u16, name: u16) -> DeMonster {
+    DeMonster { em, name, kind: DeKind::Apex, slot: None, notes: None, size: None }
+}
+const STD: Option<[f32; 3]> = Some([0.97, 1.17, 1.23]);
+
+pub const DE_MONSTERS: [DeMonster; 39] = [
+    de(89, 105, Some(106), Some(123), Some((4920.5, None))),
+    de(323, 106, Some(107), Some(124), Some((1519.6, STD))),
+    de(90, 107, Some(108), Some(125), Some((4039.7, None))),
+    de(346, 108, Some(109), Some(126), Some((4039.7, None))),
+    DeMonster { em: 91, name: 107, kind: DeKind::Tails, slot: Some(110), notes: None, size: None },
+    de(313, 110, Some(111), Some(127), Some((1455.4, STD))),
+    de(261, 111, Some(112), None, Some((2098.7, STD))),
+    de(263, 221, None, None, Some((2163.6, Some([0.9, 1.15, 1.23])))),
+    de(324, 227, None, None, Some((4055.0, STD))),
+    de(326, 226, None, None, Some((998.9, Some([0.9, 1.12, 1.18])))),
+    de(332, 225, None, None, Some((613.3, STD))),
+    de(325, 224, None, None, Some((1833.5, STD))),
+    de(1549, 223, None, None, Some((4110.6, None))),
+    de(519, 222, None, None, Some((2041.2, STD))),
+    de(264, 249, None, None, Some((898.6, Some([0.9, 1.17, 1.23])))),
+    de(259, 268, None, None, Some((871.9, Some([0.9, 1.09, 1.14])))),
+    de(265, 269, None, None, Some((990.9, STD))),
+    de(257, 270, None, None, Some((1654.3, STD))),
+    de(258, 271, None, None, Some((1711.3, STD))),
+    de(277, 272, None, None, Some((982.8, STD))),
+    de(322, 273, None, None, Some((1265.8, STD))),
+    de(321, 274, None, None, Some((886.1, Some([0.9, 1.09, 1.14])))),
+    de(275, 275, None, None, Some((495.0, STD))),
+    de(280, 276, None, None, Some((1802.0, Some([0.9, 1.15, 1.23])))),
+    de(92, 277, None, None, Some((11446.5, None))),
+    de(4145, 278, None, None, None),
+    de(267, 279, None, None, Some((549.8, Some([0.9, 1.17, 1.23])))),
+    de(1287, 280, None, None, Some((2163.6, STD))),
+    de(288, 281, None, None, Some((1735.4, STD))),
+    de(544, 282, None, None, Some((2313.9, None))),
+    de(93, 283, None, None, Some((934.4, Some([0.9, 1.15, 1.23])))),
+    apex(791, 21),
+    apex(811, 34),
+    apex(825, 44),
+    apex(773, 113),
+    apex(775, 114),
+    apex(836, 227),
+    apex(800, 27),
+    apex(845, 62),
+];
+
+/// A DE monster's record; None when its numbers are in another tool's data where the
+/// mod's store should be (the mod then records nothing either).
+pub fn de_get(s: &Save, base: usize, m: &DeMonster) -> Option<Record> {
+    if let Some(i) = m.slot {
+        return Some(get(s, base, i));
+    }
+    if crate::destore::state(s, base) == crate::destore::State::Foreign {
+        return None;
+    }
+    let w = crate::destore::get(s, base, m.em).unwrap_or_default();
+    Some(Record { hunts: w[0], captures: w[1], min: w[2], max: w[3] })
+}
+
+/// Writes a DE monster's record (sizes only for one the mod sizes); false, nothing
+/// written, when the mod's store can't take it.
+pub fn de_set(s: &mut Save, base: usize, m: &DeMonster, r: Record) -> bool {
+    let (h, c) = (r.hunts.min(MAX_COUNT), r.captures.min(MAX_COUNT));
+    let (lo, hi) = if m.size.is_some() { size_pair(r) } else { (0, 0) };
+    match m.slot {
+        Some(i) => {
+            s.set_u16(base + HUNTS + 2 * i, h);
+            s.set_u16(base + CAPTURES + 2 * i, c);
+            if m.size.is_some() {
+                s.set_u16(base + SIZES + 4 * i, lo);
+                s.set_u16(base + SIZES + 4 * i + 2, hi);
+            }
+            true
+        }
+        None => {
+            let flags = crate::destore::get(s, base, m.em).map_or(0, |w| w[4]);
+            crate::destore::set(s, base, m.em, [h, c, lo, hi, flags])
+        }
+    }
+}
+
+/// A DE monster's crowns by the mod's rule (module/save.c size_lookup_c): a factor f is
+/// the size trunc((f + 0.005) x 100).
+pub fn de_crowns(m: &DeMonster, r: Record) -> Crowns {
+    let Some((_, Some([mini, silver, gold]))) = m.size else { return Crowns::default() };
+    let at = |f: f32| ((f + 0.005) * 100.0) as u16;
+    Crowns {
+        mini: r.min > 0 && r.min <= at(mini),
+        large: if r.max == 0 {
+            0
+        } else if r.max >= at(gold) {
+            2
+        } else {
+            (r.max >= at(silver)) as u8
+        },
+    }
+}
+
+/// A DE monster's Hunter's Notes page, for the five that have a bit.
+pub fn de_notes(s: &Save, base: usize, m: &DeMonster) -> Option<bool> {
+    m.notes.map(|b| s.bit(base + NOTES, b))
+}
+
+pub fn de_set_notes(s: &mut Save, base: usize, m: &DeMonster, v: bool) {
+    if let Some(b) = m.notes {
+        s.set_bit(base + NOTES, b, v);
+        s.set_bit(base + NOTES_NEW, b, v);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::save::{SLOT1_BASE as B, blank};
+
+    #[test]
+    fn de_monsters_keep_slot_or_store() {
+        let mut s = blank();
+        let gog = &DE_MONSTERS[0];
+        assert!(de_set(&mut s, B, gog, Record { hunts: 3, captures: 0, min: 0, max: 110 }));
+        assert_eq!((s.u16(B + HUNTS + 2 * 106), s.u16(B + SIZES + 4 * 106 + 2)), (3, 110), "the mod's save_index 105");
+        let mono = DE_MONSTERS.iter().find(|m| m.em == 263).unwrap();
+        assert!(de_set(&mut s, B, mono, Record { hunts: 5, captures: 2, min: 89, max: 124 }));
+        assert_eq!(crate::destore::get(&s, B, 263), Some([5, 2, 89, 124, 0]));
+        assert_eq!(de_get(&s, B, mono), Some(Record { hunts: 5, captures: 2, min: 89, max: 124 }));
+        // Monoblos: mini <= trunc(90.5) = 90, gold >= trunc(123.5) = 123
+        assert_eq!(de_crowns(mono, de_get(&s, B, mono).unwrap()), Crowns { mini: true, large: 2 });
+        assert_eq!(de_crowns(gog, get(&s, B, 106)), Crowns::default(), "no crowns: a base size only");
+    }
 
     #[test]
     fn size_record_is_whole_and_ordered() {

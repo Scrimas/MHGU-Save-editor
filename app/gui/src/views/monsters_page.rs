@@ -104,11 +104,78 @@ pub(super) fn monsters_page(ui: &AppWindow, st: &State) {
             })
         })
         .collect();
+    let mut rows = rows;
+    if assets::de_on() {
+        rows.extend(de_rows(st, &f, missing));
+    }
     api.set_monster_summary(
         trf("{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked", &[&n_large, &listed, &rows.len()])
             .into(),
     );
     api.set_monsters(keep(api.get_monsters(), rows));
+}
+
+/// The row index of `monsters::DE_MONSTERS[k]` (GU's monsters are 1-137).
+const DE_ROW: usize = 1000;
+
+/// MHGU Definitive Edition's monsters, after GU's on its saves: a fixed slot's numbers in
+/// GU's arrays, a leased one's in the mod's store (read-only when another tool's data is
+/// there). DERIVED.
+fn de_rows(st: &State, f: &str, missing: bool) -> Vec<MonsterRow> {
+    let (s, o, base) = (st.save(), st.orig(), st.base());
+    monsters::DE_MONSTERS
+        .iter()
+        .enumerate()
+        .filter_map(|(k, m)| {
+            let r = monsters::de_get(s, base, m)?;
+            let crown = monsters::de_crowns(m, r);
+            let crowned = matches!(m.size, Some((_, Some(_))));
+            if missing && !(crowned && (!crown.mini || crown.large < 2)) {
+                return None;
+            }
+            let name = assets::de_monster_name(m);
+            if !f.is_empty() && !name.to_lowercase().contains(f) {
+                return None;
+            }
+            let mut sub = vec![tr("Definitive Edition").to_string()];
+            if let Some(b) = m.size.map(|x| x.0).filter(|_| r.max > 0 && r.min > 0) {
+                sub.push(format!("{:.0}–{:.0} cm", b * r.min as f32 / 100.0, b * r.max as f32 / 100.0));
+            }
+            let at = |x: f32| ((x + 0.005) * 100.0) as u16;
+            let thresholds = match m.size {
+                Some((_, Some([mi, si, go]))) => trf("mini ≤ {} % · silver ≥ {} % · gold ≥ {} %", &[&at(mi), &at(si), &at(go)]),
+                _ => tr("no crowns").into(),
+            };
+            let notes = monsters::de_notes(s, base, m);
+            let changed = monsters::de_get(o, base, m) != Some(r) || notes != monsters::de_notes(o, base, m);
+            let w = |x: Mon| if changed { st.was(Target::DeMonster(k, x)).into() } else { SharedString::default() };
+            Some(MonsterRow {
+                index: (DE_ROW + k) as i32,
+                name: name.into(),
+                icon: Image::default(),
+                has_icon: false,
+                large: true,
+                has_size: m.size.is_some(),
+                sub: sub.join(" · ").into(),
+                hunts: r.hunts as i32,
+                captures: r.captures as i32,
+                min: r.min as i32,
+                max: r.max as i32,
+                mini: crown.mini,
+                crown: crown.large as i32,
+                notes: notes.unwrap_or(false),
+                has_notes: notes.is_some(),
+                thresholds: thresholds.into(),
+                was_hunts: w(Mon::Hunts),
+                was_captures: w(Mon::Captures),
+                was_min: w(Mon::Min),
+                was_max: w(Mon::Max),
+                was_notes: w(Mon::Notes),
+                changed,
+                warning: SharedString::default(),
+            })
+        })
+        .collect()
 }
 
 pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
@@ -132,6 +199,29 @@ pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
             "max" => Mon::Max,
             _ => Mon::Notes,
         };
+        if let Some(k) = i.checked_sub(DE_ROW) {
+            if refused(&ui, Conf::Derived) {
+                return;
+            }
+            let t = Target::DeMonster(k, m);
+            let title = t.label(s.save(), s.slot);
+            let d = &monsters::DE_MONSTERS[k];
+            let mut kept = true;
+            s.edit(Edit::one(t, title, Conf::Derived), |sv, base| {
+                if m == Mon::Notes {
+                    monsters::de_set_notes(sv, base, d, v != 0);
+                    return vec![];
+                }
+                let Some(r) = monsters::de_get(sv, base, d) else { return vec![] };
+                let (r, more) = with_field(r, m, v.clamp(0, 9999) as u16);
+                kept = monsters::de_set(sv, base, d, r);
+                more.into_iter().map(|x| Target::DeMonster(k, x)).collect()
+            });
+            if !kept {
+                toast(&ui, tr("Not changed: the mod's store is full or holds another tool's data"), true);
+            }
+            return;
+        }
         let t = Target::Monster(i, m);
         let title = t.label(s.save(), s.slot);
         s.edit(Edit::one(t, title, Conf::Confirmed).note(tr("Also rebuilds the Guild Card monster log")), |sv, base| {
@@ -139,30 +229,34 @@ pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
                 monsters::set_notes(sv, base, i, v != 0);
                 return vec![];
             }
-            let mut r = monsters::get(sv, base, i);
-            let v16 = v.clamp(0, 9999) as u16;
-            let mut more = vec![];
-            match m {
-                Mon::Hunts => r.hunts = v16,
-                Mon::Captures => r.captures = v16,
-                Mon::Min => {
-                    r.min = v16;
-                    if r.max < v16 {
-                        r.max = v16;
-                        more.push(Target::Monster(i, Mon::Max));
-                    }
-                }
-                _ => {
-                    r.max = v16;
-                    if r.min == 0 || r.min > v16 {
-                        r.min = v16.min(r.min.max(1));
-                        more.push(Target::Monster(i, Mon::Min));
-                    }
-                }
-            }
+            let (r, more) = with_field(monsters::get(sv, base, i), m, v.clamp(0, 9999) as u16);
             monsters::set(sv, base, i, r);
-            more
+            more.into_iter().map(|x| Target::Monster(i, x)).collect()
         });
         let _ = &ui;
     });
+}
+
+/// Record `r` with field `m` set to `v`, and the other size field it moves along.
+fn with_field(mut r: monsters::Record, m: Mon, v: u16) -> (monsters::Record, Vec<Mon>) {
+    let mut more = vec![];
+    match m {
+        Mon::Hunts => r.hunts = v,
+        Mon::Captures => r.captures = v,
+        Mon::Min => {
+            r.min = v;
+            if r.max < v {
+                r.max = v;
+                more.push(Mon::Max);
+            }
+        }
+        _ => {
+            r.max = v;
+            if r.min == 0 || r.min > v {
+                r.min = v.min(r.min.max(1));
+                more.push(Mon::Min);
+            }
+        }
+    }
+    (r, more)
 }

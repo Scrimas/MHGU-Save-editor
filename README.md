@@ -56,8 +56,10 @@ in `mhgu_de_1.bin` … `mhgu_de_3.bin` beside `system`, and from 4.0.2 the equip
 pieces past 2000 in `mhgu_de_1_eq0.bin`, `_eq1.bin` and so on. The editor reads and writes
 those files with the save, so the mod's items and gear show and can be edited, its item box
 has its 4600 slots (4.0.1 and later) and its equipment box its 4000 pieces (4.0.2 and later,
-not on a Switch), and its Wystones (5.0.0's 15 stones) are picked on the Pouch tab; open the
-save from its folder (on Android, pick the folder) so they are found.
+not on a Switch), its Wystones (5.0.0's 15 stones; from 6.0.0 the Prowler's pair too) are
+picked on the Pouch tab, its quests have their own tabs on the Quests page, its Palico gear,
+Smithy rows and monsters' hunts and sizes are there too (6.0.0); open the save from its folder
+(on Android, pick the folder) so they are found.
 
 **On Android**, with **MHGU Recomp**: set the Recomp's Save folder to a shared folder
 once (the Open page's **How to set it up** shows the steps), then pick that folder in the

@@ -1792,12 +1792,17 @@ msgid "Wystones"
 msgstr ""
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
-msgid "Definitive Edition: the stones taken on quests, as Manage Wystones in the item box picks them. A type goes in one slot."
+msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
 msgstr ""
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
 #. placeholders: {} in order, {0} {1} by position
 msgid "Wystone slot {}"
+msgstr ""
+
+#: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
+#. placeholders: {} in order, {0} {1} by position
+msgid "Prowler's Wystone slot {}"
 msgstr ""
 
 #: app/gui/ui/mobile/pages/items.slint app/gui/ui/pages/items.slint
@@ -2929,6 +2934,16 @@ msgstr ""
 #: app/gui/ui/pages/requests.slint
 #. placeholders: {} in order, {0} {1} by position
 msgid "Reported: {}"
+msgstr ""
+
+#: app/gui/src/assets.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Apex {}"
+msgstr ""
+
+#: app/gui/src/assets.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{} tails"
 msgstr ""
 
 #: app/gui/src/assets.rs
@@ -4107,6 +4122,11 @@ msgstr ""
 
 #: app/gui/src/targets.rs
 msgid "Not earned"
+msgstr ""
+
+#: app/gui/src/targets.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{0}; Prowler: {1}"
 msgstr ""
 
 #: app/gui/src/targets.rs
@@ -5633,7 +5653,7 @@ msgstr ""
 msgid "From the 18 Deviants"
 msgstr ""
 
-#: app/gui/src/views/fill_ui.rs
+#: app/gui/src/views/fill_ui.rs app/gui/src/views/monsters_page.rs
 msgid "Definitive Edition"
 msgstr ""
 
@@ -6035,6 +6055,14 @@ msgstr ""
 #: app/gui/src/views/monsters_page.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked"
+msgstr ""
+
+#: app/gui/src/views/monsters_page.rs
+msgid "no crowns"
+msgstr ""
+
+#: app/gui/src/views/monsters_page.rs
+msgid "Not changed: the mod's store is full or holds another tool's data"
 msgstr ""
 
 #: app/gui/src/views/monsters_page.rs

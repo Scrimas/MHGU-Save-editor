@@ -8,7 +8,7 @@ pub(super) fn overview(ui: &AppWindow, st: &State) {
     let base = st.base();
     let c = Char::new(s, st.slot);
     let t = tables();
-    let real = Char::real_quests(true);
+    let real = assets::quests();
     let done = real.iter().filter(|q| c.quest(QuestBit::Cleared, q.index)).count();
     let arts = t.arts.iter().filter(|a| c.art(a.0)).count();
     let dishes = (0..99).filter(|&i| c.dish(i)).count();

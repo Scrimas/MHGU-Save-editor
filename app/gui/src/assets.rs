@@ -81,6 +81,99 @@ pub fn de_quests() -> Vec<mhgu_save::modsave::Quest> {
     names().de_quests.iter().map(|&[index, id]| mhgu_save::modsave::Quest { index, id }).collect()
 }
 
+#[derive(Deserialize, Default)]
+pub struct DeQuest {
+    pub index: usize,
+    pub id: u32,
+    /// questData +0x12: a Village quest's stars; Hub 1-7, 11-14 = G1-G4; Apex 112 / 114 / 116.
+    pub star: u8,
+    pub title: String,
+}
+
+/// MHGU Definitive Edition's quests as rows of the quest list, on their tabs: the board by
+/// the quest ID as the mod's release tool sorts them (an Apex quest is 2000000 + its permit
+/// quest), the rank from the star.
+fn de_quest_rows() -> &'static [mhgu_save::data::Quest] {
+    static ROWS: OnceLock<Vec<mhgu_save::data::Quest>> = OnceLock::new();
+    ROWS.get_or_init(|| {
+        english()
+            .de_quest_info
+            .iter()
+            .map(|q| {
+                let (category, rank) = match (q.id, q.star) {
+                    (2_000_000.., 116) => (DE_APEX, "EX".to_string()),
+                    (2_000_000.., s) => (DE_APEX, format!("G{}", s - 110)),
+                    (..10_000, s) => (DE_VILLAGE, s.to_string()),
+                    (_, s @ 11..) => (DE_HUB, format!("G{}", s - 10)),
+                    (_, s) => (DE_HUB, s.to_string()),
+                };
+                mhgu_save::data::Quest {
+                    index: q.index,
+                    id: q.id,
+                    category: category.into(),
+                    prowler: false,
+                    rank,
+                    name: q.title.clone(),
+                    group: 0,
+                    alt: 0,
+                    sets: vec![],
+                    notes: String::new(),
+                }
+            })
+            .collect()
+    })
+}
+
+#[derive(Deserialize, Default)]
+pub struct DeSmithy {
+    pub records: usize,
+    #[serde(default)]
+    pub ids: Vec<u8>,
+}
+
+/// The Smithy lists of the open save: GU's, with the mod's rows after them on its saves.
+pub fn smithy_lists() -> &'static [mhgu_save::data::SmithyList] {
+    static DE: OnceLock<Vec<mhgu_save::data::SmithyList>> = OnceLock::new();
+    if !de_on() {
+        return mhgu_save::smithy::lists();
+    }
+    DE.get_or_init(|| {
+        let mut v = mhgu_save::smithy::lists().to_vec();
+        for l in &mut v {
+            if let Some(d) = english().de_smithy.get(&l.list) {
+                l.records += d.records;
+                l.ids.extend(&d.ids);
+            }
+        }
+        v
+    })
+}
+
+/// The quest tabs of the mod's quests.
+pub const DE_VILLAGE: &str = "Village (Definitive Edition)";
+pub const DE_HUB: &str = "Hub (Definitive Edition)";
+pub const DE_APEX: &str = "Apex Deviants";
+
+/// The quests of the open save: GU's, and the mod's on its saves.
+pub fn quests() -> Vec<&'static mhgu_save::data::Quest> {
+    let mut v = mhgu_save::progress::Char::real_quests(true);
+    if de_on() {
+        v.extend(de_quest_rows());
+    }
+    v
+}
+
+/// The quest at list index `index`: the mod's on its saves (it renames a few unused GU
+/// slots), else GU's row.
+pub fn quest_at(index: usize) -> Option<&'static mhgu_save::data::Quest> {
+    de_quest(index).or_else(|| mhgu_save::data::tables().quests.iter().find(|q| q.index == index))
+}
+
+/// The mod's quest at list index `index`, on its saves.
+pub fn de_quest(index: usize) -> Option<&'static mhgu_save::data::Quest> {
+    de_on().then(|| de_quest_rows().iter().find(|q| q.index == index)).flatten()
+}
+
 /// Whether item `id` is offered: the mod's items on the mod's saves only.
 pub fn item_offered(id: u16) -> bool {
     de_on() || names().de_items.binary_search(&id).is_err()
@@ -112,6 +205,13 @@ pub struct Names {
     /// save files are split (the same release).
     #[serde(default)]
     pub de_quests: Vec<[u32; 2]>,
+    /// Those quests' questData star and English board title (tools/build_assets.py DE).
+    #[serde(default)]
+    pub de_quest_info: Vec<DeQuest>,
+    /// The mod's Smithy rows after GU's, by list (core `smithy::at` names): how many, and
+    /// for armor the ID slots each fills.
+    #[serde(default)]
+    pub de_smithy: HashMap<String, DeSmithy>,
     /// Weapon class 0-14 -> pieces by equipment ID.
     #[serde(default)]
     pub weapons: HashMap<String, Vec<Piece>>,
@@ -326,6 +426,18 @@ fn names_in(lang: usize) -> &'static Names {
 /// Monster `i`'s name (save index 1-137) from the game, if the pack has it.
 pub fn monster_name(i: usize) -> Option<&'static str> {
     names().monsters.get(i.wrapping_sub(1)).map(String::as_str).filter(|s| !s.is_empty())
+}
+
+/// A monster MHGU Definitive Edition adds, by its monsterName entry: an Apex Deviant as
+/// "Apex" and its GU monster, the shared tail slot as the tails'.
+pub fn de_monster_name(m: &mhgu_save::monsters::DeMonster) -> String {
+    use mhgu_save::monsters::DeKind;
+    let n = names().monsters.get(m.name as usize).map_or_else(|| format!("#{}", m.em), String::clone);
+    match m.kind {
+        DeKind::Plain => n,
+        DeKind::Apex => trf("Apex {}", &[&n]),
+        DeKind::Tails => trf("{} tails", &[&n]),
+    }
 }
 
 pub fn item_name(id: u16) -> String {

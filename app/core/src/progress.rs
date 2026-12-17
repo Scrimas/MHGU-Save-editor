@@ -177,7 +177,8 @@ impl<S: Deref<Target = Save>> Char<S> {
         S: DerefMut,
     {
         let t = tables();
-        let Some(k) = t.quests.iter().find(|q| q.index == index).and_then(crate::character::card_kind) else { return };
+        // a placeholder row's index may hold another quest (MHGU Definitive Edition renames some)
+        let Some(k) = t.quests.iter().find(|q| q.index == index && q.is_real()).and_then(crate::character::card_kind) else { return };
         let cleared = t.quests.iter().filter(|q| crate::character::card_kind(q) == Some(k) && self.quest(QuestBit::Cleared, q.index)).count() as u16;
         let n = crate::character::card_quests(&self.s, self.base, k);
         // a count already below the cleared quests (a bulk edit) stays as it is on an un-clear

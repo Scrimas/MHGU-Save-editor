@@ -11,7 +11,8 @@
            tools/editor_export.py RELEASE): added to the tables and texts below, so
            its IDs are named like GU's; marked as the mod's (de_items, a piece's
            "de"), which the editor offers on the mod's saves only; de_quests, the
-           release's quest list its save files split by
+           release's quest list its save files split by, and de_quest_info, their
+           stars and titles
 
 Writes:
   names.json       item, equipment, skill, monster, Palico support move and skill names; Guild
@@ -40,14 +41,14 @@ Tables the game builds in code (EXE, v1.4 main) are copied below with their addr
 import csv, glob, json, os, re, struct, sys, zlib
 
 # the Definitive Edition export (DE above); empty: GU's own tables only
-DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}, 'quests': []}
+DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}, 'quests': [], 'quest_info': [], 'monsters': []}
 
 
 def de_tables(res):
-    """The mod's records appended to GU's tables `res` (path -> table file); returns
-    GU's own record count of each table it grew."""
+    """The mod's records appended to those of GU's tables `res` (path -> table file, one
+    arc's) holds; returns GU's own record count of each table it grew."""
     gu = {}
-    for path, blocks in DE['tables'].items():
+    for path, blocks in ((p, b) for p, b in DE['tables'].items() if p in res):
         d = bytearray(res[path])
         n = struct.unpack_from('<I', d, 4)[0]
         gu[path] = n
@@ -293,6 +294,27 @@ def main(romfs, out, update, de=None):
     names['de_release'] = DE['release']
     # the quest list entries that are the mod's: its save files split by them
     names['de_quests'] = DE['quests']
+    # those quests on the editor's quest pages: questData star, English board title
+    info = {q['id']: q for q in DE['quest_info']}
+    names['de_quest_info'] = [{'index': i, 'id': q, 'star': info[q]['star'], 'title': info[q]['titles'][DE['langs'].index('eng')]}
+                              for i, q in DE['quests']]
+    # the mod's Smithy rows (create records appended to arc/facility/blacksmith.arc's
+    # tables, tools/smithy_lists.py): per list, how many, and for armor the ID slots each
+    # record fills
+    bs = arc(R.read('/nativeNX/arc/facility/blacksmith.arc'))
+    de_tables(bs)
+    assert set(DE['tables']) <= set(res) | set(bs), set(DE['tables']) - set(res) - set(bs)
+    lists = {'decoCreate': ['deco'], 'otWeaponCreate': ['palico:weapon'], 'otArmorCreate': ['palico:helm', 'palico:mail']}
+    lists.update({'weaponCreateW%02d' % w: ['weapon:%d' % w] for w in range(15)})
+    lists.update({'armorCreateA%02d' % p: ['armor:%d' % (p + 1)] for p in range(5)})
+    names['de_smithy'] = {}
+    for t, ls in lists.items():
+        recs = [bytes.fromhex(h)[k:k + size] for _, size, h in DE['tables'].get('table\\' + t, [])
+                for k in range(0, len(h) // 2, size)]
+        ids = [sum(1 for k in range(4) if struct.unpack_from('<H', r, 2 * k)[0]) for r in recs] if t.startswith('armor') else []
+        for l in ls:
+            if recs:
+                names['de_smithy'][l] = {'records': len(recs), 'ids': ids}
     names['palette'] = [rgb(c) for c in PALETTE]
     names['rarity_colors'] = [[200, 200, 200]] + [rgb(c) for c in RARITY]     # index = rarity
     names['icon_rects'] = [list(item_rect(k)) for k in range(107)]
@@ -357,11 +379,19 @@ def main(romfs, out, update, de=None):
     # of 470 armor pieces share a rarity with a weapon of their series, weapon byte 4 =
     # armor byte 6)
     ow = res['table\\otWeaponData']; oa = res['table\\otArmorData']
-    wn = gmd(reng['eng\\table\\otWeaponData_eng'])
+    wn = de_text(gmd(reng['eng\\table\\otWeaponData_eng']), 'otWeaponData', 'eng')
     names['palico_weapons'] = [{'id': k, 'name': wn[2 * k], 'rarity': ow[8 + k * 31 + 22] + 1} for k in range(1, len(wn) // 2)]
-    on = gmd(reng['eng\\table\\otArmorData_eng'])
+    on = de_text(gmd(reng['eng\\table\\otArmorData_eng']), 'otArmorData', 'eng')
     names['palico_armor'] = {str(23 + p): [{'id': k, 'name': on[4 * k + p], 'rarity': oa[8 + k * 33 + 7] + 1} for k in range(1, len(on) // 4)]
                              for p in range(2)}
+    # the mod's Palico gear (6.0.0 and later), offered on its saves only
+    for p in names['palico_weapons']:
+        if p['id'] >= gu.get('table\\otWeaponData', 1 << 30):
+            p['de'] = True
+    for pieces in names['palico_armor'].values():
+        for p in pieces:
+            if p['id'] >= gu.get('table\\otArmorData', 1 << 30):
+                p['de'] = True
     am = res['table\\amuletData']; amn = gmd(reng['eng\\table\\amuletData_eng'])[0::2]
     names['talismans'] = [{'id': k, 'name': amn[k], 'rarity': am[8 + k * 9 + 8] + 1}
                           for k in range(struct.unpack_from('<I', am, 4)[0])]
@@ -486,7 +516,12 @@ def text(R, r, lang, eng=None):
            'skill_names': g('table\\skillData')[0::2],
            'support_moves': g('otomo\\support\\spt_act_base')[0::2], 'palico_skills': g('table\\ot_skl')[0::2],
            'palico_coats': g('table\\OtMenuMsg')[17:24],
-           'monsters': g('GUI\\06_msg\\monsterName')[:137]}
+           'monsters': g('GUI\\06_msg\\monsterName')}
+    # monsterName whole (save monster index i = entry i - 1; past them the mod's monsters by
+    # entry, core monsters::DE_MONSTERS): its NAME sections rename GU's 'dummy' entries
+    for mon in DE['monsters']:
+        if 'name' in mon:
+            out['monsters'][mon['name']['entry']] = mon['name']['name'][DE['langs'].index(lang)]
     for it in DE['items']:
         out['items'][it['id']] = it['names'][DE['langs'].index(lang)]
     out.update(guild_card(R, lang))

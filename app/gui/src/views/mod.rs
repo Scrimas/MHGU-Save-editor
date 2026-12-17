@@ -234,7 +234,7 @@ pub fn quitting() -> bool {
 
 fn quest_tabs() -> Vec<String> {
     let mut v: Vec<String> = vec![];
-    for q in Char::real_quests(true) {
+    for q in assets::quests() {
         if !v.contains(&q.category) {
             v.push(q.category.clone());
         }
@@ -516,7 +516,7 @@ fn goto_target(ui: &AppWindow, st: &State, t: Target, key: &str) {
             v.palset_sel = k as i32;
         }
         Target::Quest(i) => {
-            if let Some(q) = tables().quests.iter().find(|q| q.index == i) {
+            if let Some(q) = assets::quest_at(i) {
                 v.quest_tab = quest_tabs().iter().position(|c| *c == q.category).unwrap_or(0);
             }
             v.quest_search.clear();
@@ -566,7 +566,7 @@ fn goto_target(ui: &AppWindow, st: &State, t: Target, key: &str) {
         }
         Target::AutoOn | Target::ChatGroup => api.set_option_tab(1),
         Target::Brightness | Target::Rumble | Target::Language => api.set_option_tab(2),
-        Target::Monster(..) => {
+        Target::Monster(..) | Target::DeMonster(..) => {
             v.monster_filter.clear();
             v.monster_large = false;
             v.monster_missing = false;
