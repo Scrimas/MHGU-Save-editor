@@ -343,7 +343,7 @@ impl Palico {
         let innate = if moves { p.innate_moves() } else { 0 };
         let list = if moves { p.move_list().to_vec() } else { p.skill_list().to_vec() };
         let on = if moves { &mut p.moves } else { &mut p.skills_on };
-        let was = std::mem::replace(on, [0; 8]);
+        let was = std::mem::take(on);
         let missing = list[..innate].iter().filter(|x| !was.contains(x));
         for &x in missing.chain(was.iter().filter(|&&x| x != 0 && list.contains(&x))) {
             equip(on, x, true);
