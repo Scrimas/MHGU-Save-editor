@@ -70,7 +70,8 @@ pub fn entries(l: &SmithyList, gender: u8) -> Vec<usize> {
 
 /// Where an armor part's listed bit `b` past GU's 2304 (576 records) lives: MHGU Definitive
 /// Edition's store, key 0xf000 + part + 0x10 per 80 bits (its module/gear.c LISTED_KEY).
-/// GU's NEW array has no room past them, so such an entry gets no NEW mark. DERIVED.
+/// GU's NEW array has no room past them, so such an entry gets no NEW mark. The mod's rows
+/// are CONFIRMED in game (2026-12-22).
 fn store_key(list: &str, b: usize) -> Option<(u16, usize)> {
     let part: usize = list.strip_prefix("armor:")?.parse().ok()?;
     let rel = b.checked_sub(8 * 288)?;

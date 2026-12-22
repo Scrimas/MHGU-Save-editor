@@ -6,7 +6,8 @@
 //! for 80 bits in the five words (the armor Smithy's listed bits past GU's 576 records a
 //! part, module/gear.c). Records keep their order; a key is looked up first match. A block
 //! that is neither all zero nor a valid store is another tool's data: the mod never writes
-//! it, nor does the editor. DERIVED.
+//! it, nor does the editor. CONFIRMED in game (2026-12-22): the mod read the counts and the
+//! Smithy bits written here and added its own hunt to them.
 
 use crate::save::Save;
 

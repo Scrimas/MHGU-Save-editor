@@ -109,7 +109,8 @@ pub fn set_role(s: &mut Save, base: usize, r: usize, p: Option<usize>) -> Vec<us
 }
 
 /// Give every Palico the role bits `ROLES` says. The game clears a bit only on the Palico
-/// `ROLES` names, so a stale one shows the Palico as in use for good (issue 13). DERIVED.
+/// `ROLES` names, so a stale one shows the Palico as in use for good (issue 13; CONFIRMED in
+/// game, 2026-12-22).
 pub fn sync_flags(s: &mut Save, base: usize) {
     for i in 0..LIST_N {
         sync_flag(s, base, i, ROLE_N);

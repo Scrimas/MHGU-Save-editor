@@ -210,7 +210,7 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
     });
     // choice i of the Wystone picker (0 No Wystone) in slot k (2, 3: the Prowler's)
     on!(ui, st, on_set_wystone, |ui, s, k: i32, i: i32| {
-        if !(0..items::WYSTONE_SLOTS as i32).contains(&k) || !(0..=WYSTONE_CHOICES.len() as i32).contains(&i) || refused(&ui, Conf::Derived) {
+        if !(0..items::WYSTONE_SLOTS as i32).contains(&k) || !(0..=WYSTONE_CHOICES.len() as i32).contains(&i) {
             return;
         }
         let (k, v) = (k as usize, (i > 0).then(|| WYSTONE_CHOICES[i as usize - 1]));
@@ -221,7 +221,7 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
             return;
         }
         let title = Target::Wystones.label(s.save(), s.slot);
-        s.edit(Edit::one(Target::Wystones, title, Conf::Derived), |sv, base| {
+        s.edit(Edit::one(Target::Wystones, title, Conf::Confirmed), |sv, base| {
             items::set_wystone(sv, base, k, v);
             vec![]
         });

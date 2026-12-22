@@ -200,14 +200,16 @@ pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
             _ => Mon::Notes,
         };
         if let Some(k) = i.checked_sub(DE_ROW) {
-            if refused(&ui, Conf::Derived) {
+            // the counts were read in game, the sizes and the Notes bits not
+            let conf = if matches!(m, Mon::Hunts | Mon::Captures) { Conf::Confirmed } else { Conf::Derived };
+            if refused(&ui, conf) {
                 return;
             }
             let t = Target::DeMonster(k, m);
             let title = t.label(s.save(), s.slot);
             let d = &monsters::DE_MONSTERS[k];
             let mut kept = true;
-            s.edit(Edit::one(t, title, Conf::Derived), |sv, base| {
+            s.edit(Edit::one(t, title, conf), |sv, base| {
                 if m == Mon::Notes {
                     monsters::de_set_notes(sv, base, d, v != 0);
                     return vec![];

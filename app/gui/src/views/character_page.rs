@@ -367,9 +367,7 @@ pub(super) fn wire_character(ui: &AppWindow, st: &Shared) {
             _ => return,
         };
         let title = t.label(s.save(), s.slot);
-        // face and eye colour: from the creation code (issue #4), not yet checked in game
-        let conf = if matches!(k, character::LOOK_FACE | character::LOOK_EYES) { Conf::Derived } else { Conf::Confirmed };
-        s.edit(Edit::one(t, title, conf), |sv, base| {
+        s.edit(Edit::one(t, title, Conf::Confirmed), |sv, base| {
             character::set_look(sv, base, k, v);
             vec![]
         });

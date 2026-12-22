@@ -767,12 +767,6 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
     if let Some(d) = GOALS.iter().find(|g| g.id == id) {
         p.conf = Some(d.conf);
     }
-    // MHGU Definitive Edition's quests and Smithy rows are DERIVED from its code
-    if p.targets.iter().any(|t| matches!(t, Target::Quest(i) if assets::de_quest(*i).is_some()))
-        || (id == "smithy" && assets::de_on() && !assets::english().de_smithy.is_empty())
-    {
-        p.conf = Some(Conf::Derived);
-    }
     if p.review.is_empty() {
         p.review = p.title.clone();
     }

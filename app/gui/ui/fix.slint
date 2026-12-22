@@ -83,7 +83,7 @@ export component FixDialog inherits Modal {
     HorizontalLayout {
         vertical-stretch: 0;
         spacing: Tok.tight;
-        if root.any: ConfidenceTag { level: Confidence.derived; }
+        if Api.fix-derived: ConfidenceTag { level: Confidence.derived; }
         Rectangle { horizontal-stretch: 1; }
         Button { text: @tr("Close"); clicked => { Api.fix-open = false; } }
         if root.any: Button { text: Api.fix-action; primary: true; enabled: Api.fix-ready > 0; clicked => { Api.fix-apply(); } }

@@ -225,7 +225,8 @@ pub fn set_loadout(s: &mut Save, base: usize, k: usize, l: &Loadout) {
 /// stone has no level: 1 Brace, 2 Element, 3 Force, 4 Drive (items 3071-3074), then 5 Focus ..
 /// 15 Overdrive (items 3101-3111, module/wystone.h order); 4.x's level bytes after the types
 /// are no longer read. From its 6.0.0 the Prowler has a pair of its own at `+0x3698`, picked in
-/// the Palico Board. Slots 0-1 are the hunter's, 2-3 the Prowler's. DERIVED.
+/// the Palico Board. Slots 0-1 are the hunter's, 2-3 the Prowler's. CONFIRMED in game
+/// (2026-12-22).
 pub const WYSTONES: usize = 0x50CE;
 pub const WYSTONE_TYPES: u8 = 15;
 pub const WYSTONE_SLOTS: usize = 4;

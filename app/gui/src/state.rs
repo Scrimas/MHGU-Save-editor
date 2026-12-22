@@ -179,13 +179,6 @@ impl State {
         }
         let after = doc.save.all();
         let bytes: Vec<(usize, u8)> = before.iter().zip(after).enumerate().filter(|(_, (a, b))| a != b).map(|(i, (_, b))| (i, *b)).collect();
-        // Definitive Edition's room (box slots 2300.., equipment entries 2000..): written as the mod's own code
-        // splits it, not checked in game yet
-        let conf = if bytes.iter().any(|&(a, _)| a >= mhgu_save::save::FILE_SIZE) { Conf::Derived } else { e.conf };
-        if conf != Conf::Confirmed && crate::settings::get().confirmed_only {
-            self.replay();
-            return false;
-        }
         let merge = !e.key.is_empty() && self.ops.last().is_some_and(|o| o.key == e.key && o.slot == slot);
         if bytes.is_empty() && !merge {
             return false;
@@ -209,8 +202,8 @@ impl State {
             last.title = e.title;
             last.detail = e.detail;
             last.note = e.note;
-            if conf != Conf::Confirmed {
-                last.conf = conf;
+            if e.conf != Conf::Confirmed {
+                last.conf = e.conf;
             }
             for (t, v) in values {
                 match last.values.iter_mut().find(|(x, _)| *x == t) {
@@ -226,7 +219,7 @@ impl State {
             return true;
         }
         self.next_id += 1;
-        self.ops.push(Op { id: self.next_id, key: e.key, title: e.title, detail: e.detail, note: e.note, conf, slot, values, bytes });
+        self.ops.push(Op { id: self.next_id, key: e.key, title: e.title, detail: e.detail, note: e.note, conf: e.conf, slot, values, bytes });
         true
     }
 

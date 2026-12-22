@@ -120,6 +120,7 @@ their edges, so each field carries its own tag.
 | title-menu settings, game and control options, chat, Courier and permit points, pets, Housekeeper, start village, My Sets, what the hunter has on, Palico sets and roles, Card List removal, the unlock maps lab, song, costume, gallery, combos and tips | CONFIRMED in game (2026-10-10): edits written through the editor's code, then seen in game and kept by the game's next save. The fields are named in the rows below. Round 1 also counted the title words, the Trader's item list 0 and the coin trades; round 2 showed the game sets the last two again by itself, and the title words stay DERIVED |
 | Trader item lists, delivery requests offered, supply drop sets, Cross coin trades, Dojo count, Moofah affection and gifts, cleared My Sets and Palico sets, a Palico for hire, text language 7 | Second round of 2026-10-10 (snapshots `derived4-1-round2-write` → `derived4-2-after-game`). The game set each cleared list bit again with its NEW bit once the entry's condition held, so these bits record "listed", like the shop lists. A Dojo session took a written 50 to 51, petting raised written affections (6 → 7, 0 → 1), a written gift count 9 became 10 with the next Fleeceball and award 49 followed at once. Cleared sets showed `---`, the edited Palico was hired as edited. Clearing an owned Trader ware (title word, scene, pet costume) changed nothing visible, and hiring from the Palico Board left the hired count at 9: those stay DERIVED. The "Dojo count" here was in fact the hire count (see the next row) |
 | text language 8, event scenes, Trader for-sale lists, Guild Card Move, Palico targets and equip limits, the hire count, the scouting request by looks, the deviant gate, the Guild Card quests-completed counts, the quest counter and the Courier's copy, transmog classes, armor classes | Round of 2026-10-16 (snapshots `derived5-1-test-write` → `derived5-2-after-game`, then restored to `derived5-0-pre-check`). The title menu came up in Simplified Chinese; Bherna's first-visit scene played again and its bit came back; both un-owned Trader entries were offered and the cleared for-sale bits came back (read-only now); the Card List showed the moved cards (one added as StreetPass with the inbox date, one replaced with today's); targets 1–5 read Small Only … Large Only; the move rows and Memory dots matched; hiring Jeff took byte `0x23BA0` from 51 to 52, so that byte is the hire count and the Dojo count is the next one; the 24 new Palicoes for hire all had the requested looks; Redhelm Arzuros lost its G-rank levels with its two gate quests cleared, Stonefist Hermitaur kept them with one of two; the card showed the stored count (273); the Courier set his copy 400 → 413 with his gifts; the Soaratorium Lab offers no look of the other class; every head shows Blade/Gunner. The Notes second list (bit stayed clear, page still shown), the milestones (every award already held), the inbox and the blocked list (no way to open them offline) gave nothing to see |
+| face, eye colour, the title screen's copies (name, HR, zenny), Palico forte, Palico flags, the quest-start check, the order of My Sets and item loadouts, milestones 0–19 and 24–34, faints, Footbath uses, the Fleeceball mark, Palico skills learned, the daily pick's time; Definitive Edition's Wystones, quests, Smithy rows, monster counts and box slots past the Switch game's | Round of 2026-12-22 on MHGURecomp with Definitive Edition 6.1.0-pre.2 (snapshots `derived6-1-test-write` → `derived6-live/04`, then restored to `derived6-0-pre-check`). A hunting buddy whose move list breaks the rules lost its equipped moves with the first quest, in the save too; one repaired by *Fix save…* kept them. A stale flag showed its Palico as out on an expedition, a cleared one did not. Awards 28 and 29, taken away, came back at the Smithy and 88 at the Footbath (its counter 5 → 6). One faint took `0x28BF` from 52 to 53. The new forte's innate skills 41 and 43 joined the skills learned. The mod took a written 10 hunts and 3 captures to 11 and 3, shown as 14(3); it lists a monster only once one of its quests is cleared. Not settled: the order of Palico sets (that release's menu showed every set as empty), a mod monster's sizes, the pet milestones, the Dojo count |
 
 The same pass corrected labels the data contradicts:
 - the two DLC bitmaps were swapped, and `base + 0x32DB` holds item packs;
@@ -229,18 +230,18 @@ pairs three of them with a colour:
 | Byte | Content | Evidence |
 |---|---|---|
 | `+1` | voice, 1–20 | `player/com/<m\|f>/vo/01`–`20`; the step plays a voice preview; analysed save 1 |
-| `+2` | **eye colour**, 10 (DERIVED 2026-10-10; editors up to 3.2.0 called it the face) | the creation step *Eye Color* lists 10 entries from it (`0x687cb8`) and writes it (`0x685c20`; step = menu item + 1, `0x68796c`). Issue #4: the old Face picker, writing this byte, changed the eye colour in game |
+| `+2` | **eye colour**, 10 (CONFIRMED in game 2026-12-22; editors up to 3.2.0 called it the face) | the creation step *Eye Color* lists 10 entries from it (`0x687cb8`) and writes it (`0x685c20`; step = menu item + 1, `0x68796c`). Issue #4: the old Face picker, writing this byte, changed the eye colour in game |
 | `+3` | clothing | the Palico block keeps clothing at the same byte |
 | `+4` | gender | read by the Smithy, the Armory and the talk conditions |
 | `+5` | hunting style | |
 | `+6` | hairstyle, 30 | `m_hair000`–`029`; edited with colour 6 (hair); analysed save 26 |
-| `+7` | **face**, 18 (DERIVED 2026-10-10) | the creation step *Face* lists 18 entries from it (`0x687b90`) and writes it (`0x685af8`); the model loader `0x276478` loads bytes 6 and 7 as model parts 5 and 6, and part 6 takes the `m_face` / `f_face` path (`0x2875c0`, `0x154424`). 0 in all three slots |
+| `+7` | **face**, 18 (CONFIRMED in game 2026-12-22) | the creation step *Face* lists 18 entries from it (`0x687b90`) and writes it (`0x685af8`); the model loader `0x276478` loads bytes 6 and 7 as model parts 5 and 6, and part 6 takes the `m_face` / `f_face` path (`0x2875c0`, `0x154424`). 0 in all three slots |
 | `+8` | features | edited with colour 7 (feature colour) |
 | `+9 … +11` | no reader | only copied (`0x26e600`, `0x1623b4`, `0x159b18` …) and zeroed (`0x26e1ec`); 0 |
 
 The 2026-10-09 in-game check wrote byte 2 as "Face 2" and read the edit as shown; what
 it showed was the eye colour (issue #4). After 3.2.0 the editor's Face picker writes
-byte 7 and a separate Eye colour picker writes byte 2, both DERIVED until checked in game.
+byte 7 and a separate Eye colour picker writes byte 2, both CONFIRMED in game on 2026-12-22.
 
 Colour 8 stands alone: in game it colours the clothing (the analysis above had it as the
 eye colour). The menu's own words are `CharMakeMsg` (Gender, Face, Skin Tone, Eye Color,
@@ -430,12 +431,12 @@ slot), and equipped skills whose `mSlotCost` (`ot_skl`) add up to at most
 writes these tables to `data/palico-*.csv`. The 57-bit map at `base + 0x2C6F`
 (`S+0xd84`) holds the moves seen on any Palico, every forte's innate moves among them.
 
-**The quest-start check**, DERIVED from the code (issue 10: an edited Palico showed its
-moves and skills at home and had none in quests). When a quest starts, `0x5d74` copies the
+**The quest-start check**, CONFIRMED in game on 2026-12-22 (issue 10: an edited Palico showed
+its moves and skills at home and had none in quests). When a quest starts, `0x5d74` copies the
 Prowler and the hunting buddies, and `0x5a3cbc` the other hunters' Palicoes, and runs
 `0x25d714` on each copy with repair on. A move list that breaks the rules loses every
-equipped support move, a skill list every equipped skill; the save is not touched. The
-rules: a move list of 2–15 slots (skills 2–12); the forte's innate entries
+equipped support move, a skill list every equipped skill, and they are unequipped in the
+save made after the quest. The rules: a move list of 2–15 slots (skills 2–12); the forte's innate entries
 (`otLotOwnSupport` / `otLotOwnSkill`), then Mini Barrel Bombay (9) and Herb Horn (1) in
 the move list; each random slot an entry of the `otSupportIni` / `otSkillIni` pool of
 its pattern points, 8 points in all (Charisma's moves 9), except that a DLC Palico (flag

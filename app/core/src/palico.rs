@@ -1,7 +1,8 @@
 //! Palico records, 324 B (docs/11-save-map.md "Palico records", from the loader; every
 //! field the editor writes CONFIRMED in game, the lists and looks on 2026-10-09). A
 //! Palico copied or imported into another character (`export`, `import`) is CONFIRMED in
-//! game (2026-10-10), the reset of its flags (issue 13) DERIVED.
+//! game (2026-10-10), so are the flags (issue 13: a stale one shows the Palico as in use,
+//! a cleared one does not, 2026-12-22).
 //!
 //! A Palico is named by its place: 0-83 the character's Palicoes, then 24 Palicoes for
 //! hire (the same record; an edited one is hired as edited: CONFIRMED in game, 2026-10-10).
@@ -26,8 +27,10 @@
 //!
 //! When a quest starts the game checks every Palico of it (0x25d714, on the quest's copy;
 //! `Palico::check`): a move list that breaks its rules loses every equipped support move,
-//! a skill list every equipped skill, while the save keeps the Palico as it was. DERIVED
-//! from the code; every Palico the game made in the analysed save passes.
+//! a skill list every equipped skill, and the save made after the quest has them
+//! unequipped. CONFIRMED in game (2026-12-22: a hunting buddy that fails `check` lost its
+//! moves, one repaired to pass it kept them); every Palico the game made in the analysed
+//! save passes.
 
 use crate::data::{PalicoForte, tables};
 use crate::equipment::{self, Owner, PALICO_BOX_N};

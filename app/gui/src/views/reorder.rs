@@ -252,7 +252,9 @@ fn target(k: &Kept, from: usize, to: usize, top: f32) -> usize {
 /// selection follows.
 fn apply(ui: &AppWindow, s: &mut State, list: List, from: usize, to: usize) {
     let n = list.n();
-    if from == to || from >= n || to >= n || refused(ui, Conf::Derived) {
+    // Palico sets: the 6.1.0-pre.2 menu used for the check did not show them
+    let conf = if list == List::PalicoSets { Conf::Derived } else { Conf::Confirmed };
+    if from == to || from >= n || to >= n || refused(ui, conf) {
         return;
     }
     let (a, b) = (from.min(to), from.max(to));
@@ -262,7 +264,7 @@ fn apply(ui: &AppWindow, s: &mut State, list: List, from: usize, to: usize) {
         List::Loadouts => (trf("Move item loadout {} to {}", &[&(from + 1), &(to + 1)]), (a..=b).map(Target::Loadout).collect()),
     };
     let slot = s.slot;
-    let e = Edit { key: String::new(), title, detail: String::new(), note: String::new(), conf: Conf::Derived, targets: vec![] };
+    let e = Edit { key: String::new(), title, detail: String::new(), note: String::new(), conf, targets: vec![] };
     let done = s.edit(e, |sv, base| {
         let pre = sv.clone();
         match list {

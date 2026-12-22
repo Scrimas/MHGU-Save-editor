@@ -16,8 +16,8 @@ non-zero instance in the live save (first 24 bytes), its absolute offset in brac
 
 | Status | Bytes | Share |
 |---|---|---|
-| C | 3702138 | 71.759% |
-| D | 1456962 | 28.241% |
+| C | 3702240 | 71.761% |
+| D | 1456860 | 28.239% |
 | U | 0 | 0.000% |
 | gap | 0 | 0.000% |
 

@@ -528,6 +528,7 @@ export global Api {
     in property <string> fix-sub;
     in property <string> fix-note;
     in property <int> fix-ready;
+    in property <bool> fix-derived;   // a ticked fix is Derived
     in property <string> fix-action;
     callback fix-show();
     callback fix-toggle(string /* row key */);

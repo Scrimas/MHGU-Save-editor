@@ -279,7 +279,9 @@ pub enum DeKind {
 /// None: it leases a slot per quest and its numbers live in the mod's store under its em
 /// ID (`destore`). `notes`: its Hunter's Notes bit, set by the talk after its unlock quest
 /// (module/notes.c; later monsters' pages follow their cleared quests). `size`: base cm, and
-/// the mini / silver / gold factors of a monster with crowns. DERIVED.
+/// the mini / silver / gold factors of a monster with crowns. The counts are CONFIRMED in
+/// game (2026-12-22: written 10 and 3 in the store, the next hunt made them 11 and 3, shown
+/// as 14(3)); the sizes DERIVED.
 #[derive(Debug, Clone, Copy)]
 pub struct DeMonster {
     pub em: u16,

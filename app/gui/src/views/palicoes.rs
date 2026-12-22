@@ -454,18 +454,14 @@ pub(super) fn wire_palicoes(ui: &AppWindow, st: &Shared) {
             return;
         }
         let i = i as usize;
-        // a forte change swaps the innate entries (palico::Palico::set_forte), Derived
+        // a forte change swaps the innate entries (palico::Palico::set_forte)
         let bias = v.clamp(0, 7) as u8;
-        let conf = if f == "bias" { Conf::Derived } else { Conf::Confirmed };
         if f == "bias" && !palico::get(s.save(), s.base(), i).set_forte(bias) {
             return toast(&ui, tr("Not changed: Charisma lists have another shape, so a forte can't change to or from Charisma"), true);
         }
-        if refused(&ui, conf) {
-            return;
-        }
         let t = Target::Palico(i, targets::pal_of(&f));
         let title = t.label(s.save(), s.slot);
-        s.edit(Edit::one(t, title, conf), |sv, base| {
+        s.edit(Edit::one(t, title, Conf::Confirmed), |sv, base| {
             let mut p = palico::get(sv, base, i);
             match f.as_str() {
                 "level" => {

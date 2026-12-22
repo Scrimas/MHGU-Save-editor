@@ -31,11 +31,6 @@ fn de_lock<S: std::ops::Deref<Target = mhgu_save::save::Save>>(c: &Char<S>, q: &
     }
 }
 
-/// The edits' confidence: the mod's quests are DERIVED from its code.
-fn quest_conf(indices: impl IntoIterator<Item = usize>) -> Conf {
-    if indices.into_iter().any(|i| assets::de_quest(i).is_some()) { Conf::Derived } else { Conf::Confirmed }
-}
-
 /// Deviant of a Special Permit quest index.
 pub(super) fn deviant_of(index: usize) -> Option<usize> {
     (0..DEVIANTS.len()).find(|&d| {
@@ -246,7 +241,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
     on!(ui, st, on_quest_mark_selected, |ui, s, cleared: bool| {
         let picked: Vec<usize> = view(|v| std::mem::take(&mut v.quest_sel)).into_iter().collect();
         ui.global::<Api>().set_quest_selecting(false);
-        if picked.is_empty() || refused(&ui, quest_conf(picked.iter().copied())) {
+        if picked.is_empty() {
             return;
         }
         let slot = s.slot;
@@ -260,7 +255,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             },
             detail: tr("Quests").into(),
             note: if cleared { tr("Completed quest sets are recorded too, as the game does").into() } else { String::new() },
-            conf: quest_conf(picked.iter().copied()),
+            conf: Conf::Confirmed,
             targets: vec![],
         };
         s.edit(e, |sv, _| {
@@ -290,14 +285,11 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             "failed" => QuestBit::Failed,
             _ => QuestBit::Cleared,
         };
-        if refused(&ui, quest_conf([index as usize])) {
-            return;
-        }
         let slot = s.slot;
         let t = Target::Quest(index as usize);
         let title = t.label(s.save(), slot);
         let mut sets = vec![];
-        let mut e = Edit::one(t, title, quest_conf([index as usize]));
+        let mut e = Edit::one(t, title, Conf::Confirmed);
         e.key = format!("{}:{bit}", t.key());
         s.edit(e, |sv, _| {
             let mut c = Char::new(sv, slot);
@@ -320,9 +312,6 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
         let cat = tabs.get(view(|v| v.quest_tab)).cloned().unwrap_or_default();
         let slot = s.slot;
         let members: Vec<usize> = assets::quests().into_iter().filter(|q| q.category == cat && quest_group(q) == group.as_str()).map(|q| q.index).collect();
-        if refused(&ui, quest_conf(members.iter().copied())) {
-            return;
-        }
         let label = match group.split_once(':') {
             Some(("dev", d)) => {
                 trf("{} quests marked cleared", &[&d.parse::<usize>().ok().and_then(|d| DEVIANTS.get(d)).map(|&d| tr(d)).unwrap_or(tr("Deviant"))])
@@ -335,7 +324,7 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             title: label,
             detail: tr("Quests").into(),
             note: tr("Completed quest sets are recorded too, as the game does").into(),
-            conf: quest_conf(members.iter().copied()),
+            conf: Conf::Confirmed,
             targets: vec![],
         };
         s.edit(e, |sv, _| {

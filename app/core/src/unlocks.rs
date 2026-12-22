@@ -15,8 +15,9 @@
 //! start village; on 2026-10-16 the events. The game fills the Trader's items and for-sale
 //! lists (words, scenes, costumes), the coin trades, the supply sets and the delivery
 //! requests itself (`Kind::Marks`, read only), and the Notes second list did nothing seen
-//! in game (read only too). The milestones stay DERIVED: every award they feed was already
-//! held in the checked save.
+//! in game (read only too). Of the milestones, the weapon and armor
+//! ones and the Footbath guests are CONFIRMED (2026-12-22: awards 28, 29 and 88, taken away,
+//! came back); the pet moments and the support biases stay DERIVED.
 
 use crate::data::{UnlockEntry, tables};
 use crate::guildcard as gc;

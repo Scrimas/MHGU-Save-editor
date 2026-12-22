@@ -95,13 +95,31 @@ pub(super) fn fix_refresh(ui: &AppWindow, st: &State) {
     api.set_fix_sub(sub.join(" · ").into());
     api.set_fix_note(note.join("\n").into());
     api.set_fix_ready(ready as i32);
+    api.set_fix_derived(rows.iter().any(|r| picked(r).is_some() && conf(r) == Conf::Derived));
     api.set_fix_action(trn("Send {n} fix to Review", "Send {n} fixes to Review", ready as i64, &[]).into());
 }
 
+/// Confirmed for the kinds of repair checked in game (2026-12-22).
+fn conf(r: &Row) -> Conf {
+    use targets::{Pal, SetPart};
+    let checked = |t: &Target| {
+        matches!(
+            t,
+            Target::Name
+                | Target::Hr
+                | Target::Funds
+                | Target::Item(Store::Box, _)
+                | Target::MySet(_, SetPart::Gear)
+                | Target::Palico(_, Pal::Moves | Pal::Gear | Pal::InUse)
+        )
+    };
+    if r.part == Part::Broken && r.targets.iter().all(checked) { Conf::Confirmed } else { Conf::Derived }
+}
+
 /// Do `act` to `targets` as one edit; only the values that change are listed.
-fn stage(s: &mut State, slot: usize, title: String, note: String, act: Act, targets: &[Target]) {
+fn stage(s: &mut State, slot: usize, title: String, note: String, conf: Conf, act: Act, targets: &[Target]) {
     let Some(others) = s.doc.as_ref().map(|d| d.others.clone()) else { return };
-    let e = Edit { key: String::new(), title, detail: tr("Fix save").into(), note, conf: Conf::Derived, targets: vec![] };
+    let e = Edit { key: String::new(), title, detail: tr("Fix save").into(), note, conf, targets: vec![] };
     // a character taken from the other copy goes into an empty slot
     s.edit_at(slot, false, e, |sv, _| {
         let pre = sv.clone();
@@ -133,17 +151,17 @@ pub(super) fn wire_fix(ui: &AppWindow, st: &Shared) {
         view(|v| v.fix_picks.insert(key.to_string(), (true, k.max(0) as usize)));
     });
     on!(ui, st, on_fix_apply, |ui, s| {
-        if refused(&ui, Conf::Derived) {
-            return;
-        }
         let rows = rows(&s);
         let picks: Vec<(&Row, Act)> = rows.iter().filter_map(|r| Some((r, picked(r)?))).collect();
+        if picks.iter().any(|(r, _)| conf(r) == Conf::Derived) && refused(&ui, Conf::Derived) {
+            return;
+        }
         let (merges, repairs): (Vec<_>, Vec<_>) = picks.iter().partition(|(r, _)| r.part == Part::Differs);
         for (r, act) in &repairs {
             // what is done, where the value does not show it; else what was wrong
             let done = r.targets.len() > 1 || matches!(r.targets[0], Target::Palico(_, targets::Pal::Moves | targets::Pal::Skills));
             let text = r.options.iter().find(|o| done && o.0 == *act).map_or(&r.what, |o| &o.1);
-            stage(&mut s, r.slot, r.label.clone(), text.clone(), *act, &r.targets);
+            stage(&mut s, r.slot, r.label.clone(), text.clone(), conf(r), *act, &r.targets);
         }
         // a copy's values are one edit per character
         let mut from: Vec<(usize, Act)> = vec![];
@@ -156,7 +174,7 @@ pub(super) fn wire_fix(ui: &AppWindow, st: &Shared) {
             let Act::Take(j) = act else { continue };
             let title = trf("Values taken from {}", &[&s.doc.as_ref().unwrap().others[j].name]);
             let targets: Vec<Target> = merges.iter().filter(|(r, a)| (r.slot, *a) == (slot, act)).flat_map(|(r, _)| r.targets.clone()).collect();
-            stage(&mut s, slot, title, String::new(), act, &targets);
+            stage(&mut s, slot, title, String::new(), Conf::Derived, act, &targets);
         }
         if !picks.is_empty() {
             toast_full(&ui, tr("Added to Review"), &trn("{n} fix", "{n} fixes", picks.len() as i64, &[]), "", ToastAct::None, false);
