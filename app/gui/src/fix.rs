@@ -140,7 +140,8 @@ pub fn scan(doc: &Doc) -> Vec<Row> {
     rows
 }
 
-/// What `act` does to `t`, when the game would then make no objection.
+/// What `act` does to `t`, when that leaves no warning, or only that of a value the game never
+/// makes in place of garbage.
 fn attempt(act: Act, t: Target, trial: &mut Save, doc: &Doc, slot: usize) -> Option<String> {
     if let Act::Take(j) = act
         && !same_record(t, &doc.save, &doc.others[j].save, slot)
@@ -148,7 +149,8 @@ fn attempt(act: Act, t: Target, trial: &mut Save, doc: &Doc, slot: usize) -> Opt
         return None;
     }
     let changed = run(act, &[t], trial, slot, &doc.others);
-    let text = warnings::of(t, trial, slot).is_none().then(|| {
+    let better = broken(t, &doc.save, slot) && !broken(t, trial, slot);
+    let text = (better || warnings::of(t, trial, slot).is_none()).then(|| {
         // a list's value is what is equipped of it: how much of the list goes says more
         let n = if let Target::Palico(i, f) = t { replaced(f, &doc.save, trial, slot, i) } else { 0 };
         match act {
@@ -246,9 +248,11 @@ fn conflicts(doc: &Doc) -> Vec<Row> {
             let targets = whole(t, orig, &o.save, slot);
             let edited = |t: &Target| t.bytes(save, slot).iter().any(|&a| save.u8(a) != orig.u8(a));
             let bad = |s: &Save| targets.iter().any(|&t| warnings::of(t, s, slot).is_some());
+            // a value the game never makes is still one to lose
+            let garbage = targets.iter().any(|&t| warnings::of(t, &o.save, slot).is_some() && broken(t, &o.save, slot));
             // a character only the opened file has is not in danger
             let gone = matches!(t, Target::Slot(k) if !o.save.slot_used(k));
-            if gone || targets.iter().any(edited) || bad(orig) || bad(&o.save) {
+            if gone || targets.iter().any(edited) || bad(orig) || garbage {
                 continue;
             }
             let (here, there) = (empty(targets[0], orig, slot), empty(targets[0], &o.save, slot));
@@ -334,7 +338,7 @@ pub fn run(act: Act, targets: &[Target], s: &mut Save, slot: usize, others: &[Rc
                     // the record alone: its gear is in the box, compared on its own
                     Target::Palico(i, Pal::All) => {
                         let base = s.base(slot);
-                        s.put(base + palico::offset(i), &from.get(base + palico::offset(i), palico::RECORD).to_vec());
+                        s.put(base + palico::offset(i), from.get(base + palico::offset(i), palico::RECORD));
                         otomo::sync_flag(s, base, i, otomo::USE_FLAGS.len());
                     }
                     _ => t.restore(s, from, slot),
