@@ -1,7 +1,7 @@
 //! Palico records, 324 B (docs/11-save-map.md "Palico records", from the loader; every
 //! field the editor writes CONFIRMED in game, the lists and looks on 2026-10-09). A
 //! Palico copied or imported into another character (`export`, `import`) is CONFIRMED in
-//! game (2026-10-10).
+//! game (2026-10-10), the reset of its flags (issue 13) DERIVED.
 //!
 //! A Palico is named by its place: 0-83 the character's Palicoes, then 24 Palicoes for
 //! hire (the same record; an edited one is hired as edited: CONFIRMED in game, 2026-10-10).
@@ -66,10 +66,15 @@ pub const SKILL_LEN: usize = 0x57;
 /// The point patterns of the lists' random slots (data/palico-patterns.csv rows).
 pub const MOVE_PATTERN: usize = 0x54;
 pub const SKILL_PATTERN: usize = 0x56;
-/// u32 flags; `SPECIAL_SKILL_FLAGS` (the DLC bits 7 and 8) lets one 2-point random skill
-/// slot hold a special skill (0x25d714).
+/// u32 flags: mostly what the Palico is busy with (data/save-fields.csv);
+/// `SPECIAL_SKILL_FLAGS` (the DLC bits 7 and 8) lets one 2-point random skill slot hold a
+/// special skill (0x25d714).
 pub const FLAGS: usize = 0xE0;
 pub const SPECIAL_SKILL_FLAGS: u32 = 0x180;
+/// Bits 7, 8 and 10, set on DLC Palicoes.
+const DLC_FLAGS: u32 = 0x580;
+/// The game sets it when it hires a Palico (0x25e88c); one for hire has it clear.
+const HIRED_FLAG: u32 = 1 << 5;
 /// Mini Barrel Bombay and Herb Horn: every move list has them after the innate moves.
 pub const UNIVERSAL_MOVES: [u8; 2] = [9, 1];
 pub const NO_MOVE: u8 = 57;
@@ -602,6 +607,9 @@ pub fn import(s: &mut Save, base: usize, file: &[u8]) -> Result<usize, ImportErr
         equipment::set(s, base, Owner::Palico, j, &equipment::Entry { raw: e.try_into().unwrap() });
         rec[GEAR + 2 * k..GEAR + 2 * k + 2].copy_from_slice(&(j as u16).to_le_bytes());
     }
+    // nobody here gave it a role or a job: the game would never clear those bits (issue 13)
+    let flags = u32::from_le_bytes(rec[FLAGS..FLAGS + 4].try_into().unwrap());
+    rec[FLAGS..FLAGS + 4].copy_from_slice(&((flags & DLC_FLAGS) | HIRED_FLAG).to_le_bytes());
     s.put(at(base, i), &rec);
     Ok(i)
 }
@@ -716,6 +724,22 @@ mod tests {
         assert_eq!(get(&s, b, 1).name, "Suds");
         assert_eq!(gear(&s, b, 1), vec![1, 2]);
         assert_eq!(import(&mut s, b, &f[..50]), Err(ImportError::NotAPalico));
+    }
+
+    #[test]
+    fn import_leaves_the_role_and_job_flags_behind() {
+        let mut s = blank();
+        let (a, b) = (SLOT1_BASE, s.base(1));
+        // a DLC Palico as hunting buddy 2, one out with the Meownster Hunters, one for hire
+        for (i, flags) in [(0, 0x20005A2), (1, 0x28), (LIST_N, 0)] {
+            s.set_str(a + offset(i), NAME, "Tama");
+            s.set_u32(a + offset(i) + FLAGS, flags);
+        }
+        for (i, want) in [(0, 0x5A0), (1, 0x20), (LIST_N, 0x20)] {
+            let f = export(&s, a, i);
+            let j = import(&mut s, b, &f).unwrap();
+            assert_eq!(get(&s, b, j).flags, want);
+        }
     }
 
     /// Musashi of the analysed save: Gathering, Lv 7, 12 moves (2 taught slots), 12 skills.

@@ -405,7 +405,7 @@ bias 6, the greeting and buddy 1 = its index.
 | `+0xBC` | char[32] | the StreetPass sender's hunter name (set on the sent copy, `0xe7ae8`); 0 for own Palicoes |
 | `+0xDC` | u16 | quests with this Palico (+1 per quest result, `0x262bd0`, at most 30000); feeds pending village rewards 0 / 21. CONFIRMED: only the buddy's count rose, by one per quest |
 | `+0xDE` | u8 | message index of the creation greeting (no reader); `+0xDF` written 0 |
-| `+0xE0` | u32 | flags (status for the Palico lists, Palico Board team bit 12, DLC bits 7, 8, 10, quest Palico bit 23, outing reward toggle bit 25; see `save-fields.csv`) |
+| `+0xE0` | u32 | flags: bit 24 Prowler, bits 0 / 1 hunting buddy 1 / 2, bit 3 out with the Meownster Hunters, bit 12 Palico Board team, bit 19 at the Trader, bits 20 / 21 in the Dojo, bit 5 hired, DLC bits 7, 8, 10, quest Palico bit 23, outing reward toggle bit 25 (see `save-fields.csv`). The game clears a role bit only on the Palico the role at `0x23B9D` names, so a record copied with one shows as in use for good (issue 13) |
 | `+0xE4` | 28 | no accessor, 0 |
 | `+0x100` | 7 × u16 | equipment references, `0xFFFF` = none (the loader gives defaults then) |
 | `+0x10E` | 12 | look block, the hunter's character-creation layout (slot header `+0x240`): `+0` = 15 (Prowler), `+1` voice (1–3), `+2` eyes, `+3` clothing, `+6` coat, `+7` ears, `+8` tail |

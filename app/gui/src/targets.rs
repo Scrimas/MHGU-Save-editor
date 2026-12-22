@@ -1142,7 +1142,7 @@ impl Target {
     }
 
     /// Put the file's value back, then redo what depends on it (HR copies, the Guild
-    /// Card monster log).
+    /// Card monster log, the Palicoes' role flags).
     pub fn restore(&self, live: &mut Save, orig: &Save, slot: usize) {
         // a leased monster's record goes back by value: the store's other records stay
         if let Target::DeMonster(k, f) = *self
@@ -1168,6 +1168,7 @@ impl Target {
                 ch::set_hr_points(live, base, p);
             }
             Target::Monster(i, _) => monsters::sync_card(live, base, i),
+            Target::PalRole(_) => otomo::sync_flags(live, base),
             // another pet still adopted keeps the flag every adoption raises
             Target::Pet(_) if (0..unlocks::PETS).any(|k| unlocks::adopted(live, base, k)) => {
                 Char::new(&mut *live, slot).set_flag(unlocks::ADOPT_FLAG, true);

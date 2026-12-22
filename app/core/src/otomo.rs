@@ -19,6 +19,8 @@ use crate::save::Save;
 /// `0x25f840`); 0xFF = none.
 pub const ROLES: usize = 0x23B9D;
 pub const ROLE_N: usize = 3;
+/// Each role's bit in the flags of the Palico that has it (`palico::FLAGS`).
+const ROLE_FLAGS: [u32; ROLE_N] = [1 << 24, 1 << 0, 1 << 1];
 pub const NONE: u8 = 0xFF;
 /// Palico Dojo sessions completed, at most 100 (sOtomo `+0x1384b`). Award 53 goes with
 /// 50 sessions (`0x3ed174`, a `>=` test); `set_dojo_done` gives it with the count. The
@@ -101,7 +103,21 @@ pub fn set_role(s: &mut Save, base: usize, r: usize, p: Option<usize>) -> Vec<us
             changed.push(k);
         }
     }
+    sync_flags(s, base);
     changed
+}
+
+/// Give every Palico the role bits `ROLES` says. The game clears a bit only on the Palico
+/// `ROLES` names, so a stale one shows the Palico as in use for good (issue 13). DERIVED.
+pub fn sync_flags(s: &mut Save, base: usize) {
+    for i in 0..LIST_N {
+        let at = base + palico::offset(i) + palico::FLAGS;
+        let mut flags = s.u32(at);
+        for (r, bit) in ROLE_FLAGS.into_iter().enumerate() {
+            flags = if role(s, base, r) == Some(i) { flags | bit } else { flags & !bit };
+        }
+        s.set_u32(at, flags);
+    }
 }
 
 pub fn dojo_done(s: &Save, base: usize) -> u8 {
@@ -275,6 +291,23 @@ mod tests {
         assert!(set_role(&mut s, B, 2, Some(LIST_N)).is_empty(), "for hire");
         assert_eq!(set_role(&mut s, B, 0, None), vec![0]);
         assert_eq!(role(&s, B, 0), None);
+    }
+
+    #[test]
+    fn role_flags_follow_the_roles() {
+        let mut s = with_palicoes(4);
+        let flags = |s: &Save| -> Vec<u32> { (0..4).map(|i| palico::get(s, B, i).flags).collect() };
+        // buddy 1 is Palico 2; Palico 3 has a stale buddy 2 bit and is out on an expedition
+        for (i, f) in [0x20, 0x5A0, 0x21, 0x2A].into_iter().enumerate() {
+            s.set_u32(B + palico::offset(i) + palico::FLAGS, f);
+        }
+        set_role(&mut s, B, 1, Some(1));
+        assert_eq!(flags(&s), [0x20, 0x5A1, 0x20, 0x28]);
+        // the buddy becomes the Prowler, then nobody is
+        set_role(&mut s, B, 0, Some(1));
+        assert_eq!(flags(&s), [0x20, 0x10005A0, 0x20, 0x28]);
+        set_role(&mut s, B, 0, None);
+        assert_eq!(flags(&s), [0x20, 0x5A0, 0x20, 0x28]);
     }
 
     #[test]
