@@ -300,6 +300,62 @@ impl Palico {
         }
     }
 
+    /// Make a list pass the game's check (`check`): an entry that fits its slot stays, the
+    /// other slots and the empty taught ones take one the list already had that fits there,
+    /// else the first entry of the game that does (a taught slot stays empty), then the
+    /// equipped entries follow.
+    /// False, with nothing changed, when no list can pass: a forte the game does not have.
+    pub fn mend(&mut self, moves: bool) -> bool {
+        if self.forte().is_none() {
+            return false;
+        }
+        let mut p = self.clone();
+        if p.list_problem(moves).is_some() {
+            let layout = p.layout(moves);
+            let (old, none) = if moves { (p.move_list().to_vec(), NO_MOVE) } else { (p.skill_list().to_vec(), NO_SKILL) };
+            let mut special = !moves && p.flags & SPECIAL_SKILL_FLAGS != 0;
+            let mut list = vec![none; layout.len()];
+            let mut spare = vec![];
+            for (k, &id) in old.iter().enumerate() {
+                let fits = id != 0 && k < layout.len() && p.fits(moves, k, id);
+                if id != none && (fits || (special && layout.get(k) == Some(&Slot::Random(2)) && special_skill(id))) {
+                    special &= fits;
+                    list[k] = id;
+                } else {
+                    spare.push(id);
+                }
+            }
+            for (k, slot) in layout.iter().enumerate() {
+                if list[k] != none {
+                    continue;
+                }
+                // the forte's and every Palico's entries are due whatever the other slots hold
+                let due = matches!(slot, Slot::Innate | Slot::Universal(_));
+                let takes = |x: u8| x != 0 && x != none && p.fits(moves, k, x) && (due || !list.contains(&x));
+                let id = spare.iter().copied().find(|&x| takes(x)).or_else(|| (1..none).find(|&x| *slot != Slot::Taught && takes(x)));
+                list[k] = id.unwrap_or(0);
+            }
+            let (to, len): (&mut [u8], &mut u8) = if moves { (&mut p.learned, &mut p.move_len) } else { (&mut p.skills, &mut p.skill_len) };
+            to.fill(none);
+            to[..list.len()].copy_from_slice(&list);
+            *len = list.len() as u8;
+        }
+        let innate = if moves { p.innate_moves() } else { 0 };
+        let list = if moves { p.move_list().to_vec() } else { p.skill_list().to_vec() };
+        let on = if moves { &mut p.moves } else { &mut p.skills_on };
+        let was = std::mem::replace(on, [0; 8]);
+        let missing = list[..innate].iter().filter(|x| !was.contains(x));
+        for &x in missing.chain(was.iter().filter(|&&x| x != 0 && list.contains(&x))) {
+            equip(on, x, true);
+        }
+        p.fit_equipped();
+        let ok = p.check(moves).is_none();
+        if ok {
+            *self = p;
+        }
+        ok
+    }
+
     /// Change the forte: the innate move, the second one (kept when the new forte has it)
     /// and the innate skills become the new forte's, equipped where the old ones were (the
     /// innate moves always), then the equipped entries are fit to the level. Charisma's
@@ -647,6 +703,12 @@ pub fn set(s: &mut Save, base: usize, i: usize, p: &Palico) {
     if old.skills != p.skills {
         s.put(o + SKILLS, &p.skills);
     }
+    if old.move_len != p.move_len {
+        s.set_u8(o + MOVE_LEN, p.move_len);
+    }
+    if old.skill_len != p.skill_len {
+        s.set_u8(o + SKILL_LEN, p.skill_len);
+    }
     if old.greeting != p.greeting {
         s.set_str(o + GREETING.0, GREETING.1, &p.greeting);
     }
@@ -794,6 +856,25 @@ mod tests {
         assert!(p.set_forte(1));
         assert_eq!((&p.learned[..2], &p.skills[..2], &p.moves[..3]), (&[29, 6][..], &[3, 10][..], &[29, 6, 0][..]));
         assert_eq!((p.check(true), p.check(false)), (None, None));
+    }
+
+    #[test]
+    fn mending_a_list_keeps_what_fits() {
+        // issue 10: another move over Mini Barrel Bombay, equipped
+        let mut p = musashi();
+        let good = p.clone();
+        p.learned[2] = 2;
+        p.moves[2] = 2;
+        assert!(p.mend(true));
+        assert_eq!((p.check(true), &p.learned[..10], &p.moves), (None, &good.learned[..10], &[37, 27, 2, 0, 0, 0, 0, 0]));
+        assert_eq!(p.learned[10..12], [2, 0], "it moved to a taught slot, still equipped");
+        // too short: the slots missing are filled, the others stay
+        p.move_len = 8;
+        assert!(p.mend(true));
+        assert_eq!((p.check(true), p.move_len, &p.learned[..8]), (None, 12, &good.learned[..8]));
+        // a forte the game does not have
+        p.bias = 9;
+        assert!(!p.mend(true));
     }
 
     #[test]

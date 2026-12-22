@@ -118,9 +118,18 @@ pub fn set_card_quests(s: &mut Save, base: usize, k: usize, v: u16) {
     s.set_u16(base + CARD_QUESTS + 2 * k, v.min(MAX_USE));
 }
 
-pub fn greeting(s: &Save, base: usize) -> String {
-    let u: Vec<u16> = (0..GREETING_UNITS).map(|k| s.u16(base + CARD_GREETING + 2 * k)).take_while(|&u| u != 0).collect();
+fn utf16(s: &Save, at: usize, units: usize) -> String {
+    let u: Vec<u16> = (0..units).map(|k| s.u16(at + 2 * k)).take_while(|&u| u != 0).collect();
     String::from_utf16_lossy(&u)
+}
+
+pub fn greeting(s: &Save, base: usize) -> String {
+    utf16(s, base + CARD_GREETING, GREETING_UNITS)
+}
+
+/// The name on the own Guild Card.
+pub fn card_name(s: &Save, base: usize) -> String {
+    utf16(s, base + CARD, CARD_NAME_UNITS)
 }
 
 /// Write the greeting, cut to fit with its terminator.

@@ -39,7 +39,7 @@ msgstr "e altri {}"
 msgid "Review"
 msgstr "Revisione"
 
-#: app/gui/ui/app.slint app/gui/ui/common.slint
+#: app/gui/ui/app.slint app/gui/ui/common.slint app/gui/ui/fix.slint
 #: app/gui/ui/mobile/pages/overview.slint app/gui/ui/mobile/widgets.slint
 msgid "Close"
 msgstr "Chiudi"
@@ -765,6 +765,17 @@ msgstr "Database"
 msgid "Save map"
 msgstr "Mappa salvataggio"
 
+#: app/gui/ui/app.slint
+msgid "Fix save…"
+msgstr "Ripara salvataggio…"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/ui/app.slint
+msgid "Fix save, {n} problem found"
+msgid_plural "Fix save, {n} problems found"
+msgstr[0] "Ripara salvataggio, {n} problema trovato"
+msgstr[1] "Ripara salvataggio, {n} problemi trovati"
+
 #: app/gui/ui/app.slint app/gui/ui/mobile/sheets.slint
 msgid "Characters…"
 msgstr "Personaggi…"
@@ -1047,6 +1058,18 @@ msgstr "Quantità"
 msgid "Staged: undo it in Review until you write."
 msgstr "In sospeso: puoi annullare in Revisione finché non scrivi."
 
+#: app/gui/ui/fix.slint
+msgid "Open its page"
+msgstr "Apri la sua pagina"
+
+#: app/gui/src/views/fix_ui.rs app/gui/ui/fix.slint
+msgid "Fix save"
+msgstr "Ripara salvataggio"
+
+#: app/gui/ui/fix.slint
+msgid "Nothing is broken, and the save's copies agree."
+msgstr "Non c'è nulla di danneggiato e le copie del salvataggio coincidono."
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/mobile/app.slint
 msgid "{} selected"
@@ -1117,9 +1140,9 @@ msgstr "Le modifiche in Revisione non sono ancora nel salvataggio. Aprendo un al
 msgid "Open"
 msgstr "Aperta"
 
-#: app/gui/src/views/characters.rs app/gui/src/views/mod.rs
-#: app/gui/src/views/palicoes.rs app/gui/src/views/transfer_ui.rs
-#: app/gui/ui/mobile/app.slint
+#: app/gui/src/views/characters.rs app/gui/src/views/fix_ui.rs
+#: app/gui/src/views/mod.rs app/gui/src/views/palicoes.rs
+#: app/gui/src/views/transfer_ui.rs app/gui/ui/mobile/app.slint
 msgid "Added to Review"
 msgstr "Aggiunto a Revisione"
 
@@ -1246,7 +1269,7 @@ msgstr "Casella {}: vuota"
 msgid "Slot {}: {} ×{}"
 msgstr "Casella {}: {} ×{}"
 
-#: app/gui/src/diff.rs app/gui/src/targets.rs
+#: app/gui/src/diff.rs app/gui/src/fix.rs app/gui/src/targets.rs
 #: app/gui/src/views/equipment_page.rs app/gui/src/views/items_page.rs
 #: app/gui/src/views/names.rs app/gui/src/views/reorder.rs
 #: app/gui/ui/mobile/pages/equipment.slint app/gui/ui/mobile/pages/items.slint
@@ -3182,6 +3205,62 @@ msgid_plural "{n} bytes"
 msgstr[0] "{n} byte"
 msgstr[1] "{n} byte"
 
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/fix.rs
+msgid "Replace {n} entry that does not fit"
+msgid_plural "Replace {n} entries that do not fit"
+msgstr[0] "Sostituisci {n} voce non adatta"
+msgstr[1] "Sostituisci {n} voci non adatte"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Change to: {}"
+msgstr "Cambia in: {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Pouch slots {}–{}"
+msgstr "Caselle {}–{} della borsa"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Item box slots {}–{}"
+msgstr "Caselle {}–{} della cassa oggetti"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Palico box slots {}–{}"
+msgstr "Caselle {}–{} della cassa compagni"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Box slots {}–{}"
+msgstr "Caselle {}–{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Take them from {}"
+msgstr "Prendili da {}"
+
+#: app/gui/src/fix.rs
+msgid "Empty them"
+msgstr "Svuotale"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Only in {}"
+msgstr "Solo in {}"
+
+#: app/gui/src/fix.rs
+msgid "Another value in each"
+msgstr "Un valore diverso in ognuna"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs app/gui/src/targets.rs
+#: app/gui/src/views/equipment_page.rs
+msgid "My Set {} “{}”"
+msgstr "Set equipaggiamento {} “{}”"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/fmt.rs
 msgid "{}h {}m"
@@ -4148,6 +4227,14 @@ msgid "Box slot {}"
 msgstr "Casella {}"
 
 #: app/gui/src/targets.rs
+msgid "Worn gear"
+msgstr "Equipaggiamento indossato"
+
+#: app/gui/src/targets.rs
+msgid "In use as"
+msgstr "In uso come"
+
+#: app/gui/src/targets.rs
 msgid "Whole Palico"
 msgstr "Compagno intero"
 
@@ -4238,11 +4325,6 @@ msgstr "{} · missioni"
 msgid "Character slot {}"
 msgstr "Slot personaggio {}"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/targets.rs app/gui/src/views/equipment_page.rs
-msgid "My Set {} “{}”"
-msgstr "Set equipaggiamento {} “{}”"
-
 #: app/gui/src/targets.rs
 msgid "Hunting style and Hunter Arts"
 msgstr "Stile di caccia e Arti di caccia"
@@ -4304,6 +4386,15 @@ msgstr "Compagni StreetPass"
 #: app/gui/src/views/palicoes.rs
 msgid "Type {}"
 msgstr "Tipo {}"
+
+#: app/core/src/character.rs app/gui/src/targets.rs
+#: app/gui/src/views/cards_ui.rs
+msgid "Prowler"
+msgstr "Cacciamiao"
+
+#: app/gui/src/targets.rs
+msgid "Not in use"
+msgstr "Non in uso"
 
 #: app/gui/src/targets.rs
 msgid "No Palico"
@@ -4678,8 +4769,18 @@ msgstr "{} due volte"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
+msgid "Palico box slot {} does not exist"
+msgstr "la casella {} della cassa compagni non esiste"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
 msgid "box slot {} does not exist"
 msgstr "la casella {} non esiste"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "Palico box slot {} holds no {}"
+msgstr "la casella {} della cassa compagni non contiene: {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
@@ -4688,13 +4789,33 @@ msgstr "la casella {} non contiene: {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
-msgid "Palico box slot {} does not exist"
-msgstr "la casella {} della cassa compagni non esiste"
+msgid "Palico box slot {} is worn by {} too"
+msgstr "la casella {} della cassa compagni è indossata anche da {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
-msgid "Palico box slot {} holds no {}"
-msgstr "la casella {} della cassa compagni non contiene: {}"
+msgid "the title screen says {}"
+msgstr "la schermata del titolo indica {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "the Guild Card says {}"
+msgstr "la tessera Gilda indica {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "marked as {}, which it is not"
+msgstr "segnato come {}, ma non lo è"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "{}, but not marked as in use"
+msgstr "{}, ma non segnato come in uso"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "Palico place {} is empty"
+msgstr "il posto compagno {} è vuoto"
 
 #: app/gui/src/warnings.rs
 msgid "not a body type of the game"
@@ -4915,10 +5036,6 @@ msgstr "Aggiornata {}"
 #: app/gui/src/views/cards_ui.rs
 msgid "Received {}"
 msgstr "Ricevuta {}"
-
-#: app/core/src/character.rs app/gui/src/views/cards_ui.rs
-msgid "Prowler"
-msgstr "Cacciamiao"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/cards_ui.rs
@@ -5710,7 +5827,7 @@ msgid "Snapshot from {}"
 msgstr "Istantanea di {}"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/views/file.rs
+#: app/gui/src/views/file.rs app/gui/src/views/fix_ui.rs
 msgid "{n} difference"
 msgid_plural "{n} differences"
 msgstr[0] "{n} differenza"
@@ -6086,6 +6203,63 @@ msgid_plural "Item box: {} items added ×{}"
 msgstr[0] "Cassa oggetti: {} oggetto aggiunto ×{}"
 msgstr[1] "Cassa oggetti: {} oggetti aggiunti ×{}"
 
+#: app/gui/src/views/fix_ui.rs
+msgid "Broken"
+msgstr "Danneggiato"
+
+#: app/gui/src/views/fix_ui.rs
+msgid "Values the game never makes (yours to keep if you made them)"
+msgstr "Valori che il gioco non produce mai (tienili se li hai messi tu)"
+
+#: app/gui/src/views/fix_ui.rs
+msgid "The save's copies differ"
+msgstr "Le copie del salvataggio differiscono"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{n} broken value"
+msgid_plural "{n} broken values"
+msgstr[0] "{n} valore danneggiato"
+msgstr[1] "{n} valori danneggiati"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs app/gui/src/views/mod.rs
+msgid "{n} value the game cannot produce"
+msgid_plural "{n} values the game cannot produce"
+msgstr[0] "{n} valore che il gioco non può produrre"
+msgstr[1] "{n} valori che il gioco non può produrre"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/fix_ui.rs
+msgid "{} is from another moment of play: what you take from it mixes the two."
+msgstr "{} è di un altro momento di gioco: ciò che prendi da lì mescola i due."
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{} also differs in {n} field no page shows; the opened file's is kept."
+msgid_plural "{} also differs in {n} fields no page shows; the opened file's are kept."
+msgstr[0] "{} differisce anche in {n} campo che nessuna pagina mostra; resta quello del file aperto."
+msgstr[1] "{} differisce anche in {n} campi che nessuna pagina mostra; restano quelli del file aperto."
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "Send {n} fix to Review"
+msgid_plural "Send {n} fixes to Review"
+msgstr[0] "Invia {n} riparazione a Revisione"
+msgstr[1] "Invia {n} riparazioni a Revisione"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/fix_ui.rs
+msgid "Values taken from {}"
+msgstr "Valori presi da {}"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{n} fix"
+msgid_plural "{n} fixes"
+msgstr[0] "{n} riparazione"
+msgstr[1] "{n} riparazioni"
+
 #: app/gui/src/views/items_page.rs
 msgid "No Wystone"
 msgstr "Nessuna Wypietra"
@@ -6145,13 +6319,6 @@ msgstr "Nessuna modifica in sospeso"
 #: app/gui/src/views/mod.rs
 msgid "{} · {} · not written yet"
 msgstr "{} · {} · ancora da scrivere"
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/views/mod.rs
-msgid "{n} value the game cannot produce"
-msgid_plural "{n} values the game cannot produce"
-msgstr[0] "{n} valore che il gioco non può produrre"
-msgstr[1] "{n} valori che il gioco non può produrre"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/mod.rs
@@ -6739,6 +6906,14 @@ msgstr "Compagno 1"
 #: app/gui/src/views/palicoes.rs
 msgid "Hunting buddy 2"
 msgstr "Compagno 2"
+
+#: app/gui/src/views/palicoes.rs
+msgid "Meownster Hunters member"
+msgstr "membro dei Cacciatori di miaostri"
+
+#: app/gui/src/views/palicoes.rs
+msgid "Palico Board team member"
+msgstr "membro della squadra della Bacheca compagni"
 
 #: app/gui/src/views/palicoes.rs
 msgid "Scout Method"

@@ -13,17 +13,19 @@ pub struct Line {
     pub label: String,
     pub old: String,
     pub new: String,
+    /// The character and the value; none for a heading and for bytes no value covers.
+    pub target: Option<(usize, Target)>,
 }
 
 fn heading(v: &mut Vec<Line>, group: &str) {
     if v.last().is_none_or(|l| l.group != group) {
-        v.push(Line { group: group.into(), label: String::new(), old: String::new(), new: String::new() });
+        v.push(Line { group: group.into(), label: String::new(), old: String::new(), new: String::new(), target: None });
     }
 }
 
-fn line(v: &mut Vec<Line>, group: &str, label: String, old: String, new: String) {
+fn line(v: &mut Vec<Line>, group: &str, label: String, old: String, new: String, target: Option<(usize, Target)>) {
     heading(v, group);
-    v.push(Line { group: group.into(), label, old, new });
+    v.push(Line { group: group.into(), label, old, new, target });
 }
 
 /// "Scrimas (slot 1)"; the name in either save.
@@ -55,7 +57,7 @@ pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
         }
         let (old, new) = (t.read(a, k), t.read(b, k));
         if old != new {
-            line(out, group, t.label(b, k), old, new);
+            line(out, group, t.label(b, k), old, new, Some((k, *t)));
         }
         for i in bytes {
             changed[i] = false;
@@ -75,7 +77,7 @@ pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
         // a character made or deleted: one line, not its every value
         if a.slot_used(k) != b.slot_used(k) {
             let name = |s: &Save| if s.slot_used(k) { character::get(s, base).name } else { tr("Empty").to_string() };
-            line(&mut out, &who, trf("Slot {}", &[&(k + 1)]), name(a), name(b));
+            line(&mut out, &who, trf("Slot {}", &[&(k + 1)]), name(a), name(b), Some((k, Target::Slot(k))));
             changed[base..end].fill(false);
             changed[room].fill(false);
             changed[save::SLOT_USED + k] = false;
@@ -107,7 +109,7 @@ pub fn diff(a: &Save, b: &Save) -> Vec<Line> {
         rest.push((tr("Bytes outside the save map").into(), unmapped));
     }
     for (label, n) in rest {
-        line(&mut out, tr("Other bytes"), label, String::new(), trn("{n} byte", "{n} bytes", n as i64, &[]));
+        line(&mut out, tr("Other bytes"), label, String::new(), trn("{n} byte", "{n} bytes", n as i64, &[]), None);
     }
     out
 }

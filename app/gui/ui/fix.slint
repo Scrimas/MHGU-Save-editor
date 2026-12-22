@@ -1,0 +1,91 @@
+// Fix save dialog (sidebar): what is broken in the open save, and where its copies differ,
+// each with the repair proposed. Nothing changes until the ones picked go to Review.
+// Models and rules: views/fix_ui.rs, fix.rs.
+
+import { Button, ListView, Palette } from "std-widgets.slint";
+import { Api, Tok, Win, Modal, Muted, Hairline, KeyActivate, FocusRing, ConfidenceTag, Confidence, EmptyState, FixRow, Picker, Reveal, SectionTitle, TextLink } from "common.slint";
+import { TriBox } from "fill.slint";
+
+component FixLine inherits Rectangle {
+    in property <FixRow> r;
+    property <bool> heading: r.head != "";
+    property <bool> fixable: r.options.length > 0;
+    property <length> pick-w: clamp(root.width * 0.36, 200px, 360px);
+    height: root.heading ? 44px : 58px;
+    if root.heading: SectionTitle { x: 14px; y: root.height - self.height - 8px; text: r.head; }
+    if !root.heading: Hairline { y: 0; width: parent.width; }
+    if !root.heading: HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: Tok.gap;
+        if r.tick: Rectangle {
+            width: 18px;
+            accessible-role: checkbox;
+            accessible-label: r.label;
+            accessible-checked: r.on;
+            accessible-enabled: root.fixable;
+            accessible-action-default => { Api.fix-toggle(r.key); }
+            fk := KeyActivate { enabled: root.fixable; activated => { Api.fix-toggle(r.key); } }
+            TriBox { y: (parent.height - self.height) / 2; checked: r.on; enabled: root.fixable; }
+            FocusRing {
+                width: 24px;
+                height: 24px;
+                shown: fk.has-focus && !fk.by-mouse;
+                border-radius: 5px;
+            }
+            TouchArea { enabled: root.fixable; clicked => { fk.click-focus(); Api.fix-toggle(r.key); } }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            min-width: 0px;
+            Text { text: r.label; overflow: elide; }
+            Muted { text: r.sub; wrap: no-wrap; overflow: elide; }
+        }
+        if root.fixable: VerticalLayout {
+            alignment: center;
+            width: root.pick-w;
+            Picker { model: r.options; value: r.pick; picked(i) => { Api.fix-choose(r.key, i); } }
+        }
+        // only the user can tell what goes there
+        if !root.fixable: VerticalLayout {
+            alignment: center;
+            TextLink { text: @tr("Open its page"); clicked => { Api.fix-goto(r.key); } }
+        }
+    }
+}
+
+export component FixDialog inherits Modal {
+    property <bool> any: Api.fix-rows.length > 0;
+    card-width: root.any ? min(1000px, Win.width * 0.94) : 520px;
+    card-height: root.any ? min(760px, Win.height * 0.88) : 0px;
+    dismiss => { Api.fix-open = false; }
+    Text { text: @tr("Fix save"); font-size: 20px; font-weight: 600; vertical-stretch: 0; }
+    if root.any: Muted { text: Api.fix-sub; vertical-stretch: 0; }
+    if !root.any: EmptyState { text: @tr("Nothing is broken, and the save's copies agree."); }
+    if root.any: Rectangle {
+        vertical-stretch: 1;
+        border-radius: Tok.radius;
+        border-width: 1px;
+        border-color: Tok.line;
+        clip: true;
+        ListView {
+            for r in Api.fix-rows: FixLine { r: r; }
+        }
+    }
+    VerticalLayout {
+        vertical-stretch: 0;
+        Reveal {
+            shown: Api.fix-note != "";
+            Muted { text: Api.fix-note; }
+        }
+    }
+    HorizontalLayout {
+        vertical-stretch: 0;
+        spacing: Tok.tight;
+        if root.any: ConfidenceTag { level: Confidence.derived; }
+        Rectangle { horizontal-stretch: 1; }
+        Button { text: @tr("Close"); clicked => { Api.fix-open = false; } }
+        if root.any: Button { text: Api.fix-action; primary: true; enabled: Api.fix-ready > 0; clicked => { Api.fix-apply(); } }
+    }
+}

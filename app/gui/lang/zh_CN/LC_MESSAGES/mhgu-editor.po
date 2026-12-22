@@ -39,7 +39,7 @@ msgstr "以及其他 {} 项"
 msgid "Review"
 msgstr "审阅"
 
-#: app/gui/ui/app.slint app/gui/ui/common.slint
+#: app/gui/ui/app.slint app/gui/ui/common.slint app/gui/ui/fix.slint
 #: app/gui/ui/mobile/pages/overview.slint app/gui/ui/mobile/widgets.slint
 msgid "Close"
 msgstr "关闭"
@@ -759,6 +759,16 @@ msgstr "数据库"
 msgid "Save map"
 msgstr "存档结构"
 
+#: app/gui/ui/app.slint
+msgid "Fix save…"
+msgstr "修复存档…"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/ui/app.slint
+msgid "Fix save, {n} problem found"
+msgid_plural "Fix save, {n} problems found"
+msgstr[0] "修复存档，发现 {n} 个问题"
+
 #: app/gui/ui/app.slint app/gui/ui/mobile/sheets.slint
 msgid "Characters…"
 msgstr "角色…"
@@ -1036,6 +1046,18 @@ msgstr "数量"
 msgid "Staged: undo it in Review until you write."
 msgstr "已暂存：写入之前可以在审阅中撤销。"
 
+#: app/gui/ui/fix.slint
+msgid "Open its page"
+msgstr "打开所在页面"
+
+#: app/gui/src/views/fix_ui.rs app/gui/ui/fix.slint
+msgid "Fix save"
+msgstr "修复存档"
+
+#: app/gui/ui/fix.slint
+msgid "Nothing is broken, and the save's copies agree."
+msgstr "没有损坏，存档的各个副本也一致。"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/mobile/app.slint
 msgid "{} selected"
@@ -1106,9 +1128,9 @@ msgstr "审阅中的更改尚未写入存档。打开另一个存档会丢弃这
 msgid "Open"
 msgstr "未报告"
 
-#: app/gui/src/views/characters.rs app/gui/src/views/mod.rs
-#: app/gui/src/views/palicoes.rs app/gui/src/views/transfer_ui.rs
-#: app/gui/ui/mobile/app.slint
+#: app/gui/src/views/characters.rs app/gui/src/views/fix_ui.rs
+#: app/gui/src/views/mod.rs app/gui/src/views/palicoes.rs
+#: app/gui/src/views/transfer_ui.rs app/gui/ui/mobile/app.slint
 msgid "Added to Review"
 msgstr "已添加到审阅"
 
@@ -1234,7 +1256,7 @@ msgstr "第{}格：空"
 msgid "Slot {}: {} ×{}"
 msgstr "第{}格：{} ×{}"
 
-#: app/gui/src/diff.rs app/gui/src/targets.rs
+#: app/gui/src/diff.rs app/gui/src/fix.rs app/gui/src/targets.rs
 #: app/gui/src/views/equipment_page.rs app/gui/src/views/items_page.rs
 #: app/gui/src/views/names.rs app/gui/src/views/reorder.rs
 #: app/gui/ui/mobile/pages/equipment.slint app/gui/ui/mobile/pages/items.slint
@@ -3166,6 +3188,61 @@ msgid "{n} byte"
 msgid_plural "{n} bytes"
 msgstr[0] "{n} 字节"
 
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/fix.rs
+msgid "Replace {n} entry that does not fit"
+msgid_plural "Replace {n} entries that do not fit"
+msgstr[0] "替换 {n} 个不符的条目"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Change to: {}"
+msgstr "改为：{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Pouch slots {}–{}"
+msgstr "道具袋第{}–{}格"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Item box slots {}–{}"
+msgstr "道具箱第{}–{}格"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Palico box slots {}–{}"
+msgstr "随从装备箱第{}–{}格"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Box slots {}–{}"
+msgstr "装备箱第{}–{}格"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Take them from {}"
+msgstr "从 {} 取回"
+
+#: app/gui/src/fix.rs
+msgid "Empty them"
+msgstr "清空"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs
+msgid "Only in {}"
+msgstr "只在 {} 中"
+
+#: app/gui/src/fix.rs
+msgid "Another value in each"
+msgstr "各副本的数值不同"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/fix.rs app/gui/src/targets.rs
+#: app/gui/src/views/equipment_page.rs
+msgid "My Set {} “{}”"
+msgstr "装备个人组合 {}“{}”"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/fmt.rs
 msgid "{}h {}m"
@@ -4107,6 +4184,14 @@ msgid "Box slot {}"
 msgstr "装备箱第{}格"
 
 #: app/gui/src/targets.rs
+msgid "Worn gear"
+msgstr "穿戴中的装备"
+
+#: app/gui/src/targets.rs
+msgid "In use as"
+msgstr "当前职务"
+
+#: app/gui/src/targets.rs
 msgid "Whole Palico"
 msgstr "整只随从"
 
@@ -4197,11 +4282,6 @@ msgstr "{}任务"
 msgid "Character slot {}"
 msgstr "存档位 {}"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/targets.rs app/gui/src/views/equipment_page.rs
-msgid "My Set {} “{}”"
-msgstr "装备个人组合 {}“{}”"
-
 #: app/gui/src/targets.rs
 msgid "Hunting style and Hunter Arts"
 msgstr "狩猎风格与狩技"
@@ -4263,6 +4343,15 @@ msgstr "擦肩随从"
 #: app/gui/src/views/palicoes.rs
 msgid "Type {}"
 msgstr "类型 {}"
+
+#: app/core/src/character.rs app/gui/src/targets.rs
+#: app/gui/src/views/cards_ui.rs
+msgid "Prowler"
+msgstr "猎喵"
+
+#: app/gui/src/targets.rs
+msgid "Not in use"
+msgstr "未使用"
 
 #: app/gui/src/targets.rs
 msgid "No Palico"
@@ -4635,8 +4724,18 @@ msgstr "{} 出现两次"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
+msgid "Palico box slot {} does not exist"
+msgstr "随从装备箱第 {} 格不存在"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
 msgid "box slot {} does not exist"
 msgstr "装备箱第 {} 格不存在"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "Palico box slot {} holds no {}"
+msgstr "随从装备箱第 {} 格中没有{}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
@@ -4645,13 +4744,33 @@ msgstr "装备箱第 {} 格中没有{}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
-msgid "Palico box slot {} does not exist"
-msgstr "随从装备箱第 {} 格不存在"
+msgid "Palico box slot {} is worn by {} too"
+msgstr "随从装备箱第 {} 格也由 {} 装备"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/warnings.rs
-msgid "Palico box slot {} holds no {}"
-msgstr "随从装备箱第 {} 格中没有{}"
+msgid "the title screen says {}"
+msgstr "标题画面显示 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "the Guild Card says {}"
+msgstr "公会卡片显示 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "marked as {}, which it is not"
+msgstr "标记为{}，但实际不是"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "{}, but not marked as in use"
+msgstr "{}，但未标记为使用中"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/warnings.rs
+msgid "Palico place {} is empty"
+msgstr "随从栏位{}是空的"
 
 #: app/gui/src/warnings.rs
 msgid "not a body type of the game"
@@ -4871,10 +4990,6 @@ msgstr "更新于 {}"
 #: app/gui/src/views/cards_ui.rs
 msgid "Received {}"
 msgstr "收到于 {}"
-
-#: app/core/src/character.rs app/gui/src/views/cards_ui.rs
-msgid "Prowler"
-msgstr "猎喵"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/cards_ui.rs
@@ -5656,7 +5771,7 @@ msgid "Snapshot from {}"
 msgstr "{} 的快照"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/views/file.rs
+#: app/gui/src/views/file.rs app/gui/src/views/fix_ui.rs
 msgid "{n} difference"
 msgid_plural "{n} differences"
 msgstr[0] "{n} 处差异"
@@ -6026,6 +6141,58 @@ msgid "Item box: {} item added ×{}"
 msgid_plural "Item box: {} items added ×{}"
 msgstr[0] "道具箱：加入 {} 种道具 ×{}"
 
+#: app/gui/src/views/fix_ui.rs
+msgid "Broken"
+msgstr "损坏"
+
+#: app/gui/src/views/fix_ui.rs
+msgid "Values the game never makes (yours to keep if you made them)"
+msgstr "游戏不会产生的数值（若是您自己改的，可以保留）"
+
+#: app/gui/src/views/fix_ui.rs
+msgid "The save's copies differ"
+msgstr "存档的副本不一致"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{n} broken value"
+msgid_plural "{n} broken values"
+msgstr[0] "{n} 个损坏的数值"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs app/gui/src/views/mod.rs
+msgid "{n} value the game cannot produce"
+msgid_plural "{n} values the game cannot produce"
+msgstr[0] "{n} 个游戏无法产生的数值"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/fix_ui.rs
+msgid "{} is from another moment of play: what you take from it mixes the two."
+msgstr "{} 来自不同的游玩时间点：从中取用的内容会混合两者。"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{} also differs in {n} field no page shows; the opened file's is kept."
+msgid_plural "{} also differs in {n} fields no page shows; the opened file's are kept."
+msgstr[0] "{} 另有 {n} 个没有页面显示的字段不同；保留已打开文件的内容。"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "Send {n} fix to Review"
+msgid_plural "Send {n} fixes to Review"
+msgstr[0] "将 {n} 项修复加入审阅"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/fix_ui.rs
+msgid "Values taken from {}"
+msgstr "从 {} 取回的数值"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/gui/src/views/fix_ui.rs
+msgid "{n} fix"
+msgid_plural "{n} fixes"
+msgstr[0] "{n} 项修复"
+
 #: app/gui/src/views/items_page.rs
 msgid "No Wystone"
 msgstr "无抗龙石"
@@ -6083,12 +6250,6 @@ msgstr "没有待写入的更改"
 #: app/gui/src/views/mod.rs
 msgid "{} · {} · not written yet"
 msgstr "{} · {} · 尚未写入"
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/views/mod.rs
-msgid "{n} value the game cannot produce"
-msgid_plural "{n} values the game cannot produce"
-msgstr[0] "{n} 个游戏无法产生的数值"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/mod.rs
@@ -6669,6 +6830,14 @@ msgstr "同行随从 1"
 #: app/gui/src/views/palicoes.rs
 msgid "Hunting buddy 2"
 msgstr "同行随从 2"
+
+#: app/gui/src/views/palicoes.rs
+msgid "Meownster Hunters member"
+msgstr "猛喵队成员"
+
+#: app/gui/src/views/palicoes.rs
+msgid "Palico Board team member"
+msgstr "随从看板队伍成员"
 
 #: app/gui/src/views/palicoes.rs
 msgid "Scout Method"

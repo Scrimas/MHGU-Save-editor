@@ -12,7 +12,9 @@ pub fn role_name(r: usize) -> String {
     match r {
         0 => tr("Palico played as Prowler"),
         1 => tr("Hunting buddy 1"),
-        _ => tr("Hunting buddy 2"),
+        2 => tr("Hunting buddy 2"),
+        3 => tr("Meownster Hunters member"),
+        _ => tr("Palico Board team member"),
     }
     .into()
 }

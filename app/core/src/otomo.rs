@@ -19,8 +19,9 @@ use crate::save::Save;
 /// `0x25f840`); 0xFF = none.
 pub const ROLES: usize = 0x23B9D;
 pub const ROLE_N: usize = 3;
-/// Each role's bit in the flags of the Palico that has it (`palico::FLAGS`).
-const ROLE_FLAGS: [u32; ROLE_N] = [1 << 24, 1 << 0, 1 << 1];
+/// The bit of each use of a Palico in its flags (`palico::FLAGS`): the roles, then a place
+/// on the Meownster Hunters expedition (`0x1b3db0`) and on the Palico Board team (`0x261ebc`).
+pub const USE_FLAGS: [u32; ROLE_N + 2] = [1 << 24, 1 << 0, 1 << 1, 1 << 3, 1 << 12];
 pub const NONE: u8 = 0xFF;
 /// Palico Dojo sessions completed, at most 100 (sOtomo `+0x1384b`). Award 53 goes with
 /// 50 sessions (`0x3ed174`, a `>=` test); `set_dojo_done` gives it with the count. The
@@ -111,13 +112,34 @@ pub fn set_role(s: &mut Save, base: usize, r: usize, p: Option<usize>) -> Vec<us
 /// `ROLES` names, so a stale one shows the Palico as in use for good (issue 13). DERIVED.
 pub fn sync_flags(s: &mut Save, base: usize) {
     for i in 0..LIST_N {
-        let at = base + palico::offset(i) + palico::FLAGS;
-        let mut flags = s.u32(at);
-        for (r, bit) in ROLE_FLAGS.into_iter().enumerate() {
-            flags = if role(s, base, r) == Some(i) { flags | bit } else { flags & !bit };
-        }
-        s.set_u32(at, flags);
+        sync_flag(s, base, i, ROLE_N);
     }
+}
+
+/// Make the flags of Palico `i` say whether it has each of the first `n` uses.
+pub fn sync_flag(s: &mut Save, base: usize, i: usize, n: usize) {
+    let at = base + palico::offset(i) + palico::FLAGS;
+    let (mut flags, uses) = (s.u32(at), uses(s, base, i));
+    for (u, bit) in USE_FLAGS.into_iter().enumerate().take(n) {
+        flags = if uses.contains(&u) { flags | bit } else { flags & !bit };
+    }
+    s.set_u32(at, flags);
+}
+
+/// The uses (`USE_FLAGS`) Palico `i` is flagged as having.
+pub fn flagged(s: &Save, base: usize, i: usize) -> Vec<usize> {
+    let flags = s.u32(base + palico::offset(i) + palico::FLAGS);
+    (0..USE_FLAGS.len()).filter(|&u| flags & USE_FLAGS[u] != 0).collect()
+}
+
+/// The uses Palico `i` has, whatever its flags say.
+pub fn uses(s: &Save, base: usize, i: usize) -> Vec<usize> {
+    // the last expedition's members stay listed once its results are collected, unflagged
+    // (`0x73ae24` clears the bit of all 84)
+    let out = expedition(s, base) != 0 && members(s, base).contains(&i);
+    let team = board(s, base).contains(&i);
+    let roles = (0..ROLE_N).filter(|&r| role(s, base, r) == Some(i));
+    roles.chain(out.then_some(ROLE_N)).chain(team.then_some(ROLE_N + 1)).collect()
 }
 
 pub fn dojo_done(s: &Save, base: usize) -> u8 {
@@ -356,6 +378,27 @@ mod tests {
             s.set_u32(B + MEMBERS + MEMBER_LEN * k, v);
         }
         assert_eq!(members(&s, B), vec![4, 5, 7]);
+    }
+
+    #[test]
+    fn team_marks_follow_the_teams() {
+        let mut s = with_palicoes(4);
+        s.put(B + BOARD, &[1, 3, NONE, NONE, NONE, NONE]);
+        for k in 0..MEMBER_N {
+            s.set_u32(B + MEMBERS + MEMBER_LEN * k, if k == 0 { 1 } else { u32::MAX });
+        }
+        // back home the members stay listed, without the mark
+        for (state, out) in [(0, vec![]), (1, vec![ROLE_N]), (2, vec![ROLE_N])] {
+            s.set_u8(B + EXPEDITION, state);
+            assert_eq!(uses(&s, B, 1), out, "state {state}");
+        }
+        s.set_u32(B + palico::offset(0) + palico::FLAGS, 0x1028);
+        for i in 0..4 {
+            sync_flag(&mut s, B, i, USE_FLAGS.len());
+            assert_eq!(flagged(&s, B, i), uses(&s, B, i));
+        }
+        assert_eq!(s.u32(B + palico::offset(0) + palico::FLAGS), 0x20, "the other bits stay");
+        assert_eq!(flagged(&s, B, 3), [ROLE_N + 1]);
     }
 
     #[test]

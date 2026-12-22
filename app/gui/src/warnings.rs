@@ -3,15 +3,15 @@
 //! the staged ones, with why it matters (`why`).
 
 use crate::assets;
-use crate::fmt::num;
+use crate::fmt::{num, playtime};
 use crate::i18n::{tr, trf};
-use crate::targets::{Mon, Pal, SetPart, Target};
+use crate::targets::{Mon, PALICO_PIECES, Pal, SetPart, Target};
 use crate::views::{deco_slots, deco_used, piece};
 use mhgu_save::data::{TalismanRow, tables};
 use mhgu_save::equipment::{self, Entry, Kind, Owner};
 use mhgu_save::guildcard as gc;
 use mhgu_save::items::{self, Store};
-use mhgu_save::{Save, arena, character, monsters, palico, progress, sets};
+use mhgu_save::{Save, arena, character, monsters, otomo, palico, progress, sets};
 
 /// Why a warning matters, shown once next to the list of warnings.
 pub fn why() -> &'static str {
@@ -22,7 +22,7 @@ pub fn why() -> &'static str {
 
 /// Whether the asset pack names item `id`: false for the tables' gaps and placeholders.
 /// Without the pack every ID passes.
-fn real_item(id: u16) -> bool {
+pub fn real_item(id: u16) -> bool {
     let n = &assets::names().items;
     n.is_empty() || n.get(id as usize).is_some_and(|x| !x.is_empty() && x != "(None)" && !x.starts_with('-'))
 }
@@ -93,6 +93,11 @@ fn talisman_tables(t: &equipment::Talisman) -> Option<String> {
         .or_else(|| (t.slots > top).then(|| trf("at most {} slots on this talisman type", &[&top])))
 }
 
+/// Whether the asset pack names the piece of entry `e`. Without the pack every one passes.
+pub fn real_piece(owner: Owner, e: &Entry) -> bool {
+    !assets::available() || piece(owner, e.kind(), e.id()).is_some_and(|p| p.is_real())
+}
+
 /// An equipment box entry. Without the asset pack only the talisman rules apply.
 pub fn equip(owner: Owner, e: &Entry) -> Option<String> {
     let k = e.kind();
@@ -103,7 +108,7 @@ pub fn equip(owner: Owner, e: &Entry) -> Option<String> {
         if let Some(w) = talisman(&t).or_else(|| talisman_tables(&t)) {
             return Some(w);
         }
-    } else if assets::available() && !piece(owner, k, e.id()).is_some_and(|p| p.is_real()) {
+    } else if !real_piece(owner, e) {
         return Some(tr("not a piece of the game").into());
     }
     if let (Kind::Weapon(_), Some(p)) = (k, piece(owner, k, e.id()))
@@ -294,7 +299,7 @@ pub fn arts(s: &Save, base: usize, a: &sets::Arts, weapon: Option<u8>) -> Option
 }
 
 /// The class of the weapon in hunter box entry `i` (none: no weapon there).
-fn box_weapon(s: &Save, base: usize, i: u16) -> Option<u8> {
+pub fn box_weapon(s: &Save, base: usize, i: u16) -> Option<u8> {
     match (i as usize) < Owner::Hunter.len(s) {
         true => match equipment::get(s, base, Owner::Hunter, i as usize).kind() {
             Kind::Weapon(c) => Some(c),
@@ -302,6 +307,84 @@ fn box_weapon(s: &Save, base: usize, i: u16) -> Option<u8> {
         },
         false => None,
     }
+}
+
+/// Why box reference `g` of piece `j` (a set's order) is broken: past the box, or an entry
+/// that is no such piece.
+pub fn link(s: &Save, base: usize, owner: Owner, j: usize, g: u16) -> Option<String> {
+    if g == sets::NO_BOX {
+        return None;
+    }
+    let (n, pal) = (g as usize + 1, owner == Owner::Palico);
+    if n > owner.len(s) {
+        return Some(if pal { trf("Palico box slot {} does not exist", &[&n]) } else { trf("box slot {} does not exist", &[&n]) });
+    }
+    if crate::views::fits(pal, j, equipment::get(s, base, owner, g as usize).kind()) {
+        return None;
+    }
+    Some(match pal {
+        true => trf("Palico box slot {} holds no {}", &[&n, &crate::views::palico_piece_label(j)]),
+        false => trf("box slot {} holds no {}", &[&n, &crate::views::set_piece_label(j)]),
+    })
+}
+
+fn links(s: &Save, base: usize, owner: Owner, gear: impl IntoIterator<Item = u16>) -> Option<String> {
+    gear.into_iter().enumerate().find_map(|(j, g)| link(s, base, owner, j, g))
+}
+
+/// The Palico box entries of Palico `i`'s weapon, head and body.
+fn pieces(s: &Save, base: usize, i: usize) -> [u16; PALICO_PIECES] {
+    std::array::from_fn(|j| s.u16(base + palico::offset(i) + palico::GEAR + 2 * j))
+}
+
+/// The Palico before `i` that wears Palico box entry `g` too: a piece goes to one.
+pub fn shared(s: &Save, base: usize, i: usize, g: u16) -> Option<usize> {
+    let worn = |k: usize| !palico::is_empty(s, base, k) && pieces(s, base, k).contains(&g);
+    (0..i.min(palico::LIST_N)).find(|&k| g != palico::NO_GEAR && worn(k))
+}
+
+fn palico_gear(s: &Save, base: usize, i: usize) -> Option<String> {
+    let worn = pieces(s, base, i);
+    links(s, base, Owner::Palico, worn).or_else(|| {
+        worn.into_iter().find_map(|g| {
+            let k = shared(s, base, i, g)?;
+            Some(trf("Palico box slot {} is worn by {} too", &[&(g as usize + 1), &palico::get(s, base, k).name]))
+        })
+    })
+}
+
+/// The save's other copies of a value against the one the game loads. The Guild Card's play
+/// time is left out: the game updates it later.
+fn copies(t: Target, s: &Save, base: usize) -> Option<String> {
+    let c = character::get(s, base);
+    let (now, title, card) = match t {
+        Target::Name => (c.name, s.str(base + character::HDR_NAME, character::NAME_LEN), Some(character::card_name(s, base))),
+        Target::Hr => (num(c.hr), num(s.u16(base + character::HDR_HR)), Some(num(s.u16(base + character::CARD_HR)))),
+        Target::Funds => (num(c.funds), num(s.u32(base + character::HDR_FUNDS)), None),
+        _ => (playtime(c.playtime), playtime(s.u32(base + character::HDR_PLAYTIME)), None),
+    };
+    if title != now {
+        return Some(trf("the title screen says {}", &[&title]));
+    }
+    card.filter(|v| *v != now).map(|v| trf("the Guild Card says {}", &[&v]))
+}
+
+/// Palico `i`'s flags against the roles and teams: one left behind shows it as in use for
+/// good (issue 13).
+fn in_use(s: &Save, base: usize, i: usize) -> Option<String> {
+    let (flagged, uses) = (otomo::flagged(s, base, i), otomo::uses(s, base, i));
+    (0..otomo::USE_FLAGS.len()).find_map(|u| match (flagged.contains(&u), uses.contains(&u)) {
+        (true, false) => Some(trf("marked as {}, which it is not", &[&crate::views::role_name(u)])),
+        (false, true) => Some(trf("{}, but not marked as in use", &[&crate::views::role_name(u)])),
+        _ => None,
+    })
+}
+
+/// A role held by a Palico place that is empty or does not exist.
+fn role(s: &Save, base: usize, r: usize) -> Option<String> {
+    let v = s.u8(base + otomo::ROLES + r);
+    let real = otomo::role(s, base, r).is_some_and(|i| !palico::is_empty(s, base, i));
+    (v != otomo::NONE && !real).then(|| trf("Palico place {} is empty", &[&(v as usize + 1)]))
 }
 
 /// A My Set part: each piece in its place, and the arts as `arts` checks them against the
@@ -312,23 +395,7 @@ fn my_set(s: &Save, base: usize, k: usize, p: SetPart) -> Option<String> {
         return None;
     }
     match p {
-        SetPart::Gear => m.gear.iter().enumerate().find_map(|(j, &g)| {
-            if g == sets::NO_BOX {
-                return None;
-            }
-            let fits = |k: Kind| match j {
-                0 => matches!(k, Kind::Weapon(_)),
-                6 => k == Kind::Talisman,
-                _ => k.code() as usize == j,
-            };
-            match (g as usize) < Owner::Hunter.len(s) {
-                false => Some(trf("box slot {} does not exist", &[&(g as usize + 1)])),
-                true => {
-                    let e = equipment::get(s, base, Owner::Hunter, g as usize);
-                    (!fits(e.kind())).then(|| trf("box slot {} holds no {}", &[&(g as usize + 1), &crate::views::set_piece_label(j)]))
-                }
-            }
-        }),
+        SetPart::Gear => links(s, base, Owner::Hunter, m.gear),
         SetPart::Arts => arts(s, base, &m.arts, box_weapon(s, base, m.gear[0])),
         _ => None,
     }
@@ -337,21 +404,13 @@ fn my_set(s: &Save, base: usize, k: usize, p: SetPart) -> Option<String> {
 /// A Palico set: each piece of the Palico box type of its place (22 weapon, 23 head,
 /// 24 body).
 fn palico_set(s: &Save, base: usize, k: usize) -> Option<String> {
-    sets::palico_set(s, base, k).gear.iter().enumerate().find_map(|(j, &g)| {
-        if g == sets::NO_BOX {
-            return None;
-        }
-        if g as usize >= equipment::PALICO_BOX_N {
-            return Some(trf("Palico box slot {} does not exist", &[&(g as usize + 1)]));
-        }
-        let e = equipment::get(s, base, Owner::Palico, g as usize);
-        (e.kind() != Kind::Other(22 + j as u8)).then(|| trf("Palico box slot {} holds no {}", &[&(g as usize + 1), &crate::views::palico_piece_label(j)]))
-    })
+    links(s, base, Owner::Palico, sets::palico_set(s, base, k).gear)
 }
 
 pub fn of(t: Target, s: &Save, slot: usize) -> Option<String> {
     let base = s.base(slot);
     match t {
+        Target::Name | Target::Hr | Target::Funds | Target::Playtime => copies(t, s, base),
         Target::Arts => arts(s, base, &sets::arts(s, base), Some(sets::weapon_class(s, base))),
         Target::MySet(k, p) => my_set(s, base, k, p),
         Target::PalicoSet(k) => palico_set(s, base, k),
@@ -361,6 +420,10 @@ pub fn of(t: Target, s: &Save, slot: usize) -> Option<String> {
         }
         Target::Loadout(k) => loadout(&items::loadout(s, base, k)),
         Target::Equip(o, i) => equip(o, &equipment::get(s, base, o, i)),
+        Target::Worn => links(s, base, Owner::Hunter, (0..sets::PIECES).map(|j| s.u16(base + equipment::WORN + 2 * j))),
+        Target::PalRole(r) => role(s, base, r),
+        Target::Palico(i, Pal::InUse) => in_use(s, base, i),
+        Target::Palico(i, Pal::Gear) => palico_gear(s, base, i),
         Target::Palico(i, f) => palico(&palico::get(s, base, i), f),
         Target::Monster(i, f) => monster(i, &monsters::get(s, base, i), f),
         Target::Title | Target::Scene | Target::Pose => card(t, s, base),

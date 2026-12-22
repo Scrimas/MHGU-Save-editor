@@ -29,7 +29,7 @@ pub fn palico_piece_label(j: usize) -> &'static str {
 }
 
 /// Whether a box entry of kind `k` goes in place `j`.
-fn fits(palico: bool, j: usize, k: Kind) -> bool {
+pub fn fits(palico: bool, j: usize, k: Kind) -> bool {
     match (palico, j) {
         (true, _) => k == Kind::Other(22 + j as u8),
         (false, 0) => matches!(k, Kind::Weapon(_)),

@@ -77,7 +77,7 @@ impl Location {
     }
 
     /// Where `p` sits relative to the save: `0/system`, or the bare file name.
-    fn rel(&self, p: &Path) -> PathBuf {
+    pub fn rel(&self, p: &Path) -> PathBuf {
         match &self.save_dir {
             Some(d) => p.strip_prefix(d).unwrap_or(p).to_path_buf(),
             None => PathBuf::from(p.file_name().unwrap_or(p.as_os_str())),

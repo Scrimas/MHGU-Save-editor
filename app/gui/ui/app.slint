@@ -4,6 +4,7 @@ import {
     Modal, EmptyState, ChangeRow, Chevron, SectionTitle, Reveal, SettingsInfo, KeyActivate, FocusRing, Picker, ListRow, VersionRow, ChangeLine,
 } from "common.slint";
 import { FillDialog } from "fill.slint";
+import { FixDialog } from "fix.slint";
 import { OpenPage, OpenMenu } from "pages/open.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { CharacterPage } from "pages/character.slint";
@@ -25,6 +26,10 @@ export { Api, Fmt, Tabs }
 // One Review entry (mockup A1): old → new per value, Undo, a click opens the field.
 component ReviewEntry inherits VerticalLayout {
     in property <ChangeRow> c;
+    // the values differ as shown: a Palico's list can change with the same entries equipped
+    property <bool> shown: c.single && c.old != c.new;
+    // too long beside the title: they would push Undo out of the panel
+    property <bool> long: c.title.character-count + c.old.character-count + c.new.character-count > (c.confidence == Confidence.confirmed ? 30 : 21);
     spacing: 6px;
     if c.first: Text {
         text: c.group;
@@ -60,6 +65,12 @@ component ReviewEntry inherits VerticalLayout {
                     horizontal-stretch: 1;
                     alignment: center;
                     Text { text: c.title; font-weight: 600; overflow: elide; }
+                    if root.shown && root.long: HorizontalLayout {
+                        spacing: Tok.tight;
+                        Text { text: c.old; color: Tok.muted; overflow: elide; }
+                        Text { text: "→"; color: Tok.muted; }
+                        Text { text: c.new; font-weight: 600; overflow: elide; }
+                    }
                     Reveal {
                         shown: c.sub != "";
                         Muted { text: c.sub; }
@@ -69,9 +80,9 @@ component ReviewEntry inherits VerticalLayout {
                         Text { text: c.warning; color: Tok.bad; font-size: Tok.small; wrap: word-wrap; }
                     }
                 }
-                if c.single: Text { text: c.old; color: Tok.muted; vertical-alignment: center; }
-                if c.single: Text { text: "→"; color: Tok.muted; vertical-alignment: center; }
-                if c.single: Text { text: c.new; font-weight: 600; vertical-alignment: center; }
+                if root.shown && !root.long: Text { text: c.old; color: Tok.muted; vertical-alignment: center; }
+                if root.shown && !root.long: Text { text: "→"; color: Tok.muted; vertical-alignment: center; }
+                if root.shown && !root.long: Text { text: c.new; font-weight: 600; vertical-alignment: center; }
                 if c.confidence != Confidence.confirmed: ConfidenceTag { level: c.confidence; info: false; }
                 Button { text: @tr("Undo"); clicked => { Api.undo(c.id); } }
             }
@@ -1205,7 +1216,7 @@ export component AppWindow inherits Window {
     forward-focus: keys;
     property <string> page-now: Api.page;
     changed page-now => { Api.page-shown(); }
-    out property <bool> any-modal: Api.write-open || Api.snapshots-open || Api.characters-open || Api.mhxx-title != "" || Api.diff-title != "" || Api.talisman-text-open || Api.settings-open || Api.fill-open || Api.news-title != "" || Api.update-open || Api.quit-open || Api.open-ask != "" || root.about-open;
+    out property <bool> any-modal: Api.write-open || Api.snapshots-open || Api.characters-open || Api.mhxx-title != "" || Api.diff-title != "" || Api.talisman-text-open || Api.settings-open || Api.fill-open || Api.fix-open || Api.news-title != "" || Api.update-open || Api.quit-open || Api.open-ask != "" || root.about-open;
     changed any-modal => {
         if !any-modal {
             keys.focus();
@@ -1314,6 +1325,14 @@ export component AppWindow inherits Window {
                         root.nav-focus-seq += 1;
                         Api.page = root.nav-ids[root.nav-focus];
                     }
+                }
+                Rectangle { vertical-stretch: 1; }
+                NavButton {
+                    text: @tr("Fix save…");
+                    count: Api.fix-count;
+                    accessible-label: Api.fix-count > 0 ? @tr("Fix save, {n} problem found" | "Fix save, {n} problems found" % Api.fix-count) : @tr("Fix save…");
+                    enabled: Api.loaded;
+                    clicked => { Api.fix-show(); }
                 }
                 Rectangle { vertical-stretch: 1; }
                 NavButton {
@@ -1487,6 +1506,7 @@ export component AppWindow inherits Window {
     if Api.talisman-text-open: TalismanTextDialog { }
     if Api.settings-open: SettingsDialog { }
     if Api.fill-open: FillDialog { }
+    if Api.fix-open: FixDialog { }
     if Api.news-title != "": NewsDialog { }
     if Api.update-open: Modal {
         property <string> state: Api.update.state;

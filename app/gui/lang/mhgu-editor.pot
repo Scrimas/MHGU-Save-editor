@@ -29,7 +29,7 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: app/gui/ui/app.slint app/gui/ui/common.slint app/gui/ui/mobile/pages/overview.slint app/gui/ui/mobile/widgets.slint
+#: app/gui/ui/app.slint app/gui/ui/common.slint app/gui/ui/fix.slint app/gui/ui/mobile/pages/overview.slint app/gui/ui/mobile/widgets.slint
 msgid "Close"
 msgstr ""
 
@@ -709,6 +709,17 @@ msgstr ""
 msgid "Save map"
 msgstr ""
 
+#: app/gui/ui/app.slint
+msgid "Fix save…"
+msgstr ""
+
+#: app/gui/ui/app.slint
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "Fix save, {n} problem found"
+msgid_plural "Fix save, {n} problems found"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/gui/ui/app.slint app/gui/ui/mobile/sheets.slint
 msgid "Characters…"
 msgstr ""
@@ -973,6 +984,18 @@ msgstr ""
 msgid "Staged: undo it in Review until you write."
 msgstr ""
 
+#: app/gui/ui/fix.slint
+msgid "Open its page"
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs app/gui/ui/fix.slint
+msgid "Fix save"
+msgstr ""
+
+#: app/gui/ui/fix.slint
+msgid "Nothing is broken, and the save's copies agree."
+msgstr ""
+
 #: app/gui/ui/mobile/app.slint
 #. placeholders: {} in order, {0} {1} by position
 msgid "{} selected"
@@ -1040,7 +1063,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: app/gui/src/views/characters.rs app/gui/src/views/mod.rs app/gui/src/views/palicoes.rs app/gui/src/views/transfer_ui.rs app/gui/ui/mobile/app.slint
+#: app/gui/src/views/characters.rs app/gui/src/views/fix_ui.rs app/gui/src/views/mod.rs app/gui/src/views/palicoes.rs app/gui/src/views/transfer_ui.rs app/gui/ui/mobile/app.slint
 msgid "Added to Review"
 msgstr ""
 
@@ -1165,7 +1188,7 @@ msgstr ""
 msgid "Slot {}: {} ×{}"
 msgstr ""
 
-#: app/gui/src/diff.rs app/gui/src/targets.rs app/gui/src/views/equipment_page.rs app/gui/src/views/items_page.rs app/gui/src/views/names.rs app/gui/src/views/reorder.rs app/gui/ui/mobile/pages/equipment.slint app/gui/ui/mobile/pages/items.slint app/gui/ui/mobile/widgets.slint app/gui/ui/pages/equipment.slint app/gui/ui/pages/items.slint
+#: app/gui/src/diff.rs app/gui/src/fix.rs app/gui/src/targets.rs app/gui/src/views/equipment_page.rs app/gui/src/views/items_page.rs app/gui/src/views/names.rs app/gui/src/views/reorder.rs app/gui/ui/mobile/pages/equipment.slint app/gui/ui/mobile/pages/items.slint app/gui/ui/mobile/widgets.slint app/gui/ui/pages/equipment.slint app/gui/ui/pages/items.slint
 msgid "Empty"
 msgstr ""
 
@@ -2980,6 +3003,61 @@ msgid_plural "{n} bytes"
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "Replace {n} entry that does not fit"
+msgid_plural "Replace {n} entries that do not fit"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Change to: {}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Pouch slots {}–{}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Item box slots {}–{}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Palico box slots {}–{}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Box slots {}–{}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Take them from {}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+msgid "Empty them"
+msgstr ""
+
+#: app/gui/src/fix.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Only in {}"
+msgstr ""
+
+#: app/gui/src/fix.rs
+msgid "Another value in each"
+msgstr ""
+
+#: app/gui/src/fix.rs app/gui/src/targets.rs app/gui/src/views/equipment_page.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "My Set {} “{}”"
+msgstr ""
+
 #: app/gui/src/fmt.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "{}h {}m"
@@ -3944,6 +4022,14 @@ msgid "Box slot {}"
 msgstr ""
 
 #: app/gui/src/targets.rs
+msgid "Worn gear"
+msgstr ""
+
+#: app/gui/src/targets.rs
+msgid "In use as"
+msgstr ""
+
+#: app/gui/src/targets.rs
 msgid "Whole Palico"
 msgstr ""
 
@@ -4034,11 +4120,6 @@ msgstr ""
 msgid "Character slot {}"
 msgstr ""
 
-#: app/gui/src/targets.rs app/gui/src/views/equipment_page.rs
-#. placeholders: {} in order, {0} {1} by position
-msgid "My Set {} “{}”"
-msgstr ""
-
 #: app/gui/src/targets.rs
 msgid "Hunting style and Hunter Arts"
 msgstr ""
@@ -4097,6 +4178,14 @@ msgstr ""
 #: app/gui/src/targets.rs app/gui/src/views/character_page.rs app/gui/src/views/names.rs app/gui/src/views/options_ui.rs app/gui/src/views/palicoes.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "Type {}"
+msgstr ""
+
+#: app/core/src/character.rs app/gui/src/targets.rs app/gui/src/views/cards_ui.rs
+msgid "Prowler"
+msgstr ""
+
+#: app/gui/src/targets.rs
+msgid "Not in use"
 msgstr ""
 
 #: app/gui/src/targets.rs
@@ -4471,7 +4560,17 @@ msgstr ""
 
 #: app/gui/src/warnings.rs
 #. placeholders: {} in order, {0} {1} by position
+msgid "Palico box slot {} does not exist"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
 msgid "box slot {} does not exist"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Palico box slot {} holds no {}"
 msgstr ""
 
 #: app/gui/src/warnings.rs
@@ -4481,12 +4580,32 @@ msgstr ""
 
 #: app/gui/src/warnings.rs
 #. placeholders: {} in order, {0} {1} by position
-msgid "Palico box slot {} does not exist"
+msgid "Palico box slot {} is worn by {} too"
 msgstr ""
 
 #: app/gui/src/warnings.rs
 #. placeholders: {} in order, {0} {1} by position
-msgid "Palico box slot {} holds no {}"
+msgid "the title screen says {}"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "the Guild Card says {}"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "marked as {}, which it is not"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{}, but not marked as in use"
+msgstr ""
+
+#: app/gui/src/warnings.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Palico place {} is empty"
 msgstr ""
 
 #: app/gui/src/warnings.rs
@@ -4707,10 +4826,6 @@ msgstr ""
 #: app/gui/src/views/cards_ui.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "Received {}"
-msgstr ""
-
-#: app/core/src/character.rs app/gui/src/views/cards_ui.rs
-msgid "Prowler"
 msgstr ""
 
 #: app/gui/src/views/cards_ui.rs
@@ -5502,7 +5617,7 @@ msgstr ""
 msgid "Snapshot from {}"
 msgstr ""
 
-#: app/gui/src/views/file.rs
+#: app/gui/src/views/file.rs app/gui/src/views/fix_ui.rs
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 msgid "{n} difference"
 msgid_plural "{n} differences"
@@ -5879,6 +5994,63 @@ msgid_plural "Item box: {} items added ×{}"
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/gui/src/views/fix_ui.rs
+msgid "Broken"
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs
+msgid "Values the game never makes (yours to keep if you made them)"
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs
+msgid "The save's copies differ"
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "{n} broken value"
+msgid_plural "{n} broken values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/gui/src/views/fix_ui.rs app/gui/src/views/mod.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "{n} value the game cannot produce"
+msgid_plural "{n} values the game cannot produce"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{} is from another moment of play: what you take from it mixes the two."
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "{} also differs in {n} field no page shows; the opened file's is kept."
+msgid_plural "{} also differs in {n} fields no page shows; the opened file's are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "Send {n} fix to Review"
+msgid_plural "Send {n} fixes to Review"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Values taken from {}"
+msgstr ""
+
+#: app/gui/src/views/fix_ui.rs
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+msgid "{n} fix"
+msgid_plural "{n} fixes"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/gui/src/views/items_page.rs
 msgid "No Wystone"
 msgstr ""
@@ -5938,13 +6110,6 @@ msgstr ""
 #. placeholders: {} in order, {0} {1} by position
 msgid "{} · {} · not written yet"
 msgstr ""
-
-#: app/gui/src/views/mod.rs
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-msgid "{n} value the game cannot produce"
-msgid_plural "{n} values the game cannot produce"
-msgstr[0] ""
-msgstr[1] ""
 
 #: app/gui/src/views/mod.rs
 #. placeholders: {} in order, {0} {1} by position
@@ -6531,6 +6696,14 @@ msgstr ""
 
 #: app/gui/src/views/palicoes.rs
 msgid "Hunting buddy 2"
+msgstr ""
+
+#: app/gui/src/views/palicoes.rs
+msgid "Meownster Hunters member"
+msgstr ""
+
+#: app/gui/src/views/palicoes.rs
+msgid "Palico Board team member"
 msgstr ""
 
 #: app/gui/src/views/palicoes.rs

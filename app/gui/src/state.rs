@@ -5,11 +5,13 @@
 //! touch the same bytes stay consistent. One value of a bulk edit can be put back on its
 //! own: its bytes go back to the file's inside that edit.
 
+use crate::fix::Other;
 use crate::targets::Target;
 use mhgu_save::Save;
 use mhgu_save::modfiles::{self, ModFiles};
 use mhgu_save::store::{CopyState, Location};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Conf {
@@ -64,6 +66,8 @@ pub struct Doc {
     pub orig: Save,
     pub loc: Location,
     pub copies: Vec<(PathBuf, CopyState)>,
+    /// The copies that held something else when the save was read, for Fix save.
+    pub others: Vec<Rc<Other>>,
     /// MHGU Definitive Edition's files of its characters, merged into `save`.
     pub de: ModFiles,
 }
@@ -104,7 +108,8 @@ impl State {
         crate::assets::set_de(de.active());
         self.slot = (0..3).find(|&s| save.slot_used(s)).unwrap_or(0);
         let orig = save.clone();
-        self.doc = Some(Doc { save, orig, loc, copies, de });
+        let others = crate::fix::others(&save, &loc, &copies, pair);
+        self.doc = Some(Doc { save, orig, loc, copies, others, de });
         self.ops.clear();
         self.redo.clear();
         self.undone = None;
@@ -324,6 +329,7 @@ impl State {
         if let Some(doc) = self.doc.as_mut() {
             doc.orig = doc.save.clone();
             doc.copies = doc.loc.copies.iter().map(|p| (p.clone(), CopyState::Same)).collect();
+            doc.others.clear();
         }
     }
 
@@ -359,14 +365,14 @@ impl State {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use mhgu_save::character::{self, FUNDS};
     use mhgu_save::save::FILE_SIZE;
     use mhgu_save::store;
 
     /// A save folder with characters in slots 1 and 2, slot 3 empty.
-    fn fake(name: &str) -> PathBuf {
+    pub fn fake(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("mhgu-state-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let mut v = vec![0u8; FILE_SIZE];

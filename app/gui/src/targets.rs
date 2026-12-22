@@ -37,6 +37,11 @@ pub enum Pal {
     Skills,
     /// Coat, eyes, ears, tail, voice, clothing and their colours.
     Looks,
+    /// The Palico box entries of its weapon, head and body.
+    Gear,
+    /// The uses its flags say it has (`otomo::USE_FLAGS`). They follow the roles and teams,
+    /// so `Target::all` leaves it out.
+    InUse,
     /// The whole record and the Palico equipment box entries it wears (a Palico copied in).
     All,
 }
@@ -50,6 +55,9 @@ pub enum SetPart {
     /// Hunting style, Hunter Arts and SP Arts.
     Arts,
 }
+
+/// Of a Palico's seven equipment references, its weapon, head and body.
+pub const PALICO_PIECES: usize = 3;
 
 pub const SET_PARTS: [SetPart; 4] = [SetPart::Name, SetPart::Gear, SetPart::Pigment, SetPart::Arts];
 
@@ -71,6 +79,8 @@ pub enum Target {
     /// An item loadout: its name and items.
     Loadout(usize),
     Equip(Owner, usize),
+    /// The hunter box entries worn: weapon, head … legs, talisman.
+    Worn,
     Palico(usize, Pal),
     /// Quest index: its cleared, seen and failed bits.
     Quest(usize),
@@ -234,6 +244,8 @@ fn pal_field(f: Pal) -> &'static str {
         Pal::Moves => "moves",
         Pal::Skills => "skills",
         Pal::Looks => "looks",
+        Pal::Gear => "gear",
+        Pal::InUse => "in-use",
         Pal::All => "all",
     }
 }
@@ -351,6 +363,12 @@ fn mon_label(f: Mon) -> &'static str {
     }
 }
 
+/// The names of the box entries `refs` point at.
+fn pieces_value(s: &Save, base: usize, owner: Owner, refs: impl Iterator<Item = u16>) -> String {
+    let v: Vec<String> = refs.filter(|&g| g != sets::NO_BOX).map(|g| crate::views::box_piece_value(s, base, owner, g)).collect();
+    if v.is_empty() { tr("None").into() } else { v.join(", ") }
+}
+
 /// Bytes of a field and the bits of each that belong to it.
 type Footprint = Vec<(usize, u8)>;
 
@@ -382,7 +400,7 @@ impl Target {
             Name | Hr | HrPoints | Funds | Wycademy | Playtime | VillageStar | HubStar | Points(..) | WeaponUse(..) | Title | Scene | Pose | CardMap(_)
             | Appearance | Gender | Greeting | StyleUse(_) | Pigment | Arts | QuestCounter | CourierPoints | Housekeeper | StartVillage => "character",
             Item(..) | Loadout(_) | Obtained | Wystones => "items",
-            Equip(..) | Smithy(_) | MySet(..) | PalicoSet(_) => "equipment",
+            Equip(..) | Worn | Smithy(_) | MySet(..) | PalicoSet(_) => "equipment",
             Palico(..) | PalRole(_) | DojoDone | PalicoesHired | Scouting(_) | PalInbox => "palicoes",
             // the card's quest counts follow the cleared quests
             Quest(_) | Arena(_) | CardQuests(_) => "quests",
@@ -413,6 +431,7 @@ impl Target {
             Item(s, i) => format!("item:{}:{i}", store_key(s)),
             Loadout(k) => format!("loadout:{k}"),
             Equip(o, i) => format!("equip:{}:{i}", owner_key(o)),
+            Worn => "worn".into(),
             Palico(i, f) => format!("palico:{i}:{}", pal_field(f)),
             Quest(i) => format!("quest:{i}"),
             Request(i) => format!("request:{i}"),
@@ -514,6 +533,7 @@ impl Target {
                     trf("Box slot {}", &[&(i + 1)])
                 }
             }
+            Worn => tr("Worn gear").into(),
             Palico(i, f) => {
                 let n = palico::get(s, s.base(slot), i).name;
                 let what = match f {
@@ -527,6 +547,8 @@ impl Target {
                     Pal::Moves => tr("Support moves"),
                     Pal::Skills => tr("Skills"),
                     Pal::Looks => tr("Looks"),
+                    Pal::Gear => tr("Equipment"),
+                    Pal::InUse => tr("In use as"),
                     Pal::All => tr("Whole Palico"),
                 };
                 if n.is_empty() {
@@ -658,6 +680,7 @@ impl Target {
                 }
             }
             Equip(o, i) => crate::views::equip_value(o, &equipment::get(s, base, o, i)),
+            Worn => pieces_value(s, base, Owner::Hunter, (0..sets::PIECES).map(|k| s.u16(base + equipment::WORN + 2 * k))),
             Palico(i, f) => {
                 let p = palico::get(s, base, i);
                 match f {
@@ -674,6 +697,15 @@ impl Target {
                         let coat = assets::names().palico_coats.get(p.looks[6] as usize).cloned().unwrap_or_else(|| trf("Type {}", &[&(p.looks[6] + 1)]));
                         let [r, g, b, _] = p.colours[0];
                         format!("{coat} · #{r:02x}{g:02x}{b:02x}")
+                    }
+                    Pal::Gear => {
+                        let at = base + palico::offset(i) + palico::GEAR;
+                        pieces_value(s, base, Owner::Palico, (0..PALICO_PIECES).map(|k| s.u16(at + 2 * k)))
+                    }
+                    Pal::InUse => {
+                        let name = |r| if r == 0 { tr("Prowler").into() } else { crate::views::role_name(r) };
+                        let v: Vec<String> = otomo::flagged(s, base, i).into_iter().map(name).collect();
+                        if v.is_empty() { tr("Not in use").into() } else { v.join(", ") }
                     }
                     Pal::All if palico::is_empty(s, base, i) => tr("No Palico").into(),
                     Pal::All => trf("{} · Lv {} · {}", &[&p.name, &p.level, &tr(palico::BIASES.get(p.bias as usize).copied().unwrap_or("?"))]),
@@ -771,11 +803,7 @@ impl Target {
                 let m = sets::my_set(s, base, k);
                 match p {
                     SetPart::Name => m.name,
-                    SetPart::Gear => {
-                        let v: Vec<String> =
-                            m.gear.iter().filter(|&&g| g != sets::NO_BOX).map(|&g| crate::views::box_piece_value(s, base, Owner::Hunter, g)).collect();
-                        if v.is_empty() { tr("None").into() } else { v.join(", ") }
-                    }
+                    SetPart::Gear => pieces_value(s, base, Owner::Hunter, m.gear.into_iter()),
                     SetPart::Pigment => crate::views::pigment_value(&m.pigment),
                     SetPart::Arts => crate::views::arts_value(&m.arts),
                 }
@@ -860,9 +888,10 @@ impl Target {
         v.extend((0..items::LOADOUT_N).map(Loadout));
         v.extend((0..Owner::Hunter.len(s)).map(|i| Equip(Owner::Hunter, i)));
         v.extend((0..Owner::Palico.len(s)).map(|i| Equip(Owner::Palico, i)));
+        v.push(Worn);
         v.extend((0..sets::MY_SETS_N).flat_map(|k| SET_PARTS.map(|p| MySet(k, p))));
         v.extend((0..sets::PALICO_SETS_N).map(PalicoSet));
-        let pal = [Pal::Name, Pal::Level, Pal::Exp, Pal::Bias, Pal::Greeting, Pal::Owner, Pal::Target, Pal::Moves, Pal::Skills, Pal::Looks];
+        let pal = [Pal::Name, Pal::Level, Pal::Exp, Pal::Bias, Pal::Greeting, Pal::Owner, Pal::Target, Pal::Moves, Pal::Skills, Pal::Looks, Pal::Gear];
         v.extend((0..palico::PLACES).flat_map(|i| pal.map(|f| Palico(i, f))));
         v.extend((0..otomo::ROLE_N).map(PalRole));
         v.extend([DojoDone, PalicoesHired, PalInbox]);
@@ -926,6 +955,7 @@ impl Target {
             Item(st, i) => bits(base + if st == Store::Pouch { items::POUCH } else { items::BOX }, 19 * i, 19),
             Loadout(k) => range(base + items::LOADOUTS + items::LOADOUT_SZ * k, items::LOADOUT_SZ),
             Equip(o, i) => range(equipment::entry_at(s, base, o, i), equipment::ENTRY),
+            Worn => range(base + equipment::WORN, 2 * sets::PIECES),
             Palico(i, f) => {
                 let o = base + palico::offset(i);
                 match f {
@@ -936,9 +966,15 @@ impl Target {
                     Pal::Greeting => range(o + palico::GREETING.0, palico::GREETING.1),
                     Pal::Owner => range(o + palico::OWNER.0, palico::OWNER.1),
                     Pal::Target => range(o + palico::TARGET, 1),
-                    Pal::Moves => [range(o + palico::MOVES, 8), range(o + palico::LEARNED, 16)].concat(),
-                    Pal::Skills => [range(o + palico::SKILLS_ON, 8), range(o + palico::SKILLS, 12)].concat(),
+                    // with the roll pattern and the length, which say what the list's slots are
+                    Pal::Moves => [range(o + palico::MOVES, 8), range(o + palico::LEARNED, 16), range(o + palico::MOVE_PATTERN, 2)].concat(),
+                    Pal::Skills => [range(o + palico::SKILLS_ON, 8), range(o + palico::SKILLS, 12), range(o + palico::SKILL_PATTERN, 2)].concat(),
                     Pal::Looks => [range(o + palico::LOOKS, 12), range(o + palico::COLOURS, 36)].concat(),
+                    Pal::Gear => range(o + palico::GEAR, 2 * PALICO_PIECES),
+                    Pal::InUse => {
+                        let flags = otomo::USE_FLAGS.iter().fold(0, |a, b| a | b).to_le_bytes();
+                        flags.into_iter().enumerate().filter(|x| x.1 != 0).map(|(k, m)| (o + palico::FLAGS + k, m)).collect()
+                    }
                     // the entries it wears now: put back, they are free again
                     Pal::All => {
                         let worn = palico::gear(s, base, i).into_iter().map(|j| range(base + equipment::PALICO_BOX + equipment::ENTRY * j, equipment::ENTRY));

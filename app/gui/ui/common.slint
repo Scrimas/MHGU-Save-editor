@@ -35,6 +35,8 @@ export struct SnapRow { dir: string, when: string, before: string }
 export struct MhxxRow { name: string, sub: string, used: bool }
 // a record of the Guild Card's history log; `bad` for a failed or abandoned quest
 export struct HistoryRow { date: string, what: string, quest: string, party: string, bad: bool }
+// a line of the Fix save dialog; `head` alone: a heading
+export struct FixRow { head: string, key: string, label: string, sub: string, options: [string], pick: int, tick: bool, on: bool }
 // a value that differs between two saves; `group` names the page (heading rows: label "")
 export struct DiffRow { group: string, label: string, old: string, new: string }
 
@@ -518,6 +520,20 @@ export global Api {
     callback fill-set-count(int);
     callback fill-clear();
     callback fill-apply();
+    // Fix save dialog (fix.slint): what is broken and where the save's copies differ, each
+    // with the repairs to choose from; the sidebar's count, the fixes picked
+    in-out property <bool> fix-open;
+    in property <int> fix-count;
+    in property <[FixRow]> fix-rows;
+    in property <string> fix-sub;
+    in property <string> fix-note;
+    in property <int> fix-ready;
+    in property <string> fix-action;
+    callback fix-show();
+    callback fix-toggle(string /* row key */);
+    callback fix-choose(string /* row key */, int /* option */);
+    callback fix-goto(string /* row key */);
+    callback fix-apply();
     callback equip-export();
     callback equip-import();
     // talismans as text (Athena's charm list): every one or the one selected; text pasted
@@ -1223,7 +1239,8 @@ export component NavButton inherits Rectangle {
     }
     // focused by a click: no focus ring, as in other toolkits
     property <bool> by-mouse;
-    height: 34px;
+    // the sidebar's 20 entries fit a window 730 px high
+    height: clamp((Win.height - 164px) / 20, 28px, 34px);
     border-radius: 5px;
     background: active ? Tok.accent-soft : ta.has-hover && enabled ? Tok.hover : transparent;
     accessible-role: button;

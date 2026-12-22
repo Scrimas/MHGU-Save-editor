@@ -8,6 +8,7 @@ mod assets;
 #[cfg(target_os = "linux")]
 mod desktop;
 mod diff;
+mod fix;
 mod fmt;
 #[cfg(not(target_os = "android"))]
 mod focus;
@@ -308,6 +309,8 @@ fn steps(ui: &AppWindow, page: &str, list: &str) {
                 api.invoke_fill_set_compact(view == "compact");
                 api.invoke_fill_select_tab(num(tab).max(0));
             }
+            (_, &["fix"]) => api.invoke_fix_show(),
+            (_, &["fix-apply"]) => api.invoke_fix_apply(),
             (_, &["write"]) => {
                 api.invoke_check_emulator();
                 api.set_write_open(true);
@@ -936,6 +939,65 @@ mod tests {
         assert!(added.iter().all(|&id| items::obtained(s.save(), s.base(), id)));
         assert_eq!(api.get_change_count(), 1);
         drop(s);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A real broken save (2026-12-06) made again: 148 item box slots overwritten in `system`
+    /// and whole in `system_backup`, a weapon only in the first, a loadout only in the second.
+    #[test]
+    fn fix_save_dialog() {
+        use mhgu_save::equipment::{self, Entry, Kind, Owner};
+        use mhgu_save::items::{self, Loadout, Stack, Store};
+        i_slint_backend_testing::init_no_event_loop();
+        let dir = state::tests::fake("fix-ui");
+        let mut clean = mhgu_save::Save::from_bytes(std::fs::read(dir.join("0/system")).unwrap()).unwrap();
+        let base = clean.base(0);
+        let id = (1..).find(|&i| warnings::real_item(i)).unwrap();
+        let (sword, kit) = (Entry::new(Kind::Weapon(0), 1), Loadout { name: "Kit 01".into(), items: vec![(id, 5)] });
+        // both characters have a weapon to wear, in the box slot the blank save points at
+        for k in 0..2 {
+            let b = clean.base(k);
+            equipment::set(&mut clean, b, Owner::Hunter, 0, &sword);
+        }
+        for i in 1216..1364 {
+            items::set(&mut clean, base, Store::Box, i, Stack { id, count: 5 });
+        }
+        let (mut system, mut backup) = (clean.clone(), clean.clone());
+        for i in 1216..1364 {
+            system.set_bits(base + items::BOX, 19 * i, 19, 0x7_FFFF);
+        }
+        equipment::set(&mut system, base, Owner::Hunter, 674, &sword);
+        items::set_loadout(&mut backup, base, 0, &kit);
+        for c in ["0", "1"] {
+            std::fs::write(dir.join(c).join("system"), &system.all()[..mhgu_save::save::FILE_SIZE]).unwrap();
+            std::fs::write(dir.join(c).join("system_backup"), &backup.all()[..mhgu_save::save::FILE_SIZE]).unwrap();
+        }
+        let ui = AppWindow::new().unwrap();
+        let st: Shared = Rc::new(RefCell::new(State::default()));
+        views::wire(&ui, &st);
+        views::open(&ui, &st, &dir.join("0/system"));
+        let api = ui.global::<Api>();
+        api.invoke_fix_show();
+        let found = api.get_fix_count();
+        let row = |key: &str| api.get_fix_rows().iter().find(|r| r.key == key).unwrap_or_else(|| panic!("no row {key}"));
+        let chosen = |r: FixRow| r.options.row_data(r.pick as usize).unwrap();
+        let garbage = row("0|item:box:1216");
+        assert!(garbage.on && garbage.label.contains("1217–1364"), "{}", garbage.label);
+        assert!(chosen(garbage).contains("system_backup"));
+        assert!(chosen(row("0|equip:hunter:674")).starts_with("0/system:"));
+        assert!(chosen(row("0|loadout:0")).starts_with("0/system_backup:"));
+        api.invoke_fix_apply();
+        assert!(!api.get_fix_open());
+        {
+            let s = st.borrow();
+            assert_eq!(items::all(s.save(), base, Store::Box), items::all(&clean, base, Store::Box));
+            assert_eq!(equipment::get(s.save(), base, Owner::Hunter, 674), sword);
+            assert_eq!(items::loadout(s.save(), base, 0).name, kit.name);
+        }
+        assert_eq!(api.get_fix_count(), 0, "nothing broken is left");
+        api.invoke_undo_all();
+        assert_eq!(api.get_fix_count(), found);
+        assert!(!st.borrow().save().is_dirty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

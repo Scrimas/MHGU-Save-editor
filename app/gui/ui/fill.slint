@@ -8,7 +8,7 @@ import { Button, ListView, Palette } from "std-widgets.slint";
 import { Api, Tok, Win, Modal, Muted, SectionTitle, Hairline, KeyActivate, FocusRing, ConfidenceTag, Confidence, FillTab, FillCat, FillItem } from "common.slint";
 
 // A checkbox with a third state: some of a category's items picked.
-component TriBox inherits Rectangle {
+export component TriBox inherits Rectangle {
     in property <bool> checked;
     in property <bool> partial;
     in property <bool> enabled: true;
