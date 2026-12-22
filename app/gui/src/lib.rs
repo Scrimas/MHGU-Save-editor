@@ -984,13 +984,15 @@ mod tests {
         let garbage = row("0|item:box:1216");
         assert!(garbage.on && garbage.label.contains("1217–1364"), "{}", garbage.label);
         assert!(chosen(garbage).contains("system_backup"));
-        assert!(chosen(row("0|equip:hunter:674")).starts_with("0/system:"));
-        assert!(chosen(row("0|loadout:0")).starts_with("0/system_backup:"));
+        // past the folder, whose separator is the system's
+        assert!(chosen(row("0|equip:hunter:674"))[2..].starts_with("system:"));
+        assert!(chosen(row("0|loadout:0"))[2..].starts_with("system_backup:"));
         api.invoke_fix_apply();
         assert!(!api.get_fix_open());
         {
             let s = st.borrow();
-            assert_eq!(items::all(s.save(), base, Store::Box), items::all(&clean, base, Store::Box));
+            // the open save may have Definitive Edition's room after these
+            assert_eq!(items::all(s.save(), base, Store::Box)[..items::BOX_N], items::all(&clean, base, Store::Box));
             assert_eq!(equipment::get(s.save(), base, Owner::Hunter, 674), sword);
             assert_eq!(items::loadout(s.save(), base, 0).name, kit.name);
         }
