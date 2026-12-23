@@ -83,6 +83,21 @@ impl ModFiles {
     }
 }
 
+/// Ranges of a slot (offset, bytes) that say nothing about the mod, though a split moves what is there to its file: the
+/// Smithy's weapon and armor upgrades listed (a bit per row of GU's own tables, up to 958 and 5162 rows, where the
+/// split counts as the mod's all past the number of weapons and armors), and the hunts, captures and sizes of GU's
+/// dummy monsters 105..111, which save tools fill along with the others.
+const NOT_THE_MODS: [(usize, usize); 5] = [(0x45DF, 15 * 128), (0x4D5F, 656), (0x5EA6 + 2 * 105, 2 * 7), (0x5FB8 + 2 * 105, 2 * 7), (0x60CA + 4 * 105, 4 * 7)];
+
+/// Whether a slot holds something only the mod adds.
+fn holds_the_mods(slot: &[u8]) -> bool {
+    let mut s = slot.to_vec();
+    for (at, n) in NOT_THE_MODS {
+        s[at..at + n].fill(0);
+    }
+    ms::holds_added(&s, &[])
+}
+
 /// `store::open`, with each character's file merged in when the game would merge it: the character links to it, or
 /// has no link and holds the mod's things (a restored backup). A "full" character (its last file write failed) and
 /// another character's file are not merged; one full with the item box's slots 2300.. in a file gets those back.
@@ -104,7 +119,7 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
         let base = save.base(k);
         let room = save.de_room(base);
         let raw = save.get(base, ms::SLOT_SIZE).to_vec();
-        c.held = ms::holds_added(&raw, &[]);
+        c.held = holds_the_mods(&raw);
         if pair {
             // picked on GU's slot as on disk (the mod's savefile.c eq_read)
             c.eq_files = [read(dir.join(eq_file_name(k, 0)))?, read(dir.join(eq_file_name(k, 1)))?];
@@ -125,7 +140,8 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
                 };
                 let take = match ms::link(&raw) {
                     Some(l) => l.state == ms::SPLIT && l.id == h.link,
-                    None => c.held,
+                    // the game's own rule, which counts `NOT_THE_MODS` too
+                    None => ms::holds_added(&raw, &[]),
                 };
                 if take {
                     let (_, aside, ext) = ms::merge(&mut slot, &b, &m.quests).expect("parsed");
@@ -206,7 +222,7 @@ pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<(V
         let mut slot = save.get(base, ms::SLOT_SIZE).to_vec();
         // a character whose file is elsewhere keeps it as it is: a new one here would stand in for it
         let pair_or_room = !c.missing && (room.iter().any(|&b| b != 0) || c.eq_files.iter().any(Option::is_some));
-        let held = c.merged || ms::holds_added(&slot, &[]) || pair_or_room;
+        let held = c.merged || holds_the_mods(&slot) || pair_or_room;
         if !m.writes(k, held) {
             continue;
         }
@@ -456,8 +472,11 @@ mod tests {
     }
 
     #[test]
-    fn a_save_without_the_mod_stays_one_with_a_cleared_quest_on_its_list() {
+    fn a_save_without_the_mod_stays_one() {
         const CLEARED: usize = 0x2C77;
+        // upgrades listed at the Smithy: row 143 of weapon class 14, row 2437 of armor
+        const LISTED: [(usize, usize); 2] = [(0x45DF + 128 * 14, 143), (0x4D5F, 2437)];
+        const DUMMY_HUNTS: usize = 0x5EA6 + 2 * 105;
         let q = [ms::Quest { index: 1509, id: 11491 }];
         let dir = folder("vanilla", false);
         // no added item, a quest cleared at a list index the mod uses (as an event quest it shares one)
@@ -466,15 +485,21 @@ mod tests {
             let base = s.base(0);
             items::set(&mut s, base, Store::Box, 1, Stack::default());
             s.set_bit(base + CLEARED, 1509, true);
+            for (at, bit) in LISTED {
+                s.set_bit(base + at, bit, true);
+            }
+            s.set_u16(base + DUMMY_HUNTS, 5);
             for f in store::FILES {
                 fs::write(dir.join(c).join(f), s.bytes()).unwrap();
             }
         }
         let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &q, true).unwrap();
-        assert!(!m.active(), "not the mod's: nothing of it is offered");
+        assert!(!m.active() && !s.de_box(), "not the mod's: nothing of it is offered");
         let (_, created) = write(&mut s, &mut loc, &mut m).unwrap();
         assert!(created.is_empty() && !dir.join("0").join(file_name(0)).exists());
-        assert!(on_disk(&dir, "0").bit(s.base(0) + CLEARED, 1509), "the quest stays cleared in GU's slot");
+        let gu = on_disk(&dir, "0");
+        assert!(gu.bit(s.base(0) + CLEARED, 1509), "the quest stays cleared in GU's slot");
+        assert!(LISTED.iter().all(|&(at, bit)| gu.bit(s.base(0) + at, bit)), "the upgrades stay listed");
         fs::remove_dir_all(&dir).unwrap();
     }
 
