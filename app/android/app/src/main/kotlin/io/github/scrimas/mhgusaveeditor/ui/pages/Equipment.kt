@@ -67,6 +67,7 @@ import io.github.scrimas.mhgusaveeditor.ui.GlyphButton
 import io.github.scrimas.mhgusaveeditor.ui.Gutter
 import io.github.scrimas.mhgusaveeditor.ui.Heading
 import io.github.scrimas.mhgusaveeditor.ui.ListDetail
+import io.github.scrimas.mhgusaveeditor.ui.ListSearch
 import io.github.scrimas.mhgusaveeditor.ui.Note
 import io.github.scrimas.mhgusaveeditor.ui.NumberEntry
 import io.github.scrimas.mhgusaveeditor.ui.Page
@@ -132,25 +133,29 @@ private fun Pieces(hunter: Boolean, api: Api, pad: PaddingValues, selected: Int,
         val seen = view.visibleItemsInfo.any { it.index == row + 1 && it.offset + it.size > 0 && it.offset < view.viewportEndOffset - view.afterContentPadding }
         if (row in rows.indices && !seen) state.scrollToItem(row + 1, -view.viewportSize.height / 3)
     }
-    Column(Modifier.padding(top = pad.calculateTopPadding())) {
-        Row(Modifier.padding(horizontal = Gutter), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            SearchField(Editor.api.equipSearch, if (hunter) tr("Search name, weapon type or skill") else tr("Search name or type"), Modifier.weight(1f)) {
-                api.equipSearch = it
-                api.searchEquipList(it)
-                state.requestScrollToItem(0)
-            }
-            FilledIconButton({ pickPiece(-1) }, IconButtonDefaults.shapes(), Modifier.size(56.dp), enabled = api.equipFree >= 0) { Glyph(R.drawable.ic_add, tr("Add equipment")) }
-        }
-        Chips(Modifier.padding(vertical = 4.dp)) {
-            // the Palico box has no talismans: the filter is All there (Page.select)
-            val now = Editor.api.equipFilter.let { if (it == "talisman" && !hunter) "all" else it }
-            listOfNotNull(
-                "all" to tr("All"), "weapon" to tr("Weapons"), "armor" to tr("Armor"), if (hunter) "talisman" to tr("Talismans") else null, "empty" to tr("Empty"),
-            ).forEach { (id, name) ->
-                Chip(name, now == id) {
-                    api.equipFilter = id
-                    api.filterEquip(id)
-                    state.requestScrollToItem(0)
+    Column {
+        ListSearch {
+            Column(Modifier.padding(top = pad.calculateTopPadding())) {
+                Row(Modifier.padding(horizontal = Gutter), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    SearchField(Editor.api.equipSearch, if (hunter) tr("Search name, weapon type or skill") else tr("Search name or type"), Modifier.weight(1f)) {
+                        api.equipSearch = it
+                        api.searchEquipList(it)
+                        state.requestScrollToItem(0)
+                    }
+                    FilledIconButton({ pickPiece(-1) }, IconButtonDefaults.shapes(), Modifier.size(56.dp), enabled = api.equipFree >= 0) { Glyph(R.drawable.ic_add, tr("Add equipment")) }
+                }
+                Chips(Modifier.padding(vertical = 4.dp)) {
+                    // the Palico box has no talismans: the filter is All there (Page.select)
+                    val now = Editor.api.equipFilter.let { if (it == "talisman" && !hunter) "all" else it }
+                    listOfNotNull(
+                        "all" to tr("All"), "weapon" to tr("Weapons"), "armor" to tr("Armor"), if (hunter) "talisman" to tr("Talismans") else null, "empty" to tr("Empty"),
+                    ).forEach { (id, name) ->
+                        Chip(name, now == id) {
+                            api.equipFilter = id
+                            api.filterEquip(id)
+                            state.requestScrollToItem(0)
+                        }
+                    }
                 }
             }
         }

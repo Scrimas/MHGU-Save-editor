@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -29,7 +31,10 @@ fun ListDetail(open: Boolean, onClose: () -> Unit, modifier: Modifier = Modifier
                 Surface(Modifier.weight(1f).fillMaxHeight().padding(end = Gutter, bottom = Gutter), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surfaceContainerLow) { detail(true) }
             }
         } else {
-            list(false)
+            // (its search is under the detail: the bars around alone slide away with it)
+            CompositionLocalProvider(LocalPlace provides if (open) "" else LocalPlace.current) { list(false) }
+            val chrome = LocalChrome.current
+            LaunchedEffect(open) { chrome.show() }
             Layer(open, onClose) {
                 // over its list, a detail does not swipe to the next tab
                 Box(Modifier.pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } }) { detail(false) }

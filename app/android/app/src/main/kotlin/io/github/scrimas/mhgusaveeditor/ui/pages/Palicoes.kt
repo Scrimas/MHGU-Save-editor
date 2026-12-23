@@ -59,6 +59,7 @@ import io.github.scrimas.mhgusaveeditor.ui.GlyphButton
 import io.github.scrimas.mhgusaveeditor.ui.Gutter
 import io.github.scrimas.mhgusaveeditor.ui.Heading
 import io.github.scrimas.mhgusaveeditor.ui.ListDetail
+import io.github.scrimas.mhgusaveeditor.ui.ListSearch
 import io.github.scrimas.mhgusaveeditor.ui.Note
 import io.github.scrimas.mhgusaveeditor.ui.NumberEntry
 import io.github.scrimas.mhgusaveeditor.ui.SearchField
@@ -100,8 +101,8 @@ private fun Palicoes(tab: Int, api: Api, pad: PaddingValues) {
 @Composable
 private fun PalicoList(tab: Int, api: Api, pad: PaddingValues, wide: Boolean, onPick: (Int) -> Unit) {
     val rows = api.palicoes
-    Column(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
-        SearchField(Editor.api.palicoSearch, tr("Search Palicoes"), Modifier.padding(horizontal = Gutter)) { api.filterPalicoes(it) }
+    Column(Modifier.fillMaxSize()) {
+        ListSearch { SearchField(Editor.api.palicoSearch, tr("Search Palicoes"), Modifier.padding(Gutter, pad.calculateTopPadding(), Gutter, 0.dp)) { api.filterPalicoes(it) } }
         LazyColumn(state = rememberLazyListState(), contentPadding = PaddingValues(top = 12.dp, bottom = pad.calculateBottomPadding())) {
             if (tab == 0) item(contentType = "import") {
                 FilledTonalButton({ api.palicoImport() }, ButtonDefaults.shapes(), Modifier.padding(Gutter, 0.dp, Gutter, 12.dp)) {

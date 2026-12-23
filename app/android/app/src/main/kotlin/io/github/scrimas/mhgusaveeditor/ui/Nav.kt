@@ -18,6 +18,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,11 +80,10 @@ enum class Page(val id: String, private val count: Int, @DrawableRes val icon: I
 
     private val summary: String get() = Editor.api.run {
         when (this@Page) {
-            Overview -> ""
+            Overview, Character -> ""
             Items -> if (itemStore < 2) tr("{} / {} slots used", num(itemUsed), num(itemTotal)) else ""
             Equipment -> equipSummary
             Quests -> questSummary
-            Character -> ""
             Palicoes -> palicoSummary
             Requests -> requestSummary
             Collections -> checksSummary
@@ -96,8 +96,9 @@ enum class Page(val id: String, private val count: Int, @DrawableRes val icon: I
 
     /** The line under the title: the start of the summary, what it counts. */
     val sub get() = when (this) {
-        Overview -> Editor.api.run { slots.getOrNull(slot)?.takeIf { it.used }?.let { tr("{} · slot {} · HR {}", it.name, slot + 1, it.hr) } ?: "" }
+        Overview, Character -> Editor.api.run { slots.getOrNull(slot)?.takeIf { it.used }?.let { tr("{} · slot {} · HR {}", it.name, slot + 1, it.hr) } ?: "" }
         Cards, Options -> ""
+        Requests -> summary
         else -> summary.substringBefore(" · ")
     }
 
@@ -168,7 +169,9 @@ enum class Page(val id: String, private val count: Int, @DrawableRes val icon: I
 fun PageNote(page: Page) = Note(page.note, Modifier.padding(horizontal = Gutter + 4.dp))
 
 /** A tab of a page, a place of the strip a swipe moves along. */
-private data class Spot(val page: Page, val tab: Int)
+private data class Spot(val page: Page, val tab: Int) {
+    val key get() = "${page.id} $tab"
+}
 
 /** Opens [page], at [tab] when given. */
 fun go(page: Page, tab: Int? = null) {
@@ -225,6 +228,12 @@ private fun Strip(group: List<Page>, pad: PaddingValues, onTop: @Composable (Pag
         if (live == chosen) chosen = null
         if (live >= 0 && chosen == null && live != state.settledPage) state.scrollToPage(live)
     }
+    // another page or tab starts with everything shown
+    val chrome = LocalChrome.current
+    LaunchedEffect(live) {
+        spots.getOrNull(live)?.let { chrome.live = it.key }
+        chrome.show()
+    }
     Column(Modifier.fillMaxSize()) {
         val now = spots.getOrNull(state.targetPage.coerceAtMost(spots.lastIndex)) ?: return@Column
         onTop(now.page)
@@ -240,7 +249,7 @@ private fun Strip(group: List<Page>, pad: PaddingValues, onTop: @Composable (Pag
             }
         }
         // (a tab change drops the quests selected)
-        HorizontalPager(state, Modifier.weight(1f), userScrollEnabled = !api.questSelecting, key = { spots.getOrNull(it)?.run { "${page.id} $tab" } ?: it }) { i ->
+        HorizontalPager(state, Modifier.weight(1f), userScrollEnabled = !api.questSelecting, key = { spots.getOrNull(it)?.key ?: it }) { i ->
             val spot = spots.getOrNull(i) ?: return@HorizontalPager
             when {
                 i == live -> Content(spot, api, pad)
@@ -255,7 +264,7 @@ private fun Strip(group: List<Page>, pad: PaddingValues, onTop: @Composable (Pag
 }
 
 @Composable
-private fun Content(spot: Spot, api: Api, pad: PaddingValues) = when (spot.page) {
+private fun Content(spot: Spot, api: Api, pad: PaddingValues) = CompositionLocalProvider(LocalPlace provides spot.key) { when (spot.page) {
     Page.Overview -> OverviewPage(pad)
     Page.Items -> ItemsPage(spot.tab, api, pad)
     Page.Equipment -> EquipmentPage(spot.tab, api, pad)
@@ -268,4 +277,4 @@ private fun Content(spot: Spot, api: Api, pad: PaddingValues) = when (spot.page)
     Page.Monsters -> MonstersPage(pad)
     Page.Cards -> CardsPage(spot.tab, api, pad)
     Page.Options -> OptionsPage(spot.tab, api, pad)
-}
+} }

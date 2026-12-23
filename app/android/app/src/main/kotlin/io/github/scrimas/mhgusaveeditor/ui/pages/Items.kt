@@ -93,6 +93,7 @@ import io.github.scrimas.mhgusaveeditor.ui.Glyph
 import io.github.scrimas.mhgusaveeditor.ui.GlyphButton
 import io.github.scrimas.mhgusaveeditor.ui.Gutter
 import io.github.scrimas.mhgusaveeditor.ui.ListDetail
+import io.github.scrimas.mhgusaveeditor.ui.ListSearch
 import io.github.scrimas.mhgusaveeditor.ui.Note
 import io.github.scrimas.mhgusaveeditor.ui.NumberField
 import io.github.scrimas.mhgusaveeditor.ui.ReorderList
@@ -134,14 +135,16 @@ private fun Store(tab: Int, api: Api, pad: PaddingValues) {
         else if (live.highlight == "wystones") grid.scrollToItem(0)
     }
     Column {
-        Row(Modifier.padding(Gutter, pad.calculateTopPadding(), Gutter, 0.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            SearchField(live.itemFilter, if (tab == BOX) tr("Search the item box") else tr("Search the pouch"), Modifier.weight(1f)) {
-                live.itemFilter = it
-                live.filterItems(it)
-                scope.launch { grid.scrollToItem(0) }
-            }
-            FilledIconButton({ editSlot(ItemSlot(slot = api.itemFree), tab) }, IconButtonDefaults.shapes(), Modifier.size(56.dp), enabled = api.itemFree >= 0) {
-                Glyph(R.drawable.ic_add, tr("Add item"))
+        ListSearch {
+            Row(Modifier.padding(Gutter, pad.calculateTopPadding(), Gutter, 0.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                SearchField(live.itemFilter, if (tab == BOX) tr("Search the item box") else tr("Search the pouch"), Modifier.weight(1f)) {
+                    live.itemFilter = it
+                    live.filterItems(it)
+                    scope.launch { grid.scrollToItem(0) }
+                }
+                FilledIconButton({ editSlot(ItemSlot(slot = api.itemFree), tab) }, IconButtonDefaults.shapes(), Modifier.size(56.dp), enabled = api.itemFree >= 0) {
+                    Glyph(R.drawable.ic_add, tr("Add item"))
+                }
             }
         }
         Box(Modifier.weight(1f)) {

@@ -68,7 +68,7 @@ fun MonstersPage(pad: PaddingValues) {
             entries(rows, { it.index }) { i, m ->
                 Entry(
                     m.name, index = i, count = rows.size,
-                    sub = tr("Hunted") + " " + num(m.hunts) + " · " + tr("Captured") + " " + num(m.captures) + if (m.hasSize) " · ${m.min}–${m.max} %" else "",
+                    sub = tr("Hunted") + " " + num(m.hunts) + " · " + tr("Captured") + " " + num(m.captures) + if (m.hasSize) " · ${m.min}–${m.max}\u00a0%" else "",
                     warning = m.warning, key = "mon:${m.index}", changed = m.changed, selected = m.index == open,
                     leading = { GameIcon(m.icon) },
                     trailing = if (m.mini || m.crown > 0) ({ Crowns(m) }) else null,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.scrimas.mhgusaveeditor.bridge.Editor
 import io.github.scrimas.mhgusaveeditor.bridge.tr
@@ -66,8 +68,9 @@ fun Snacks() {
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp), Alignment.BottomCenter) {
         // a phone's bar, and the Review button over it
         val home = api.loaded && !api.reviewOpen && !api.writeOpen && maxWidth < MediumFrom
-        val above = if (home) 64.dp + (if (api.changeCount > 0) 72.dp else 0.dp) else 0.dp
-        Box(Modifier.padding(bottom = above)) {
+        val chrome = LocalChrome.current
+        val button = if (home && api.changeCount > 0) 72.dp else 0.dp
+        Box(Modifier.offset { IntOffset(0, -((if (home) 64.dp * (1 - chrome.away) else 0.dp) + button).roundToPx()) }) {
             Snack(now) { if (api.toast.isNotEmpty()) gone = api.toast else staged = false }
         }
     }

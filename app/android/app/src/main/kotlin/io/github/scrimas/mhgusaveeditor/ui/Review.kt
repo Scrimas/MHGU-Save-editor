@@ -227,7 +227,7 @@ fun WriteScreen() {
                 tr("Take a snapshot first (recommended)"), snapshot, Modifier.padding(top = ListItemDefaults.SegmentedGap), 1, 2,
                 tr("You can restore it any time from Snapshots in More."),
             ) { snapshot = it }
-            Column(Modifier.padding(8.dp, 16.dp), Arrangement.spacedBy(8.dp)) {
+            if (api.derivedCount + api.warnCount > 0) Column(Modifier.padding(8.dp, 16.dp, 8.dp, 0.dp), Arrangement.spacedBy(8.dp)) {
                 if (api.derivedCount > 0) Caution(
                     Confidence.Derived,
                     if (snapshot) {

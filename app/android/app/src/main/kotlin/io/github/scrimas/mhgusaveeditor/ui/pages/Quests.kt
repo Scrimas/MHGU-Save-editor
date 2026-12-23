@@ -73,6 +73,7 @@ import io.github.scrimas.mhgusaveeditor.ui.Entry
 import io.github.scrimas.mhgusaveeditor.ui.Glyph
 import io.github.scrimas.mhgusaveeditor.ui.Gutter
 import io.github.scrimas.mhgusaveeditor.ui.Heading
+import io.github.scrimas.mhgusaveeditor.ui.LocalChrome
 import io.github.scrimas.mhgusaveeditor.ui.Note
 import io.github.scrimas.mhgusaveeditor.ui.NumberEntry
 import io.github.scrimas.mhgusaveeditor.ui.Page
@@ -105,6 +106,9 @@ private fun QuestList(api: Api, pad: PaddingValues) {
     SheetList(quests, { it.index }, ::title, { it.sub }, pad, { QuestMarks(it) }) { open, onOpen ->
         val state = rememberLazyListState()
         if (api === shared) ShowJump({ api.jumpRow }) { state.show(it + 1) }
+        // the bars come back with the number selected; the quests stay under the finger
+        val chrome = LocalChrome.current
+        if (selecting) LaunchedEffect(Unit) { chrome.show { state.dispatchRawDelta(it) } }
         LazyColumn(Modifier.dragSelect(state, rows), state, pad) {
             item("head", "head") {
                 ListHead(Page.Quests, shared.questSearch, tr("Search quests by name or number"), {

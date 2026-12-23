@@ -5,28 +5,27 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
@@ -50,9 +49,9 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -60,8 +59,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.scrimas.mhgusaveeditor.R
 import io.github.scrimas.mhgusaveeditor.bridge.Editor
@@ -75,13 +76,16 @@ import io.github.scrimas.mhgusaveeditor.ui.pages.SnapshotsSheet
 import io.github.scrimas.mhgusaveeditor.ui.pages.UpdateSheets
 import io.github.scrimas.mhgusaveeditor.ui.pages.openAbout
 import io.github.scrimas.mhgusaveeditor.ui.pages.openSettings
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 @Composable
 fun App() {
     val api = Editor.api
     val activity = LocalActivity.current
-    Surface(Modifier.fillMaxSize(), color = pageColor) {
+    val settling = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val chrome = with(LocalDensity.current) { remember(density) { Chrome(TopAppBarDefaults.TopAppBarExpandedHeight.toPx(), settling) } }
+    CompositionLocalProvider(LocalChrome provides chrome) { Surface(Modifier.fillMaxSize(), color = pageColor) {
         if (api.loaded) Home() else OpenScreen()
         ReviewSheet()
         WriteScreen()
@@ -102,13 +106,14 @@ fun App() {
             activity?.finish()
         }
         Snacks()
-    }
+    } }
 }
 
 /** A save is open: the pages, with the bar under them on a phone, the rail beside them in a wider window. */
 @Composable
 private fun Home() {
     val api = Editor.api
+    val chrome = LocalChrome.current
     val page = Page.of(api.page)
     // leaving asks first while changes are not written; with none, Back is Android's own
     BackHandler(api.changeCount > 0) { api.quitOpen = true }
@@ -118,16 +123,18 @@ private fun Home() {
             if (maxWidth < MediumFrom) {
                 Column {
                     Box(Modifier.weight(1f)) {
-                        Body(height, 0.dp)
-                        ReviewButton(Modifier.align(Alignment.BottomEnd).padding(16.dp), page)
+                        Body(height)
+                        // (with the navigation bar away, over the gesture bar)
+                        val gestures = WindowInsets.navigationBars.getBottom(LocalDensity.current)
+                        ReviewButton(Modifier.align(Alignment.BottomEnd).offset { IntOffset(0, -(gestures * chrome.away).roundToInt()) }.padding(16.dp), page)
                     }
-                    if (page == Page.Quests && api.questSelecting) QuestSelectionBar() else Bar(page)
+                    if (page == Page.Quests && api.questSelecting) QuestSelectionBar() else Box(Modifier.slidesDown(chrome)) { Bar(page) }
                 }
             } else {
                 Row {
                     Rail(page, height)
                     Column(Modifier.weight(1f)) {
-                        Box(Modifier.weight(1f)) { Body(height, WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) }
+                        Box(Modifier.weight(1f)) { Body(height) }
                         if (page == Page.Quests && api.questSelecting) QuestSelectionBar()
                     }
                 }
@@ -137,17 +144,22 @@ private fun Home() {
 }
 
 @Composable
-private fun Body(height: Dp, bottom: Dp) {
+private fun Body(height: Dp) {
     val api = Editor.api
+    val chrome = LocalChrome.current
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     // room under the lists for the Review button
-    val pad = PaddingValues(top = 12.dp, bottom = bottom + if (api.changeCount > 0) 96.dp else 24.dp)
-    Box(Modifier.windowInsetsPadding(sides).imePadding().nestedScroll(behavior.nestedScrollConnection)) {
+    val pad = PaddingValues(top = 12.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (api.changeCount > 0) 96.dp else 24.dp)
+    // (a phone on its side has no height to give: a small bar)
+    val low = height < 480.dp
+    SideEffect { chrome.titleOpen = { !low && behavior.state.collapsedFraction < 1f } }
+    Box(Modifier.windowInsetsPadding(sides).imePadding().nestedScroll(behavior.nestedScrollConnection).nestedScroll(chrome)) {
         Pages(pad) { page ->
             val selecting = page == Page.Quests && api.questSelecting
             val title = @Composable { Text(if (selecting) tr("{} selected", num(api.questSelected)) else page.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            val sub = @Composable { Text(page.sub, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            // (Items keeps the line's room on the tab that has none, so its tabs don't jump)
+            val sub: (@Composable () -> Unit)? = if (page.sub.isEmpty() && page != Page.Items) null else ({ Text(page.sub, maxLines = 1, overflow = TextOverflow.Ellipsis) })
             val colors = TopAppBarDefaults.topAppBarColors(pageColor, pageColor)
             // (the bar keeps its height: the quests don't move under the finger that starts selecting them)
             val leave = @Composable { if (selecting) GlyphButton(R.drawable.ic_close, tr("Close")) { api.questSelectNone() } }
@@ -158,10 +170,11 @@ private fun Body(height: Dp, bottom: Dp) {
                     SlotAvatar { openSlots() }
                 }
             }
-            when {
-                // (a phone on its side has no height to give)
-                height < 480.dp -> TopAppBar(title, sub, navigationIcon = leave, actions = { actions() }, colors = colors)
-                else -> MediumFlexibleTopAppBar(title, subtitle = sub, navigationIcon = leave, actions = { actions() }, colors = colors, scrollBehavior = behavior)
+            val none = WindowInsets(0)
+            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.safeDrawing))
+            Box(Modifier.slidesUp(chrome)) {
+                if (low) TopAppBar(title, sub ?: {}, navigationIcon = leave, actions = { actions() }, windowInsets = none, colors = colors)
+                else MediumFlexibleTopAppBar(title, subtitle = sub, navigationIcon = leave, actions = { actions() }, windowInsets = none, colors = colors, scrollBehavior = behavior)
             }
         }
     }
@@ -207,11 +220,7 @@ private fun Bar(page: Page) {
         Page.main.forEach { p ->
             ShortNavigationBarItem(p == page, { go(p) }, { Staged(p.staged) { Glyph(if (p == page) p.iconOn else p.icon) } }, { Text(p.title, maxLines = 1) })
         }
-        val here = page in Page.more
-        ShortNavigationBarItem(
-            here, { openMore() }, { Staged(Page.more.sumOf { it.staged }) { Glyph(if (here) page.icon else R.drawable.ic_more) } },
-            { Text(if (here) page.title else tr("More"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        )
+        ShortNavigationBarItem(page in Page.more, { openMore() }, { Staged(Page.more.sumOf { it.staged }) { Glyph(R.drawable.ic_more) } }, { Text(tr("More"), maxLines = 1) })
     }
 }
 
@@ -256,10 +265,13 @@ private fun ReviewButton(modifier: Modifier, page: Page) {
     val api = Editor.api
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(api.changeCount > 0 && !(page == Page.Quests && api.questSelecting), modifier, scaleIn(motion.fastSpatialSpec()), scaleOut(motion.fastSpatialSpec())) {
-        ExtendedFloatingActionButton({ api.reviewOpen = true }, containerColor = MaterialTheme.colorScheme.primaryContainer) {
-            Glyph(R.drawable.ic_review)
-            Text(tr("Review · {}", num(api.changeCount)), Modifier.padding(start = 12.dp))
-        }
+        ExtendedFloatingActionButton(
+            { Text(tr("Review · {}", num(api.changeCount))) },
+            { Glyph(R.drawable.ic_review, tr("Review")) },
+            { api.reviewOpen = true },
+            expanded = !LocalChrome.current.small,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        )
     }
 }
 
