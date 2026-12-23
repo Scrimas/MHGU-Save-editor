@@ -246,7 +246,7 @@ private fun Rail(page: Page, height: Dp) {
             }
         },
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(if (open) 0.dp else 12.dp)) {
             @Composable
             fun item(title: String, icon: Int, on: Boolean = false, staged: Int = 0, onClick: () -> Unit) =
                 WideNavigationRailItem(on, onClick, { Staged(staged) { Glyph(icon) } }, { Text(title, maxLines = 1) }, open)
