@@ -41,15 +41,31 @@ pub fn log(text: &str) {
 
 // --- from Kotlin ----------------------------------------------------------------------
 
-/// Native.start(host): the UI thread, once per process. Kotlin has set HOME and the XDG
-/// folders to the app's own, which `dirs` follows on Android as on Linux.
+/// Native.start(host, files): the UI thread, once per process, with the app's own folder.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_scrimas_mhgusaveeditor_bridge_Native_start<'l>(mut env: EnvUnowned<'l>, _class: JClass<'l>, host: JObject<'l>) {
-    env.with_env(|env| -> jni::errors::Result<()> {
-        let _ = HOST.set(env.new_global_ref(&host)?);
-        Ok(())
-    })
-    .resolve::<jni::errors::LogErrorAndDefault>();
+pub extern "system" fn Java_io_github_scrimas_mhgusaveeditor_bridge_Native_start<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    host: JObject<'l>,
+    files: JString<'l>,
+) {
+    let files = env
+        .with_env(|env| -> jni::errors::Result<String> {
+            let _ = HOST.set(env.new_global_ref(&host)?);
+            files.try_to_string(env)
+        })
+        .resolve::<jni::errors::LogErrorAndDefault>();
+    let files = std::path::PathBuf::from(files);
+    // `dirs` follows these on Android as on Linux. Set here and not with Kotlin's Os.setenv:
+    // where an x86 device runs this library through ARM translation (Chromebooks), the two
+    // sides have separate environments.
+    // SAFETY: before this library starts a thread, and nothing else reads its environment
+    unsafe {
+        std::env::set_var("HOME", &files);
+        std::env::set_var("XDG_CONFIG_HOME", files.join("config"));
+        std::env::set_var("XDG_DATA_HOME", files.join("data"));
+        std::env::set_var("XDG_CACHE_HOME", files.join("cache"));
+    }
     std::panic::set_hook(Box::new(|p| log(&format!("panic: {p}"))));
     if let Some(jobs) = ui::jobs() {
         // (a page's models take more stack than Rust's 2 MB default in a debug build)
