@@ -10,7 +10,7 @@ use std::cell::RefCell;
 /// editor starts again, as the size applies only when the window is made.
 #[cfg(feature = "desktop")]
 pub fn fit_scale(ui: &AppWindow) {
-    use crate::ui::winit_030::WinitWindowAccessor;
+    use slint::winit_030::WinitWindowAccessor;
     if let Some(from) = settings::scale_too_large() {
         let to = match settings::get().scale {
             0 => tr("System").to_string(),
