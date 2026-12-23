@@ -3,6 +3,7 @@ package io.github.scrimas.mhgusaveeditor.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,7 @@ import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -154,6 +156,9 @@ private fun Body(height: Dp) {
     // (a phone on its side has no height to give: a small bar)
     val low = height < 480.dp
     SideEffect { chrome.titleOpen = { !low && behavior.state.collapsedFraction < 1f } }
+    // another page starts with its large title
+    val settling = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    LaunchedEffect(api.page) { animate(behavior.state.heightOffset, 0f, animationSpec = settling) { v, _ -> behavior.state.heightOffset = v } }
     Box(Modifier.windowInsetsPadding(sides).imePadding().nestedScroll(behavior.nestedScrollConnection).nestedScroll(chrome)) {
         Pages(pad) { page ->
             val selecting = page == Page.Quests && api.questSelecting
