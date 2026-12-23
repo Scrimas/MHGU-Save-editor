@@ -150,11 +150,12 @@ private fun Body(height: Dp) {
     val api = Editor.api
     val chrome = LocalChrome.current
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-    val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // a phone on its side has no height to give: a small bar, and no large title to fold (which
+    // would keep the scroll for itself)
+    val low = height < 480.dp
+    val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(canScroll = { !low })
     // room under the lists for the Review button
     val pad = PaddingValues(top = 12.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (api.changeCount > 0) 96.dp else 24.dp)
-    // (a phone on its side has no height to give: a small bar)
-    val low = height < 480.dp
     SideEffect { chrome.titleOpen = { !low && behavior.state.collapsedFraction < 1f } }
     // another page starts with its large title
     val settling = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
