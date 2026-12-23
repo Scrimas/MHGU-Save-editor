@@ -1,17 +1,18 @@
 name: Release builds
 
-# The same single-file binaries as app/packaging/build.sh makes on a laptop, built by that
-# script in an Arch Linux container (the toolchain it was written for):
-#   MHGU-Save-Editor-<version>-x86_64.exe        mingw-w64 (UCRT) cross build
-#   MHGU-Save-Editor-<version>-x86_64.AppImage   zig, glibc 2.28, type 2 runtime
-#   MHGU-Save-Editor-<version>-arm64.AppImage    the same on an ARM64 Ubuntu runner (job linux-arm64)
+# The release files, every one built and checked in its own job, all at the same time:
+#   MHGU-Save-Editor-<version>-x86_64.exe        mingw-w64 (UCRT) cross build on Arch Linux (job windows)
+#   MHGU-Save-Editor-<version>-x86_64.AppImage   zig, glibc 2.28, type 2 runtime (job linux)
+#   MHGU-Save-Editor-<version>-arm64.AppImage    the same on an ARM64 runner
 #   MHGU-Save-Editor-<version>-arm64.exe         MSVC on an ARM64 Windows runner (job windows-arm64)
 #   MHGU-Save-Editor-<version>-arm64.apk         app/packaging/build-apk.sh --release, signed
 #                                                with the release key (secrets below)
 # Each .exe is then started on Windows with the sealed test save (it must open the save and
-# draw its window, and show its text fields to UI Automation), the ARM64 AppImage under Xvfb. A v* tag drafts a GitHub Release with them once that passes; a manual
-# run keeps them as workflow artifacts.
+# draw its window, and show its text fields to UI Automation), each AppImage under Xvfb. A v*
+# tag drafts a GitHub Release with them once that passes; a manual run keeps them as workflow
+# artifacts.
 # The game-asset pack comes from app/assets/gen.tar.gz.gpg (see app/assets/README.md).
+# No cargo cache: one saved under a tag is never read by the next tag.
 
 on:
   push:
@@ -26,44 +27,32 @@ defaults:
     shell: bash
 
 jobs:
-  build:
+  windows:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
-    outputs:
-      ver: ${{ steps.ver.outputs.ver }}
-    env:
-      # AppImage type 2 runtime, pinned by release and checksum
-      RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
-      RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
     steps:
       - name: Toolchain
         run: |
-          pacman -Syu --noconfirm --needed git github-cli rustup mingw-w64-gcc zig cargo-zigbuild \
-            squashfs-tools fontconfig
+          pacman -Syu --noconfirm --needed git rustup mingw-w64-gcc
+          rustup set profile minimal
           rustup default stable
           rustup target add x86_64-pc-windows-gnu
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - uses: actions/checkout@v7
 
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-
       - name: Version
-        id: ver
-        run: |
+        run: &version |
           ver=$(sed -n 's/^version = "\(.*\)"/\1/p' app/Cargo.toml | head -1)
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$ver" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match app/Cargo.toml version $ver"
             exit 1
           fi
-          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          echo "VER=$ver" >> "$GITHUB_ENV"
 
-      - name: Asset pack
+      - name: Asset pack and test save
         env:
           ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: |
+        run: &unseal |
           if [ -z "$ASSETS_PASSPHRASE" ]; then
             echo "::error::secret ASSETS_PASSPHRASE is not set (see app/assets/README.md)"
             exit 1
@@ -72,51 +61,47 @@ jobs:
             gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt app/assets/gen.tar.gz.gpg |
             tar -xz -C app/assets
           test -f app/assets/gen/names.json
-
-      - name: AppImage runtime
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/runtime-x86_64" "$RUNTIME_URL"
-          echo "$RUNTIME_SHA256  $RUNNER_TEMP/runtime-x86_64" | sha256sum -c -
-
-      - name: Build
-        run: APPIMAGE_RUNTIME="$RUNNER_TEMP/runtime-x86_64" bash app/packaging/build.sh
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: MHGU-Save-Editor-${{ steps.ver.outputs.ver }}
-          path: app/dist/*${{ steps.ver.outputs.ver }}*
-          if-no-files-found: error
-          # only a hand-off to the jobs below: the files themselves live on the release
-          retention-days: 1
-
-  # The shipped .exe (the mingw build, not the MSVC one ci.yml tests) on a real Windows:
-  # MHGU_SNAPSHOT draws the window into a PNG and quits. A crash, a hang or no picture fails.
-  windows:
-    needs: build
-    runs-on: windows-latest
-    env:
-      VER: ${{ needs.build.outputs.ver }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: MHGU-Save-Editor-${{ needs.build.outputs.ver }}
-          path: dist
-
-      - name: Test save
-        env:
-          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: |
           mkdir save
           printf '%s' "$ASSETS_PASSPHRASE" |
             gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt app/assets/test-save.tar.xz.gpg |
             tar -xJ -C save
           test -f save/0/system
 
+      - name: Build
+        run: bash app/packaging/build.sh --windows
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-x86_64.exe
+          path: app/dist/*.exe
+          if-no-files-found: error
+          # only a hand-off to the jobs below: the files themselves live on the release
+          retention-days: 1
+
+  # The shipped .exe (the mingw build, not the MSVC one ci.yml tests) on a real Windows:
+  # MHGU_SNAPSHOT draws the window into a PNG and quits. A crash, a hang or no picture fails.
+  windows-start:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-x86_64.exe
+          path: app/dist
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
       - name: Start the .exe
         run: |
-          MHGU_SNAPSHOT=overview.png timeout 180 "dist/MHGU-Save-Editor-$VER-x86_64.exe" \
+          MHGU_SNAPSHOT=overview.png timeout 180 "app/dist/MHGU-Save-Editor-$VER-x86_64.exe" \
             "$(cygpath -m "$PWD")/save/0/system" overview
           test -s overview.png
 
@@ -125,157 +110,20 @@ jobs:
         shell: powershell
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File app/packaging/uia-check.ps1 `
-            "dist/MHGU-Save-Editor-$env:VER-x86_64.exe" "$PWD/save/0/system"
+            "app/dist/MHGU-Save-Editor-$env:VER-x86_64.exe" "$PWD/save/0/system"
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: windows-overview-${{ needs.build.outputs.ver }}
+          name: overview-x86_64.exe
           path: overview.png
-          if-no-files-found: ignore
-          retention-days: 1
-
-  # The Android APK, signed with the release key: MHGU_APK_KEYSTORE_B64 (the PKCS12
-  # keystore, base64, app/packaging/make-apk-key.sh), under ASSETS_PASSPHRASE. Never change
-  # the key once an APK is out: Android refuses an update signed with another one.
-  android:
-    needs: build
-    runs-on: ubuntu-latest
-    env:
-      VER: ${{ needs.build.outputs.ver }}
-    steps:
-      - name: Toolchain
-        run: |
-          rustup update stable --no-self-update && rustup default stable
-          rustup target add aarch64-linux-android
-          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@v7
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-          key: android-release
-
-      - name: Asset pack
-        env:
-          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: |
-          printf '%s' "$ASSETS_PASSPHRASE" |
-            gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt app/assets/gen.tar.gz.gpg |
-            tar -xz -C app/assets
-          test -f app/assets/gen/names.json
-
-      # the release key (app/packaging/make-apk-key.sh), under the asset pack's passphrase
-      - name: Build
-        env:
-          KEYSTORE_B64: ${{ secrets.MHGU_APK_KEYSTORE_B64 }}
-          MHGU_APK_KEYSTORE_PASS: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: |
-          if [ -z "$KEYSTORE_B64" ] || [ -z "$MHGU_APK_KEYSTORE_PASS" ]; then
-            echo "::error::the APK release key is not set (secret MHGU_APK_KEYSTORE_B64: app/packaging/make-apk-key.sh)"
-            exit 1
-          fi
-          export MHGU_APK_KEYSTORE="$RUNNER_TEMP/release.p12"
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$MHGU_APK_KEYSTORE"
-          bash app/packaging/build-apk.sh --release
-          rm -f "$MHGU_APK_KEYSTORE"
-          cd app/dist && sha256sum "MHGU-Save-Editor-$VER-arm64.apk" > "SHA256SUMS-android-$VER"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: MHGU-Save-Editor-android-${{ needs.build.outputs.ver }}
-          path: app/dist/*${{ needs.build.outputs.ver }}*
-          if-no-files-found: error
-          retention-days: 1
-
-  # ARM64 Linux: build.sh on an ARM64 runner (the binary links the machine's libudev, so
-  # Arch's x86_64 container cannot cross-build it), then the AppImage is started under Xvfb.
-  linux-arm64:
-    needs: build
-    runs-on: ubuntu-24.04-arm
-    env:
-      VER: ${{ needs.build.outputs.ver }}
-      RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-aarch64
-      RUNTIME_SHA256: 00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444
-    steps:
-      - name: Toolchain
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends pkg-config libudev-dev libfontconfig-dev \
-            squashfs-tools binutils xvfb xauth libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 \
-            libgl1 libegl1 libgl1-mesa-dri
-          command -v rustup >/dev/null || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          export PATH="$HOME/.cargo/bin:$PATH"
-          rustup update stable --no-self-update && rustup default stable
-          # zig from PyPI (the ziglang wheel), behind a `zig` command for build.sh
-          python3 -m venv "$RUNNER_TEMP/zig"
-          "$RUNNER_TEMP/zig/bin/pip" install -q ziglang
-          printf '#!/bin/sh\nexec "%s" -m ziglang "$@"\n' "$RUNNER_TEMP/zig/bin/python3" > "$RUNNER_TEMP/zig/bin/zig"
-          chmod 755 "$RUNNER_TEMP/zig/bin/zig"
-          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
-          cargo install --locked cargo-zigbuild
-
-      - uses: actions/checkout@v7
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-          key: linux-arm64
-
-      - name: Asset pack and test save
-        env:
-          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: &unseal |
-          printf '%s' "$ASSETS_PASSPHRASE" |
-            gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt app/assets/gen.tar.gz.gpg |
-            tar -xz -C app/assets
-          test -f app/assets/gen/names.json
-          mkdir save
-          printf '%s' "$ASSETS_PASSPHRASE" |
-            gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt app/assets/test-save.tar.xz.gpg |
-            tar -xJ -C save
-          test -f save/0/system
-
-      - name: AppImage runtime
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/runtime-aarch64" "$RUNTIME_URL"
-          echo "$RUNTIME_SHA256  $RUNNER_TEMP/runtime-aarch64" | sha256sum -c -
-
-      - name: Build
-        run: MHGU_ARCH=arm64 APPIMAGE_RUNTIME="$RUNNER_TEMP/runtime-aarch64" bash app/packaging/build.sh
-
-      # no FUSE on the runner: the runtime unpacks itself instead
-      - name: Start the AppImage
-        run: |
-          APPIMAGE_EXTRACT_AND_RUN=1 MHGU_SNAPSHOT="$PWD/overview-arm64.png" timeout 180 \
-            xvfb-run -a -s "-screen 0 1600x1000x24" \
-            "app/dist/MHGU-Save-Editor-$VER-arm64.AppImage" "$PWD/save/0/system" overview
-          test -s overview-arm64.png
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: MHGU-Save-Editor-linux-arm64-${{ needs.build.outputs.ver }}
-          path: app/dist/*${{ needs.build.outputs.ver }}*
-          if-no-files-found: error
-          retention-days: 1
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: linux-arm64-overview-${{ needs.build.outputs.ver }}
-          path: overview-arm64.png
           if-no-files-found: ignore
           retention-days: 1
 
   # ARM64 Windows: MSVC on an ARM64 runner, the C runtime linked in (nothing to install),
   # then the same launch and UI Automation checks as the x86_64 .exe.
   windows-arm64:
-    needs: build
     runs-on: windows-11-arm
-    env:
-      VER: ${{ needs.build.outputs.ver }}
     steps:
       - name: Toolchain
         run: |
@@ -302,11 +150,8 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-          key: windows-arm64
-          cache-on-failure: true
+      - name: Version
+        run: *version
 
       - name: Asset pack and test save
         env:
@@ -321,13 +166,12 @@ jobs:
           cargo build --release -p mhgu-editor --target aarch64-pc-windows-msvc
           mkdir -p dist
           cp target/aarch64-pc-windows-msvc/release/mhgu-editor.exe "dist/MHGU-Save-Editor-$VER-arm64.exe"
-          cd dist && sha256sum "MHGU-Save-Editor-$VER-arm64.exe" > "SHA256SUMS-windows-arm64-$VER"
 
       - name: Start the .exe
         run: |
-          MHGU_SNAPSHOT=overview-arm64.png timeout 180 "app/dist/MHGU-Save-Editor-$VER-arm64.exe" \
+          MHGU_SNAPSHOT=overview.png timeout 180 "app/dist/MHGU-Save-Editor-$VER-arm64.exe" \
             "$(cygpath -m "$PWD")/save/0/system" overview
-          test -s overview-arm64.png
+          test -s overview.png
 
       - name: Text fields in UI Automation
         shell: powershell
@@ -337,45 +181,149 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: MHGU-Save-Editor-windows-arm64-${{ needs.build.outputs.ver }}
-          path: app/dist/*${{ needs.build.outputs.ver }}*
+          name: release-arm64.exe
+          path: app/dist/*.exe
           if-no-files-found: error
           retention-days: 1
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: windows-arm64-overview-${{ needs.build.outputs.ver }}
-          path: overview-arm64.png
+          name: overview-arm64.exe
+          path: overview.png
           if-no-files-found: ignore
           retention-days: 1
 
+  # The AppImages, each on a runner of its own architecture (the binary links the machine's
+  # libudev, so no cross build), then started under Xvfb.
+  linux:
+    strategy:
+      matrix:
+        include:
+          # AppImage type 2 runtime, pinned by release and checksum
+          - arch: x86_64
+            runner: ubuntu-latest
+            runtime: runtime-x86_64
+            sha256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            runtime: runtime-aarch64
+            sha256: 00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libudev-dev libfontconfig-dev \
+            squashfs-tools binutils xvfb xauth libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 \
+            libgl1 libegl1 libgl1-mesa-dri
+          command -v rustup >/dev/null || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup update stable --no-self-update && rustup default stable
+          # zig and cargo-zigbuild from PyPI, zig behind a `zig` command for build.sh
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install -q ziglang cargo-zigbuild
+          printf '#!/bin/sh\nexec "%s" -m ziglang "$@"\n' "$RUNNER_TEMP/zig/bin/python3" > "$RUNNER_TEMP/zig/bin/zig"
+          chmod 755 "$RUNNER_TEMP/zig/bin/zig"
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
+      - name: AppImage runtime
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/runtime" \
+            https://github.com/AppImage/type2-runtime/releases/download/20251108/${{ matrix.runtime }}
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/runtime" | sha256sum -c -
+
+      - name: Build
+        run: MHGU_ARCH=${{ matrix.arch }} APPIMAGE_RUNTIME="$RUNNER_TEMP/runtime" bash app/packaging/build.sh --appimage
+
+      # no FUSE on the runner: the runtime unpacks itself instead
+      - name: Start the AppImage
+        run: |
+          APPIMAGE_EXTRACT_AND_RUN=1 MHGU_SNAPSHOT="$PWD/overview.png" timeout 180 \
+            xvfb-run -a -s "-screen 0 1600x1000x24" \
+            "app/dist/MHGU-Save-Editor-$VER-${{ matrix.arch }}.AppImage" "$PWD/save/0/system" overview
+          test -s overview.png
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.arch }}.AppImage
+          path: app/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: overview-${{ matrix.arch }}.AppImage
+          path: overview.png
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # The Android APK, signed with the release key: MHGU_APK_KEYSTORE_B64 (the PKCS12
+  # keystore, base64, app/packaging/make-apk-key.sh), under ASSETS_PASSPHRASE. Never change
+  # the key once an APK is out: Android refuses an update signed with another one.
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Toolchain
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add aarch64-linux-android
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
+      # the release key (app/packaging/make-apk-key.sh), under the asset pack's passphrase
+      - name: Build
+        env:
+          KEYSTORE_B64: ${{ secrets.MHGU_APK_KEYSTORE_B64 }}
+          MHGU_APK_KEYSTORE_PASS: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$MHGU_APK_KEYSTORE_PASS" ]; then
+            echo "::error::the APK release key is not set (secret MHGU_APK_KEYSTORE_B64: app/packaging/make-apk-key.sh)"
+            exit 1
+          fi
+          export MHGU_APK_KEYSTORE="$RUNNER_TEMP/release.p12"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$MHGU_APK_KEYSTORE"
+          bash app/packaging/build-apk.sh --release
+          rm -f "$MHGU_APK_KEYSTORE"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-arm64.apk
+          path: app/dist/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
   release:
-    needs: [build, windows, android, linux-arm64, windows-arm64]
+    needs: [windows-start, windows-arm64, linux, android]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    env:
-      VER: ${{ needs.build.outputs.ver }}
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: MHGU-Save-Editor-${{ needs.build.outputs.ver }}
+          pattern: release-*
+          merge-multiple: true
           path: dist
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: MHGU-Save-Editor-android-${{ needs.build.outputs.ver }}
-          path: android
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: MHGU-Save-Editor-linux-arm64-${{ needs.build.outputs.ver }}
-          path: linux-arm64
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: MHGU-Save-Editor-windows-arm64-${{ needs.build.outputs.ver }}
-          path: windows-arm64
 
       - name: Draft release
         env:
@@ -383,10 +331,9 @@ jobs:
         # one checksum list for every file; also as plain SHA256SUMS: the 0.8.0 updater
         # looks for that name only
         run: |
-          mv "android/MHGU-Save-Editor-$VER-arm64.apk" "linux-arm64/MHGU-Save-Editor-$VER-arm64.AppImage" \
-            "windows-arm64/MHGU-Save-Editor-$VER-arm64.exe" dist/
-          cat "android/SHA256SUMS-android-$VER" "linux-arm64/SHA256SUMS-arm64-$VER" \
-            "windows-arm64/SHA256SUMS-windows-arm64-$VER" >> "dist/SHA256SUMS-$VER"
-          cp "dist/SHA256SUMS-$VER" "$RUNNER_TEMP/SHA256SUMS"
+          ver=${GITHUB_REF_NAME#v}
+          cd dist
+          sha256sum MHGU-Save-Editor-* > "SHA256SUMS-$ver"
+          cp "SHA256SUMS-$ver" SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --title "MHGU Save Editor $VER" --generate-notes dist/*"$VER"* "$RUNNER_TEMP/SHA256SUMS"
+            --title "MHGU Save Editor $ver" --generate-notes ./*

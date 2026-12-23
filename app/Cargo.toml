@@ -10,14 +10,21 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 
 [profile.release]
-opt-level = 3
-lto = "fat"
-codegen-units = 1
+# The interface is one huge generated crate: for size it builds faster and smaller, and draws
+# as fast. Thin LTO, not fat, which spends minutes on it on one core; without any, the mingw
+# .exe keeps every unused function (a third larger).
+opt-level = "s"
+lto = "thin"
 strip = true
 # No unwinding tables or landing pads. Nothing catches a panic outside the tests (which
 # keep unwinding): one on the UI thread already ended the program; the update workers
 # return their errors instead of panicking.
 panic = "abort"
+
+# the renderer, text and decompression for speed (set here and not on the editor's own crate:
+# with an override there cargo leaves the symbols in)
+[profile.release.package."*"]
+opt-level = 3
 
 # Slint's Android backend with one addition: the application sees every touch before Slint
 # dispatches it (gui/src/android/gesture.rs tells a list's scroll from a swipe there, which

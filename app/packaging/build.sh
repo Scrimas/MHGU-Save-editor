@@ -14,13 +14,18 @@
 #                          or appimagetool in PATH
 # The game-asset pack is rebuilt from scratch/base_romfs.bin when it is missing.
 # --appimage: the AppImage only (no Windows toolchain needed).
+# --windows: the .exe only.
 set -euo pipefail
-appimage_only=false
-[ "${1:-}" = "--appimage" ] && appimage_only=true
+windows=true
+linux=true
+case "${1:-}" in
+    --appimage) windows=false ;;
+    --windows) linux=false ;;
+esac
 arch=${MHGU_ARCH:-x86_64}
 case "$arch" in
     x86_64) triple=x86_64-unknown-linux-gnu; appimage_arch=x86_64 ;;
-    arm64) triple=aarch64-unknown-linux-gnu; appimage_arch=aarch64; appimage_only=true ;;
+    arm64) triple=aarch64-unknown-linux-gnu; appimage_arch=aarch64; windows=false ;;
     *) echo "MHGU_ARCH must be x86_64 or arm64, not $arch" >&2; exit 1 ;;
 esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -36,11 +41,12 @@ if [ ! -f assets/gen/names.json ]; then
     python3 "$repo/tools/build_assets.py"
 fi
 
-if ! $appimage_only; then
+if $windows; then
     echo "== Windows"
     cargo build --release -p mhgu-editor --target x86_64-pc-windows-gnu
     cp target/x86_64-pc-windows-gnu/release/mhgu-editor.exe "$dist/MHGU-Save-Editor-$ver-x86_64.exe"
 fi
+$linux || exit 0
 
 echo "== Linux"
 # cargo finds subcommands in ~/.cargo/bin even when it is not on PATH

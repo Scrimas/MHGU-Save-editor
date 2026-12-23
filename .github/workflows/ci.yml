@@ -1,8 +1,8 @@
 name: CI
 
-# Tests, clippy and formatting on every push and pull request, in the Arch Linux container the release
-# builds use, the tests again on Windows (the .exe's file and update handling), and the
-# Android app's clippy and debug APK. The
+# On every push and pull request, all at the same time: formatting, clippy and the scripts'
+# checks, the tests on Linux and on Windows (the .exe's file and update handling), the
+# Android app's debug APK, and the dependencies' licences and advisories. The
 # tests that need a real save get the sealed copy app/assets/test-save.tar.xz.gpg and the
 # game-asset pack (the UI test picks equipment by name); see app/assets/README.md. Without
 # the secret (a fork's pull request) the editor builds with placeholders and those tests
@@ -11,10 +11,10 @@ name: CI
 on:
   push:
     branches: ["**"]
-    # the maintainer's CI watcher: nothing it changes is built or tested
-    paths-ignore: ["tools/ci-watch.sh"]
+    # a push of only these: nothing in them is built or tested
+    paths-ignore: &untested ["tools/ci-watch.sh", "README.md", "docs/screenshots/**"]
   pull_request:
-    paths-ignore: ["tools/ci-watch.sh"]
+    paths-ignore: *untested
 
 permissions:
   contents: read
@@ -23,24 +23,30 @@ defaults:
   run:
     shell: bash
 
+env:
+  # no debug info: nothing here is debugged, and with it the editor's crate takes longer to
+  # build and the caches are more than twice the size (a panic still names its file and line)
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    container: archlinux:base-devel
     steps:
       - name: Toolchain
         run: |
-          # a font: the headless UI test lays out text (fontconfig finds none otherwise)
-          pacman -Syu --noconfirm --needed git rustup fontconfig ttf-dejavu python gettext
-          rustup default stable
-          rustup component add clippy rustfmt
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends pkg-config libudev-dev libfontconfig-dev gettext
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add aarch64-linux-android
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: app
+          # a branch reads main's caches; its own would push them out of the 10 GB there are
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Formatting
         working-directory: app
@@ -53,6 +59,37 @@ jobs:
       # every CONFIRMED tag of the save map has a check or a written-up source
       - name: Evidence sources
         run: python3 tools/evidence/sources.py
+
+      - name: Clippy
+        working-directory: app
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # src/android builds only for the Android target
+      - name: Clippy (Android)
+        run: bash app/packaging/build-apk.sh --check
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Toolchain
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends pkg-config libudev-dev libfontconfig-dev
+          fi
+          rustup update stable --no-self-update && rustup default stable
+
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Asset pack and test save
         env:
@@ -76,38 +113,19 @@ jobs:
           if command -v cygpath > /dev/null; then dir=$(cygpath -m "$dir"); fi
           echo "MHGU_TEST_SAVE=$dir/0/system" >> "$GITHUB_ENV"
 
+      # --lib: every test is in the two libraries; without it the editor's crate, most of the
+      # build, is compiled twice
       - name: Tests
         working-directory: app
-        run: &test |
+        run: |
           if [ -n "$MHGU_TEST_SAVE" ]; then
-            cargo test --workspace -- --include-ignored --skip installs_a_published_release
+            cargo test --workspace --lib -- --include-ignored --skip installs_a_published_release
           else
-            cargo test --workspace
+            cargo test --workspace --lib
           fi
 
-      - name: Clippy
-        working-directory: app
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-  # licences, bans and crate sources of every dependency (app/deny.toml), and known
-  # vulnerabilities apart: a new advisory deep in Slint's tree shows as a warning instead of
-  # failing a push that changed nothing (the fix is a Slint update or an ignore entry)
-  deny:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        checks: [advisories, bans licenses sources]
-    continue-on-error: ${{ matrix.checks == 'advisories' }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          manifest-path: app/Cargo.toml
-          command: check ${{ matrix.checks }}
-
-  # the Android app: clippy for the Android target (src/android builds only there) and the
-  # debug APK, kept a few days for a phone test. The runner image brings the Android SDK,
-  # the NDK and a JDK; build-apk.sh takes the newest of each.
+  # the Android app's debug APK, kept a few days for a phone test. The runner image brings
+  # the Android SDK, the NDK and a JDK; build-apk.sh takes the newest of each.
   android:
     runs-on: ubuntu-latest
     steps:
@@ -115,7 +133,6 @@ jobs:
         run: |
           rustup update stable --no-self-update && rustup default stable
           rustup target add aarch64-linux-android
-          rustup component add clippy
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
@@ -123,16 +140,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: app
-          key: android
           cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Asset pack and test save
         env:
           ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
         run: *unseal
-
-      - name: Clippy (Android)
-        run: bash app/packaging/build-apk.sh --check
 
       - name: Debug APK
         run: bash app/packaging/build-apk.sh
@@ -144,25 +158,25 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  windows:
-    runs-on: windows-latest
+  # licences, bans and crate sources of every dependency (app/deny.toml), and known
+  # vulnerabilities apart: a new advisory deep in Slint's tree shows as a warning instead of
+  # failing a push that changed nothing (the fix is a Slint update or an ignore entry)
+  deny:
+    runs-on: ubuntu-latest
     steps:
-      - name: Toolchain
-        run: rustup update stable --no-self-update && rustup default stable
-
       - uses: actions/checkout@v7
 
-      # a cold MSVC build takes ~20 min: keep the cache of a failed run too
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-          cache-on-failure: true
-
-      - name: Asset pack and test save
+      - name: cargo-deny
         env:
-          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
-        run: *unseal
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo EmbarkStudios/cargo-deny --pattern '*-x86_64-unknown-linux-musl.tar.gz' --output - |
+            tar -xz --strip-components=1 -C "$RUNNER_TEMP"
 
-      - name: Tests
-        working-directory: app
-        run: *test
+      - name: Licences, bans, sources
+        run: '"$RUNNER_TEMP/cargo-deny" --manifest-path app/Cargo.toml check bans licenses sources'
+
+      - name: Advisories
+        run: |
+          "$RUNNER_TEMP/cargo-deny" --manifest-path app/Cargo.toml check advisories ||
+            echo "::warning::cargo deny: advisories (see this step's log)"
