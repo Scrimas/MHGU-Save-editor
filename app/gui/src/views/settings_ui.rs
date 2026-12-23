@@ -215,6 +215,10 @@ fn matugen(_: &AppWindow, _: bool) {}
 /// .slint text follows on its own.
 fn relabel(ui: &AppWindow, st: &Shared) {
     i18n::set(ui, i18n::index(&settings::get().language));
+    view(|v| {
+        v.goal_plans = None;
+        v.fix = None;
+    });
     matugen(ui, true);
     detected(ui);
     if ui.global::<Api>().get_update().state == "available" {
