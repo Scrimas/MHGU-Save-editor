@@ -226,10 +226,10 @@ fun openAbout() = over {
                 Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(144.dp))
             }
             Text(tr("MHGU Save Editor"), style = MaterialTheme.typography.headlineSmallEmphasized, textAlign = TextAlign.Center)
-            Note(Editor.api.buildInfo)
+            Note(Editor.api.buildInfo, align = TextAlign.Center)
             Text(tr("A save editor for Monster Hunter Generations Ultimate. Free software under the GNU GPL, version 3 or later."), textAlign = TextAlign.Center)
             Entry(REPOSITORY, leading = { Glyph(R.drawable.ic_open_in) }) { Editor.host.openUrl("https://$REPOSITORY") }
-            Note(tr("Built with Jetpack Compose and Material Components, Apache License 2.0."))
+            Note(tr("Built with Jetpack Compose and Material Components, Apache License 2.0."), align = TextAlign.Center)
         }
     }
 }

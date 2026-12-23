@@ -411,12 +411,11 @@ private fun History(rows: List<HistoryRow>, pad: PaddingValues) {
         if (rows.isEmpty()) item("empty", "empty") { Empty(tr("No record yet."), icon = R.drawable.ic_quests) }
         entries(rows) { i, r ->
             Entry(
-                r.quest, index = i, count = rows.size, overline = r.what, sub = r.party,
+                r.quest, index = i, count = rows.size, overline = "${r.what} · ${r.date}", sub = r.party,
                 leading = {
                     if (r.bad) ShapeIcon(R.drawable.ic_close, container = colors.errorContainer, content = colors.onErrorContainer)
                     else ShapeIcon(R.drawable.ic_check)
                 },
-                trailing = { Text(r.date, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium) },
             )
         }
     }

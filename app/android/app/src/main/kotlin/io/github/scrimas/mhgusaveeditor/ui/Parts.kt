@@ -160,8 +160,8 @@ fun Heading(text: String, modifier: Modifier = Modifier, trailing: @Composable (
 
 /** A quieter line of text under or between entries. */
 @Composable
-fun Note(text: String, modifier: Modifier = Modifier) {
-    if (text.isNotEmpty()) Text(text, modifier, MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+fun Note(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) {
+    if (text.isNotEmpty()) Text(text, modifier, MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
