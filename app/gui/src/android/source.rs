@@ -118,7 +118,7 @@ pub fn targets() -> Vec<String> {
 }
 
 /// The names a save's files keep in the work folder, after `system`: its backup and MHGU
-/// Definitive Edition's files (MainActivity.findSave lists them in this order).
+/// Definitive Edition's files (Host.findSave lists them in this order).
 fn others() -> Vec<String> {
     std::iter::once("system_backup".to_string()).chain(mhgu_save::modfiles::names()).collect()
 }

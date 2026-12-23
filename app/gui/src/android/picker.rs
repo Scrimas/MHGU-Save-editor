@@ -1,5 +1,5 @@
 //! The system's pickers for the editor's file dialogs (platform.rs) and for the save
-//! (source.rs). A request goes to MainActivity.pick and returns at once; the answer comes
+//! (source.rs). A request goes to Host.pick and returns at once; the answer comes
 //! back later through onPicked, on the UI thread, and runs what the request left here.
 //! Blocking for it instead would hang the activity: Android pauses it while the picker
 //! is shown, and that waits on this thread.

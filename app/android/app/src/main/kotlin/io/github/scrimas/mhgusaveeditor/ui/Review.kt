@@ -58,7 +58,7 @@ fun ReviewSheet() {
     val api = Editor.api
     Sheet(api.reviewOpen, { api.reviewOpen = false }, title = tr("Review"), sub = api.reviewSummary) {
         if (api.changes.isEmpty()) {
-            Empty(tr("Nothing staged yet"), tr("Every edit appears here with the value it replaces, and you can undo each one."), R.drawable.ic_review)
+            Empty(tr("Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."), icon = R.drawable.ic_review)
             return@Sheet
         }
         LazyColumn(Modifier.weight(1f, false), contentPadding = PaddingValues(Gutter, 0.dp, Gutter, 12.dp)) {

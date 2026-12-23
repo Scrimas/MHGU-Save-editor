@@ -13,7 +13,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 /// Row heights: ListRow's two densities, and an empty slot while a row is dragged. The
-/// phone's rows (ui/mobile/reorder.slint) are 64 dp whatever they hold, with 2 dp between
+/// phone's rows (ReorderList.kt) are 64 dp whatever they hold, with 2 dp between
 /// them; its empty slots are 32 dp while a row is dragged.
 const PHONE: bool = cfg!(feature = "phone");
 const TWO_LINE: f32 = if PHONE { 66.0 } else { 52.0 };
