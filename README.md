@@ -233,7 +233,7 @@ animations; where snapshots go, how many to keep, whether Write takes one and wh
 a save takes one a day; extra folders to search for saves; recent saves; **Confirmed changes
 only**, which refuses every Derived change; updates and other versions; and software drawing,
 system info for bug reports and a reset under Advanced.
-On Android, Settings is under **More** (or the ⋮ menu before a save is open), without the
+On Android, Settings is under **More** (or the gear before a save is open), without the
 folders, the interface size and Advanced, which Android handles itself.
 
 The editor speaks the game's own languages: English, French, German, Italian, Spanish,
@@ -257,5 +257,6 @@ or any later version ([`LICENSE`](LICENSE)), with no warranty. This covers the w
 repository: the editor, the tools, the notes and the data.
 
 Monster Hunter and its assets are © CAPCOM. This is an unofficial fan project, not
-affiliated with or endorsed by Capcom or Nintendo. The editor's UI toolkit,
-[Slint](https://slint.dev), is used under its Royalty-free 2.0 licence.
+affiliated with or endorsed by Capcom or Nintendo. The desktop interface's toolkit,
+[Slint](https://slint.dev), is used under its Royalty-free 2.0 licence; the Android
+interface's, Jetpack Compose, under the Apache License 2.0.
