@@ -5,8 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +85,7 @@ fun Overlays() {
 
 @Composable
 fun Overlay.Sheet(title: String = "", sub: String = "", actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) =
-    Sheet(visible, ::close, ::gone, title, sub, actions, content)
+    Sheet(visible, ::close, ::gone, title, sub, actions, content = content)
 
 @Composable
 fun Overlay.FullScreen(title: String, sub: String = "", actions: @Composable RowScope.() -> Unit = {}, bottom: @Composable () -> Unit = {}, content: @Composable (PaddingValues) -> Unit) =
@@ -96,11 +94,12 @@ fun Overlay.FullScreen(title: String, sub: String = "", actions: @Composable Row
 /**
  * A bottom sheet, shown while [visible] (it slides out when that ends). The content is not
  * padded and does not scroll by itself: a long one is a LazyColumn or a scrolling Column.
+ * [foot] stays under it. Messages stand over the content, whose rows never move for them.
  */
 @Composable
 fun Sheet(
     visible: Boolean, onClose: () -> Unit, onGone: () -> Unit = {}, title: String = "", sub: String = "",
-    actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+    actions: @Composable RowScope.() -> Unit = {}, foot: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var there by remember { mutableStateOf(false) }
@@ -124,8 +123,11 @@ fun Sheet(
                 actions()
             }
         }
-        content()
-        SheetSnack()
+        Box(Modifier.weight(1f, false)) {
+            Column { content() }
+            SheetSnack(Modifier.align(Alignment.BottomCenter))
+        }
+        foot()
     }
 }
 

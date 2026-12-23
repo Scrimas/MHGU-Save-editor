@@ -78,10 +78,10 @@ fun Snacks() {
 
 /** The editor's message at the end of a sheet, whose window covers [Snacks]. */
 @Composable
-fun SheetSnack() {
+fun SheetSnack(modifier: Modifier) {
     val api = Editor.api
     var gone by remember { mutableStateOf("") }
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Alignment.Center) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 12.dp), Alignment.Center) {
         Snack(if (api.toast.isEmpty() || api.toast == gone) null else Message(api.toast, api.toastSub, api.toastAction, api.toastError, api::toastAct)) { gone = api.toast }
     }
 }

@@ -56,7 +56,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ReviewSheet() {
     val api = Editor.api
-    Sheet(api.reviewOpen, { api.reviewOpen = false }, title = tr("Review"), sub = api.reviewSummary) {
+    Sheet(api.reviewOpen, { api.reviewOpen = false }, title = tr("Review"), sub = api.reviewSummary, foot = { if (api.changes.isNotEmpty()) ReviewFoot() }) {
         if (api.changes.isEmpty()) {
             Empty(tr("Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."), icon = R.drawable.ic_review)
             return@Sheet
@@ -74,22 +74,27 @@ fun ReviewSheet() {
                 }
             }
         }
-        Column(Modifier.padding(24.dp, 12.dp), Arrangement.spacedBy(12.dp)) {
-            if (api.derivedCount > 0) Caution(Confidence.Derived, tr("Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."))
-            Impossible()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(api::undoAll, ButtonDefaults.shapes(), Modifier.weight(1f)) { Text(tr("Undo all")) }
-                Button(
-                    {
-                        api.checkEmulator()
-                        api.reviewOpen = false
-                        api.writeOpen = true
-                    },
-                    ButtonDefaults.shapes(), Modifier.weight(1f),
-                ) {
-                    Glyph(R.drawable.ic_write, modifier = Modifier.padding(end = 8.dp).size(20.dp))
-                    Text(tr("Write…"))
-                }
+    }
+}
+
+@Composable
+private fun ReviewFoot() {
+    val api = Editor.api
+    Column(Modifier.padding(24.dp, 12.dp), Arrangement.spacedBy(12.dp)) {
+        if (api.derivedCount > 0) Caution(Confidence.Derived, tr("Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."))
+        Impossible()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(api::undoAll, ButtonDefaults.shapes(), Modifier.weight(1f)) { Text(tr("Undo all")) }
+            Button(
+                {
+                    api.checkEmulator()
+                    api.reviewOpen = false
+                    api.writeOpen = true
+                },
+                ButtonDefaults.shapes(), Modifier.weight(1f),
+            ) {
+                Glyph(R.drawable.ic_write, modifier = Modifier.padding(end = 8.dp).size(20.dp))
+                Text(tr("Write…"))
             }
         }
     }
