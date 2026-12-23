@@ -1,6 +1,6 @@
 //! Platform bits: finding saves, the running-emulator check, snapshot folder.
 // the desktop's save detection, mouse buttons and keys: not all of it runs on Android
-#![cfg_attr(target_os = "android", allow(dead_code))]
+#![cfg_attr(feature = "phone", allow(dead_code))]
 
 use crate::i18n::tr;
 use mhgu_save::save::FILE_SIZE;
@@ -415,29 +415,29 @@ fn read_info(p: &std::path::Path) -> Option<SaveInfo> {
 }
 
 pub fn open_url(url: &str) {
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     crate::android::open_url(url);
     #[cfg(windows)]
     let _ = std::process::Command::new("explorer").arg(url).spawn();
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, feature = "phone")))]
     let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
 
 /// Android: whether the app may install apps (an update); when not, Android's page to allow
 /// it opens. Always on the desktop.
 pub fn may_install_apk() -> bool {
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     return crate::android::may_install();
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     true
 }
 
 /// Android: hands a downloaded APK to the system's installer. Ok(false) when the app may
 /// not install apps yet: Android's page to allow it opened instead.
 pub fn install_apk(apk: &std::path::Path) -> Result<bool, String> {
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     return crate::android::install_apk(apk);
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     {
         let _ = apk;
         Err("APKs install only on Android".into())

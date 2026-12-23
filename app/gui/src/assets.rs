@@ -2,9 +2,9 @@
 //! from a RomFS dump; not in git). Without them the UI shows placeholders and "#ID".
 
 use crate::i18n::trf;
+use crate::ui::Image;
 use mhgu_save::items::{self, Store};
 use serde::Deserialize;
-use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -460,8 +460,13 @@ fn decode(png: &[u8]) -> Option<image::RgbaImage> {
     image::load_from_memory_with_format(png, image::ImageFormat::Png).ok().map(|i| i.to_rgba8())
 }
 
-fn to_slint(img: &image::RgbaImage) -> Image {
-    Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(img.as_raw(), img.width(), img.height()))
+#[cfg(feature = "desktop")]
+fn picture(img: &image::RgbaImage) -> Image {
+    Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(img.as_raw(), img.width(), img.height()))
+}
+#[cfg(feature = "phone")]
+fn picture(img: &image::RgbaImage) -> Image {
+    Image::new(img.width(), img.height(), img.as_raw().clone())
 }
 
 thread_local! {
@@ -472,7 +477,7 @@ thread_local! {
 }
 
 pub fn monster_icon(i: usize) -> Option<Image> {
-    MONSTERS.with_borrow_mut(|m| m.entry(i).or_insert_with(|| file(&format!("monsters/{i}.png")).and_then(|b| decode(&b)).map(|i| to_slint(&i))).clone())
+    MONSTERS.with_borrow_mut(|m| m.entry(i).or_insert_with(|| file(&format!("monsters/{i}.png")).and_then(|b| decode(&b)).map(|i| picture(&i))).clone())
 }
 
 /// Icon `icon` of the grayscale sheet multiplied by `rgb` (the game tints its icons).
@@ -495,7 +500,7 @@ pub fn sheet_icon(icon: u32, rgb: [u8; 3]) -> Option<Image> {
                             p[c] = (p[c] as u32 * rgb[c] as u32 / 255) as u8;
                         }
                     }
-                    Some(to_slint(&out))
+                    Some(picture(&out))
                 })
             })
             .clone()
@@ -514,7 +519,7 @@ pub fn rarity_rgb(r: u32) -> [u8; 3] {
 }
 
 pub fn award_icon(bit: usize) -> Option<Image> {
-    AWARDS.with_borrow_mut(|m| m.entry(bit).or_insert_with(|| file(&format!("awards/{bit}.png")).and_then(|b| decode(&b)).map(|i| to_slint(&i))).clone())
+    AWARDS.with_borrow_mut(|m| m.entry(bit).or_insert_with(|| file(&format!("awards/{bit}.png")).and_then(|b| decode(&b)).map(|i| picture(&i))).clone())
 }
 
 pub fn equip_icon(type_code: u8, rarity: u32) -> Option<Image> {

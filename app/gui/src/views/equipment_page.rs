@@ -419,7 +419,7 @@ pub(super) fn wire_equipment(ui: &AppWindow, st: &Shared) {
 }
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs).
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_equipment(ui: &AppWindow, st: &State, tab: usize) {
     let owner = match tab {
         0 => Owner::Hunter,
@@ -430,8 +430,8 @@ pub(super) fn peek_equipment(ui: &AppWindow, st: &State, tab: usize) {
     let (f, q) = view(|v| (v.equip_filter.clone(), v.equip_list_search.to_lowercase()));
     // the Palico box has no Talismans filter: selecting it shows All (Tabs.select)
     let f = if owner == Owner::Palico && f == "talisman" { "all".to_string() } else { f };
-    let p = ui.global::<crate::EquipmentPeek>();
-    p.set_rows(model(box_rows(st, owner, &f, &q).0));
-    p.set_detail(equip_detail(st, owner, view(|v| v.equip_sel)));
-    p.set_free(equip_free(st, owner));
+    let p = ui.global::<Api>();
+    p.set_equip_rows(model(box_rows(st, owner, &f, &q).0));
+    p.set_equip_detail(equip_detail(st, owner, view(|v| v.equip_sel)));
+    p.set_equip_free(equip_free(st, owner));
 }

@@ -242,12 +242,12 @@ thread_local! {
 }
 
 /// Set for the run that views::fit_scale starts.
-#[cfg_attr(target_os = "android", allow(dead_code))]
+#[cfg_attr(feature = "phone", allow(dead_code))]
 pub const TOO_LARGE_VAR: &str = "MHGU_SCALE_TOO_LARGE";
 
 /// Before the window exists: the interface size becomes SLINT_SCALE_FACTOR, unless the
 /// environment already sets it.
-#[cfg_attr(target_os = "android", allow(dead_code))]
+#[cfg_attr(feature = "phone", allow(dead_code))]
 pub fn apply_scale() {
     if let Some(v) = std::env::var_os(TOO_LARGE_VAR) {
         TOO_LARGE.set(v.to_str().and_then(|v| v.parse().ok()));
@@ -270,7 +270,7 @@ pub fn scale_started() -> Option<u32> {
     STARTED.get()
 }
 
-#[cfg_attr(target_os = "android", allow(dead_code))]
+#[cfg_attr(feature = "phone", allow(dead_code))]
 pub fn scale_too_large() -> Option<u32> {
     TOO_LARGE.get()
 }

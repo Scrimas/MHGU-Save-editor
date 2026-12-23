@@ -8,9 +8,9 @@ use std::cell::RefCell;
 /// An interface size too large for the screen puts the sidebar's Settings… past its edge,
 /// with no way back from inside: the largest size that fits is kept instead, and the
 /// editor starts again, as the size applies only when the window is made.
-#[cfg(not(target_os = "android"))]
+#[cfg(feature = "desktop")]
 pub fn fit_scale(ui: &AppWindow) {
-    use slint::winit_030::WinitWindowAccessor;
+    use crate::ui::winit_030::WinitWindowAccessor;
     if let Some(from) = settings::scale_too_large() {
         let to = match settings::get().scale {
             0 => tr("System").to_string(),
@@ -93,7 +93,7 @@ pub(super) fn settings_ui(ui: &AppWindow) {
         recent: s.recent.len() as i32,
         confirmed_only: s.confirmed_only,
         check_updates: s.check_updates,
-        matugen_offered: cfg!(target_os = "linux"),
+        matugen_offered: cfg!(all(target_os = "linux", feature = "desktop")),
         matugen: s.matugen,
         matugen_hint: MATUGEN.with(|m| m.borrow().hint.clone()).into(),
         matugen_template: theme::template_path().is_some_and(|p| p.exists()),
@@ -143,6 +143,7 @@ fn system_info(s: &settings::Settings) -> String {
 
 /// What the matugen colours were last read from.
 #[derive(Default)]
+#[cfg_attr(feature = "phone", allow(dead_code))]
 struct Matugen {
     /// matugen.json's modification time when last read; None to read it again
     seen: Option<std::time::SystemTime>,
@@ -152,11 +153,15 @@ struct Matugen {
 
 thread_local! {
     static MATUGEN: RefCell<Matugen> = RefCell::new(Matugen::default());
+}
+#[cfg(feature = "desktop")]
+thread_local! {
     static MATUGEN_WATCH: slint::Timer = slint::Timer::default();
 }
 
 /// Shows matugen's colours, or the built-in ones when off or unreadable. Reads matugen.json
 /// only when it changed since the last look, or with `force` (the setting changed).
+#[cfg(feature = "desktop")]
 fn matugen(ui: &AppWindow, force: bool) {
     let on = cfg!(target_os = "linux") && settings::get().matugen;
     let path = theme::path();
@@ -202,6 +207,10 @@ fn matugen(ui: &AppWindow, force: bool) {
     }
 }
 
+/// (the phone's colours are Android's)
+#[cfg(feature = "phone")]
+fn matugen(_: &AppWindow, _: bool) {}
+
 /// After the language (or every setting) changed: the text made here is made again; the
 /// .slint text follows on its own.
 fn relabel(ui: &AppWindow, st: &Shared) {
@@ -222,7 +231,8 @@ pub(super) fn wire_settings(ui: &AppWindow, st: &Shared) {
     if theme != "system" {
         api.set_force_scheme(theme.into());
     }
-    if cfg!(target_os = "linux") {
+    #[cfg(all(target_os = "linux", feature = "desktop"))]
+    {
         let w = ui.as_weak();
         MATUGEN_WATCH.with(|t| {
             t.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(2), move || {
@@ -297,9 +307,9 @@ pub(super) fn wire_settings(ui: &AppWindow, st: &Shared) {
         }
     });
     // folder pickers: the desktop's Settings (Android keeps snapshots in the app's folder)
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     let w = ui.as_weak();
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     api.on_pick_snapshot_dir(move || {
         let Some(ui) = w.upgrade() else { return };
         if let Some(p) = rfd::FileDialog::new().set_title(tr("Snapshot folder")).set_directory(system::snapshot_root()).pick_folder() {
@@ -308,9 +318,9 @@ pub(super) fn wire_settings(ui: &AppWindow, st: &Shared) {
             toast(&ui, tr("New snapshots go to the new folder; earlier ones stay where they are"), false);
         }
     });
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     let w = ui.as_weak();
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     api.on_add_save_folder(move || {
         let Some(ui) = w.upgrade() else { return };
         let Some(p) = rfd::FileDialog::new().set_title(tr("Folder with MHGU saves")).pick_folder() else { return };

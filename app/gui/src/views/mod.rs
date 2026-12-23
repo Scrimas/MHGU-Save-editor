@@ -8,6 +8,7 @@ use crate::settings;
 use crate::state::{Conf, Edit, State};
 use crate::system;
 use crate::targets::{self, Mon, PAGES, Target};
+use crate::ui::{ComponentHandle, Image, Model, SharedString, Weak};
 use crate::update::{self, VERSION};
 use crate::{
     Api, AppWindow, AppearanceInfo, ArenaRow, ArtRow, ArtsInfo, CardInfo, ChangeLine, ChangeRow, CharacterInfo, CheckRow, ColourRow, Confidence, DecoRow,
@@ -21,7 +22,6 @@ use mhgu_save::equipment::{self, Kind, Owner};
 use mhgu_save::items::{self, Stack, Store};
 use mhgu_save::progress::{Char, DEVIANTS, Lock, QuestBit};
 use mhgu_save::{character, monsters, palico, store};
-use slint::{ComponentHandle, Image, Model, SharedString, Weak};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -85,7 +85,7 @@ fn toast_full(ui: &AppWindow, msg: impl Into<SharedString>, sub: &str, action: &
     } else {
         3000
     };
-    slint::Timer::single_shot(std::time::Duration::from_millis(ms), move || {
+    crate::ui::Timer::single_shot(std::time::Duration::from_millis(ms), move || {
         if let Some(ui) = w.upgrade()
             && view(|v| v.toast_seq) == seq
         {
@@ -99,7 +99,7 @@ fn toast(ui: &AppWindow, msg: impl Into<SharedString>, error: bool) {
 }
 
 /// A toast with a second line, for code outside the views (android/).
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+#[cfg_attr(feature = "desktop", allow(dead_code))]
 pub fn say(ui: &AppWindow, msg: &str, sub: &str, error: bool) {
     toast_full(ui, msg.to_string(), sub, "", ToastAct::None, error);
 }
@@ -179,6 +179,7 @@ struct View {
     goto: Option<String>,
     jump_seq: i32,
     /// the user chose to quit with staged changes
+    #[cfg(feature = "desktop")]
     quitting: bool,
     /// the release the update dialog is about: the newer one found, or one picked in
     /// Settings' version list
@@ -232,6 +233,7 @@ fn view<R>(f: impl FnOnce(&mut View) -> R) -> R {
     VIEW.with_borrow_mut(f)
 }
 
+#[cfg(feature = "desktop")]
 pub fn quitting() -> bool {
     view(|v| v.quitting)
 }
@@ -258,7 +260,7 @@ fn jump(ui: &AppWindow, row: Option<usize>, key: &str) {
     api.set_jump_seq(seq);
     api.set_highlight(key.into());
     let w = ui.as_weak();
-    slint::Timer::single_shot(std::time::Duration::from_millis(1800), move || {
+    crate::ui::Timer::single_shot(std::time::Duration::from_millis(1800), move || {
         if let Some(ui) = w.upgrade()
             && view(|v| v.jump_seq) == seq
         {
@@ -305,10 +307,10 @@ pub fn refresh(ui: &AppWindow, st: &State) {
     api.set_slots(model(slots));
     review(ui, st);
     // paths elided in the middle, so the part that differs stays visible (02.4)
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     api.set_write_targets(strings(doc.loc.copies.iter().map(|p| fmt::elide_path(&p.display().to_string(), 64))));
     // Android: the picked files, not the app's copy of them
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     api.set_write_targets(strings(crate::android::source::targets()));
     let differ: Vec<String> = doc.copies.iter().filter(|(_, c)| *c != store::CopyState::Same).map(|(p, c)| format!("{}: {:?}", p.display(), c)).collect();
     let mut warn = vec![];
@@ -582,6 +584,10 @@ fn goto_target(ui: &AppWindow, st: &State, t: Target, key: &str) {
         _ => {}
     });
     view(|v| v.goto = Some(key.to_string()));
+    // (the phone's Review covers the page)
+    #[cfg(feature = "phone")]
+    api.set_review_open(false);
+    #[cfg(feature = "desktop")]
     api.set_review_open(api.get_review_open() && ui.window().size().width as f32 / ui.window().scale_factor() >= 1440.0);
     if api.get_page().as_str() == t.page() {
         refresh(ui, st);
@@ -594,7 +600,7 @@ fn goto_target(ui: &AppWindow, st: &State, t: Target, key: &str) {
 /// Row of the field `key` in its page's current model.
 fn goto_row(ui: &AppWindow, key: &str) -> Option<usize> {
     let api = ui.global::<Api>();
-    use slint::Model;
+    use crate::ui::Model;
     let kind = key.split(':').next()?;
     // the row id: the monster index ("mon:48:hunts"), else the last field ("item:box:12")
     let n = if kind == "mon" { key.split(':').nth(1) } else { key.rsplit(':').next() }?;
@@ -714,8 +720,6 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     wire_database(ui, st);
     wire_advanced(ui, st);
     reorder::wire_reorder(ui, st);
-    #[cfg(any(target_os = "android", feature = "mobile"))]
-    peek::wire_peek(ui, st);
 
     // a Picker's search (common.slint): the choices that hold the text, any case
     api.on_filter_choices(|choices, q| {
@@ -724,9 +728,12 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     });
 
     // the colour picker (colour.slint): the hex typed, and the colours applied lately
-    api.on_parse_colour(|t| character_page::parse_rgb(&t).map_or(slint::Color::from_argb_u8(0, 0, 0, 0), |[r, g, b]| slint::Color::from_rgb_u8(r, g, b)));
+    api.on_parse_colour(|t| {
+        character_page::parse_rgb(&t).map_or(crate::ui::Color::from_argb_u8(0, 0, 0, 0), |[r, g, b]| crate::ui::Color::from_rgb_u8(r, g, b))
+    });
     let recent_colours = |api: &Api| {
-        let c = settings::get().recent_colours.into_iter().filter_map(|h| character_page::parse_rgb(&h)).map(|[r, g, b]| slint::Color::from_rgb_u8(r, g, b));
+        let c =
+            settings::get().recent_colours.into_iter().filter_map(|h| character_page::parse_rgb(&h)).map(|[r, g, b]| crate::ui::Color::from_rgb_u8(r, g, b));
         api.set_recent_colours(model(c.collect()));
     };
     recent_colours(&api);
@@ -746,6 +753,7 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
         let st2 = st.clone();
         api.on_page_shown(move || {
             if let Some(ui) = w.upgrade() {
+                #[cfg(feature = "desktop")]
                 crate::nav::shown(&ui);
                 refresh(&ui, &st2.borrow());
             }
@@ -822,7 +830,7 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
                 }
                 ToastAct::Update => ui.global::<Api>().set_update_open(true),
                 ToastAct::Reload => {
-                    #[cfg(target_os = "android")]
+                    #[cfg(feature = "phone")]
                     if let Err(e) = crate::android::source::pull_again() {
                         return toast(&ui, trf("Could not read the save again: {}", &[&e]), true);
                     }
@@ -903,7 +911,7 @@ mod names;
 mod options_ui;
 mod overview;
 mod palicoes;
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 mod peek;
 mod quests;
 mod reorder;
@@ -918,8 +926,10 @@ pub use self::items_page::wystone_name;
 pub use self::names::{armor_parts, deco_slots, deco_used, equip_value, piece, weapon_classes};
 pub use self::options_ui::{auto_trigger, chat_group_name, choice_name, language_name, option_name};
 pub use self::palicoes::{look_label, request_field_name, request_value_name, role_name};
+#[cfg(feature = "phone")]
+pub use self::peek::peek;
 pub use self::sets_ui::{arts_value, box_piece_value, fits, palico_piece_label, pigment_value, set_piece_label};
-#[cfg(not(target_os = "android"))]
+#[cfg(feature = "desktop")]
 pub use self::settings_ui::fit_scale;
 pub use self::unlocks_ui::{housekeeper_name, maps_conf, pet_costume_name, start_place_name, unlock_map_name, unlock_rows};
 use self::{

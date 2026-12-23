@@ -32,7 +32,7 @@ fn picked(r: &Row) -> Option<Act> {
 /// The sidebar's count and, when it is open, the dialog.
 pub(super) fn fix_refresh(ui: &AppWindow, st: &State) {
     // the phone interface has no such dialog
-    if cfg!(any(target_os = "android", feature = "mobile")) {
+    if cfg!(feature = "phone") {
         return;
     }
     let api = ui.global::<Api>();

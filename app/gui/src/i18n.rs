@@ -82,9 +82,10 @@ pub fn thousands() -> &'static str {
     }
 }
 
-/// Switch the .slint strings, their numbers and tr() to language `i`.
+/// Switch the interface's strings, their numbers and tr() to language `i`.
+#[cfg(feature = "desktop")]
 pub fn set(ui: &crate::AppWindow, i: usize) {
-    use slint::ComponentHandle;
+    use crate::ui::ComponentHandle;
     let i = i.min(LANGS.len() - 1);
     LANG.store(i, Ordering::Relaxed);
     if let Err(e) = slint::select_bundled_translation(LANGS[i].0) {
@@ -94,11 +95,23 @@ pub fn set(ui: &crate::AppWindow, i: usize) {
     ui.global::<crate::Fmt>().set_font(han_font(LANGS[i].0).into());
 }
 
+/// Switch tr() to language `i`, and the phone's screens, which get its catalog.
+#[cfg(feature = "phone")]
+pub fn set(_: &crate::AppWindow, i: usize) {
+    let i = i.min(LANGS.len() - 1);
+    LANG.store(i, Ordering::Relaxed);
+    let c = catalog(i);
+    let one: Vec<(&str, &str)> = c.one.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    let many: Vec<(&str, &[String])> = c.many.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
+    crate::android::send_strings(LANGS[i].0, thousands(), &one, &many);
+}
+
 /// The system's font for Chinese text in language `code` ("" for the others). Slint asks
 /// for a fallback font by script alone and gets the system's first Han one, often Japanese,
 /// which lacks many Chinese characters (so does the locale-aware fallback on Linux): the
 /// window's default is the first installed of the usual Chinese UI fonts of Windows, macOS
 /// and Linux instead, else Slint's own choice.
+#[cfg(feature = "desktop")]
 fn han_font(code: &str) -> String {
     let families: &[&str] = match code {
         "zh_TW" => &[

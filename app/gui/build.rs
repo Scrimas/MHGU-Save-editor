@@ -1,6 +1,9 @@
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "phone")]
+mod bridge;
+
 fn walk(dir: &Path, root: &Path, out: &mut Vec<(String, PathBuf)>) {
     let Ok(rd) = std::fs::read_dir(dir) else { return };
     let mut entries: Vec<_> = rd.flatten().collect();
@@ -24,24 +27,38 @@ fn compressed(src: &Path, dest: &Path) -> PathBuf {
     dest.to_path_buf()
 }
 
+/// The phone's bridge: api.rs for src/lib.rs, and Api.kt into MHGU_KOTLIN_OUT, which the
+/// app's Gradle build sets (without it only the Rust side is made: checks and tests).
+#[cfg(feature = "phone")]
+fn phone() {
+    println!("cargo:rerun-if-changed=ui/common.slint");
+    println!("cargo:rerun-if-env-changed=MHGU_KOTLIN_OUT");
+    let b = bridge::parse(&std::fs::read_to_string("ui/common.slint").unwrap());
+    std::fs::write(PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("api.rs"), bridge::rust(&b)).unwrap();
+    if let Some(dir) = std::env::var_os("MHGU_KOTLIN_OUT").map(PathBuf::from) {
+        let to = dir.join("Api.kt");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(&to, bridge::kotlin(&b)).unwrap();
+        // made again when a clean of the Gradle build took it away
+        println!("cargo:rerun-if-changed={}", to.display());
+    }
+}
+
 fn main() {
     // The @tr strings' translations are bundled from lang/ (tools/i18n.py), without the
-    // component name as context: src/i18n.rs reads the same catalogs.
-    let config = slint_build::CompilerConfiguration::new()
-        .with_bundled_translations("lang")
-        .with_default_translation_context(slint_build::DefaultTranslationContext::None);
-    // Phones and tablets (Android, or the desktop with --features mobile): Material 3 from
-    // Slint's Material library (ui/material, imported as "@material"). Both roots export
-    // AppWindow and the same Api global, so the Rust side is the same for both.
-    let mobile = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") || std::env::var_os("CARGO_FEATURE_MOBILE").is_some();
-    if mobile {
-        let material = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/material/material.slint");
-        let config = config.with_style("material".into()).with_library_paths(std::collections::HashMap::from([("material".to_string(), material)]));
-        slint_build::compile_with_config("ui/mobile/app.slint", config).unwrap();
-    } else {
-        // Fluent on both desktops: it follows the system light/dark setting.
-        slint_build::compile_with_config("ui/app.slint", config.with_style("fluent".into())).unwrap();
-    }
+    // component name as context: src/i18n.rs reads the same catalogs. Fluent on both desktops:
+    // it follows the system light/dark setting.
+    #[cfg(feature = "desktop")]
+    slint_build::compile_with_config(
+        "ui/app.slint",
+        slint_build::CompilerConfiguration::new()
+            .with_bundled_translations("lang")
+            .with_default_translation_context(slint_build::DefaultTranslationContext::None)
+            .with_style("fluent".into()),
+    )
+    .unwrap();
+    #[cfg(feature = "phone")]
+    phone();
 
     // Embed the generated game assets (app/assets/gen, made by tools/build_assets.py).
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/gen");

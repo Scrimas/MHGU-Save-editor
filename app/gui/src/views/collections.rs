@@ -142,9 +142,9 @@ fn check_rows(st: &State, tab: usize) -> Vec<CheckRow> {
 }
 
 /// The phone interface's pager: the checklist of the tab a swipe is bringing in.
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_collections(ui: &AppWindow, st: &State, tab: usize) {
-    ui.global::<crate::CollectionsPeek>().set_checks(model(check_rows(st, tab)));
+    ui.global::<Api>().set_checks(model(check_rows(st, tab)));
 }
 
 pub(super) fn wire_collections(ui: &AppWindow, st: &Shared) {

@@ -339,12 +339,12 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs), the
 /// categories first, then the Arena records and the history log, as quests_page builds them.
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_quests(ui: &AppWindow, st: &State, tab: usize) {
-    let peek = ui.global::<crate::QuestsPeek>();
+    let peek = ui.global::<Api>();
     let tabs = quest_tabs();
     if tab == tabs.len() + 1 {
-        peek.set_log(model(history_rows(st)));
+        peek.set_quest_log(model(history_rows(st)));
     } else if tab == tabs.len() {
         peek.set_arena(model(arena_rows(st)));
     } else if let Some(cat) = tabs.get(tab) {

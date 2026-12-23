@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Make the Android release key once and give GitHub the keystore as the
 # MHGU_APK_KEYSTORE_B64 secret (needs gh, keytool). The release workflow signs the APK with
-# it (build-apk.sh --release). Rerun to refresh the secret; an existing key is kept.
+# it (app/android, assembleRelease). Rerun to refresh the secret; an existing key is kept.
 #
 # The key signs every APK ever published: Android installs an update only when it is
 # signed with the same key, so a lost key means users must uninstall to get a newer

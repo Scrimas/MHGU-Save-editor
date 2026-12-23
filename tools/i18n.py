@@ -7,7 +7,8 @@ GNU gettext (msginit, msgmerge, msgfmt).
                       print how much of each catalog is translated
 
 Strings come from:
-  app/gui/ui/**.slint   @tr("text"), @tr("one" | "many" % n) (not ui/material, Slint's library)
+  app/gui/ui/**.slint   @tr("text"), @tr("one" | "many" % n)
+  app/android/**.kt     tr("text", ...), trn("one", "many", n, ...)
   app/gui/src/**.rs     tr("text"), trf("text", ...), trn("one", "many", n, ...)
   app/core/src/*.rs     the string literals of an array whose line above says "i18n:"
                         (the GUI shows them through tr())
@@ -66,16 +67,13 @@ def extract():
         e.append(loc)
     gui = os.path.join(ROOT, 'app', 'gui')
     for p in files(os.path.join(gui, 'ui'), '.slint'):
-        # Slint's Material library (the phone UI's widgets): its date and time pickers are
-        # not used, and it brings its own words
-        if os.sep + 'material' + os.sep in p:
-            continue
         t = open(p, encoding='utf-8').read()
         for m in re.finditer(r'@tr\(\s*' + STR + r'(\s*=>\s*' + STR + r')?(\s*\|\s*' + STR + r')?', t):
             if m.group(2):
                 sys.exit('%s: @tr with a context is not supported' % p)
             add(unescape(m.group(1), False), m.group(5) and unescape(m.group(5), False), p, t, m.start())
-    for p in files(os.path.join(gui, 'src'), '.rs'):
+    kotlin = os.path.join(ROOT, 'app', 'android', 'app', 'src')
+    for p in [*files(os.path.join(gui, 'src'), '.rs'), *files(kotlin, '.kt')]:
         t = open(p, encoding='utf-8').read()
         for m in re.finditer(r'\btr[fn]?\(\s*' + STR + r'(\s*,\s*' + STR + r')?', t):
             plural = m.group(0).startswith('trn')

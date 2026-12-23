@@ -128,7 +128,7 @@ fn pigment_rows(p: &Pigment) -> Vec<PigmentRow> {
             let [r, g, b, _] = p.rgba[k];
             PigmentRow {
                 part: tr(sets::PIGMENT_PARTS[k]).into(),
-                colour: slint::Color::from_rgb_u8(r, g, b),
+                colour: crate::ui::Color::from_rgb_u8(r, g, b),
                 hex: format!("#{r:02X}{g:02X}{b:02X}").into(),
                 own: p.own[k],
             }
@@ -252,9 +252,9 @@ fn set_detail(st: &State, palico: bool) -> SetDetail {
 }
 
 /// The phone interface's pager: the set list a swipe is bringing in, with its set selected.
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_equipment_sets(ui: &AppWindow, st: &State, palico: bool) {
-    let p = ui.global::<crate::EquipmentPeek>();
+    let p = ui.global::<Api>();
     let list = if palico { reorder::List::PalicoSets } else { reorder::List::MySets };
     let (rows, total) = reorder::rows(list, set_slots(st, palico).0);
     p.set_set_rows(model(rows));

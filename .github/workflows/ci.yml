@@ -64,9 +64,11 @@ jobs:
         working-directory: app
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      # src/android builds only for the Android target
+      # the Android app's library: another interface, the same editor (without the few lines
+      # only the Android target builds, which the job android compiles)
       - name: Clippy (Android)
-        run: bash app/packaging/build-apk.sh --check
+        working-directory: app
+        run: cargo clippy -p mhgu-editor --lib --no-default-features --features phone -- -D warnings
 
   test:
     strategy:
@@ -125,7 +127,7 @@ jobs:
           fi
 
   # the Android app's debug APK, kept a few days for a phone test. The runner image brings
-  # the Android SDK, the NDK and a JDK; build-apk.sh takes the newest of each.
+  # the Android SDK, the NDK and a JDK.
   android:
     runs-on: ubuntu-latest
     steps:
@@ -149,12 +151,13 @@ jobs:
         run: *unseal
 
       - name: Debug APK
-        run: bash app/packaging/build-apk.sh
+        working-directory: app/android
+        run: ./gradlew --console=plain assembleDebug
 
       - uses: actions/upload-artifact@v7
         with:
           name: mhgu-editor-debug-apk
-          path: app/target/apk/mhgu-editor-debug.apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
 

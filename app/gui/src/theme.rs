@@ -3,9 +3,11 @@
 //! the config folder each time the wallpaper changes; the editor maps them onto its own
 //! tokens (Tok) and the widgets' accent. Any tool that writes the same JSON works too: two
 //! objects, "dark" and "light", each with the [`ROLES`] as "#rrggbb" (or "#rrggbbaa").
+// (the phone's colours are Android's: it only builds this)
+#![cfg_attr(feature = "phone", allow(dead_code))]
 
 use crate::Scheme;
-use slint::Color;
+use crate::ui::Color;
 use std::path::{Path, PathBuf};
 
 pub const TEMPLATE: &str = include_str!("../../packaging/matugen/mhgu-save-editor.json");
@@ -113,10 +115,10 @@ fn scheme(c: &[Color; 9], dark: bool) -> Scheme {
 }
 
 /// Sets the accent the Fluent widgets derive theirs from; None gives back the desktop's.
-/// Linux only, as matugen (i-slint-core is a Linux dependency).
-#[cfg(not(target_os = "linux"))]
+/// Linux only, as matugen.
+#[cfg(all(not(target_os = "linux"), feature = "desktop"))]
 pub fn set_accent(_: &slint::Window, _: Option<Color>) {}
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "desktop"))]
 pub fn set_accent(w: &slint::Window, c: Option<Color>) {
     thread_local! {
         static DESKTOP: std::cell::Cell<Option<Color>> = const { std::cell::Cell::new(None) };

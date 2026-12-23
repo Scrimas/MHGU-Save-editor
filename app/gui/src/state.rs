@@ -104,7 +104,7 @@ impl State {
         let pair = crate::system::console_backup(path).is_none();
         let (save, loc, copies, mut de) = modfiles::open(path, &crate::assets::de_quests(), pair).map_err(|e| e.to_string())?;
         // Android: the editor writes into the picked files only, it cannot add one beside them
-        de.no_new_files = cfg!(target_os = "android");
+        de.no_new_files = cfg!(feature = "phone");
         crate::assets::set_de(de.active());
         self.slot = (0..3).find(|&s| save.slot_used(s)).unwrap_or(0);
         let orig = save.clone();

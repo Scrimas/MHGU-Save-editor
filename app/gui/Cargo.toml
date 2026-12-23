@@ -5,8 +5,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-# The library holds the editor; the desktop binary runs it, and on Android the APK loads it
-# as libmhgu_editor.so (app/packaging/build-apk.sh builds it with --crate-type cdylib).
+# The library holds the editor; the desktop binary runs it, and on Android the app loads it
+# as libmhgu_editor.so (app/android builds it with --crate-type cdylib).
 [lib]
 name = "mhgu_editor"
 path = "src/lib.rs"
@@ -14,11 +14,19 @@ path = "src/lib.rs"
 [[bin]]
 name = "mhgu-editor"
 path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+# Which interface the editor has: the desktop's (Slint, ui/app.slint), or the phone's, whose
+# screens are Kotlin (app/android) and reach the same views through src/ui.rs and the bridge
+# build.rs makes. The phone's has no Slint in it:
+#   cargo build --lib --no-default-features --features phone
+default = ["desktop"]
+desktop = ["dep:slint", "dep:i-slint-core", "dep:fontique", "dep:rfd", "dep:slint-build"]
+phone = ["dep:jni"]
 
 [dependencies]
 mhgu-save = { path = "../core" }
-# Pinned: src/scroll.rs and src/focus.rs use i-slint-core's internals, which must match.
-i-slint-core = "=1.18.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png"] }
@@ -28,17 +36,25 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 ureq = "3"
 sha2 = "0.10"
 sys-locale = "0.3"
-# Slint's own font library (same version): the system's Chinese font (i18n.rs)
-fontique = "=0.11.1"
 # the embedded name tables and .po catalogs are zlib-compressed by build.rs
 miniz_oxide = "0.8"
+# Pinned: src/scroll.rs and src/focus.rs use i-slint-core's internals, which must match.
+i-slint-core = { version = "=1.18.1", optional = true }
+# Slint's own font library (same version): the system's Chinese font (i18n.rs)
+fontique = { version = "=0.11.1", optional = true }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"], optional = true }
+# calling the Kotlin side of the app (src/android)
+jni = { version = "0.22", optional = true }
 
 # Slint's defaults without system-tray (unused), plus accessibility: AccessKit shows the text
 # fields to the system (UI Automation on Windows, AT-SPI on Linux), which is how Windows'
 # touch keyboard and X11 on-screen keyboards (Onboard) know to open, and what screen readers
 # read. Wayland keyboards follow text-input-v3, which winit turns on for a focused field.
-[target.'cfg(not(target_os = "android"))'.dependencies]
-slint = { version = "=1.18.1", default-features = false, features = [
+[dependencies.slint]
+version = "=1.18.1"
+optional = true
+default-features = false
+features = [
     "std",
     "backend-default",
     "renderer-femtovg",
@@ -46,25 +62,10 @@ slint = { version = "=1.18.1", default-features = false, features = [
     "compat-1-2",
     "unstable-winit-030",
     "accessibility",
-] }
-rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
-
-# Android: Slint's android-activity backend (NativeActivity, Skia), and JNI for the Java side
-# of the app (app/packaging/android/java: pickers, the folder's files, colours, installs).
-[target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "=1.18.1", default-features = false, features = ["std", "backend-android-activity-06", "compat-1-2"] }
-jni = "0.22"
-# its touch filter (src/android/gesture.rs): the vendored copy, ../Cargo.toml [patch]; the
-# features slint turns on for it
-i-slint-backend-android-activity = { version = "=1.18.1", features = ["native-activity", "aa-06"] }
-
-[features]
-# The phone and tablet interface (ui/mobile) on the desktop, to check it without a phone;
-# Android builds always use it.
-mobile = []
+]
 
 [build-dependencies]
-slint-build = "1.18.1"
+slint-build = { version = "1.18.1", optional = true }
 miniz_oxide = "0.8"
 winresource = "0.1"
 

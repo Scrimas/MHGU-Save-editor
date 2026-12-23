@@ -398,16 +398,6 @@ export global Api {
     // files the open save came from, as the system's picker names them ("" on the desktop)
     callback open-tree();
     in property <string> source-label;
-    // Android's predictive back (android/back.rs): the gesture under way, how far (0 to 1),
-    // from the right edge; and whether Back has something to do in the app (a sheet, a page,
-    // changes to ask about): when it does not, Android plays its own back-to-home animation
-    in property <bool> back-active;
-    // Android 14 and newer: Back comes as the predictive-back callback (android/back.rs);
-    // a Back key press also reaches the window as a key, which is then left alone
-    in property <bool> back-by-callback;
-    in property <float> back-progress;
-    in property <bool> back-from-right;
-    callback back-enabled(bool);
     // a drag from another app onto the window: whether it carries a file, and its drop (nav.rs)
     pure callback drag-has-file(data-transfer) -> bool;
     // a Picker's search: the positions of the choices that hold the text (all when empty)

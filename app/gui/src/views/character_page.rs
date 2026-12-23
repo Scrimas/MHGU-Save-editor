@@ -94,7 +94,7 @@ fn appearance(ui: &AppWindow, st: &State) {
                             _ => tr("Clothing Color"),
                         }
                         .into(),
-                        colour: slint::Color::from_rgb_u8(r, g, b),
+                        colour: crate::ui::Color::from_rgb_u8(r, g, b),
                         hex: format!("#{r:02X}{g:02X}{b:02X}").into(),
                     }
                 })

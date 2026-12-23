@@ -15,6 +15,25 @@ cargo build --release
 The binary is `app/target/release/mhgu-editor`. `app/packaging/build.sh` makes the
 AppImage and the Windows `.exe` (see its header for the toolchain).
 
+The Android app is [`android`](android), Kotlin and Jetpack Compose over the same Rust
+library. It needs a JDK (17 or newer), the Android SDK (`ANDROID_HOME`) with an NDK, and
+rustup's `aarch64-linux-android`:
+
+```bash
+cd app/android
+./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug build installs beside the released app, as "MHGU Editor test".
+`app/packaging/emulator.sh` runs it on an emulator.
+
+**How the two sides talk.** The editor (state, edits, checks, text of the lists) is Rust,
+on a thread of its own, for both interfaces. They reach it through the global `Api` of
+[`gui/ui/common.slint`](gui/ui/common.slint): Slint compiles it for the desktop, and
+[`gui/bridge.rs`](gui/bridge.rs) makes the phone's two halves from it at build time,
+`api.rs` for the editor and `Api.kt` for the screens. A property or callback added there is
+usable from both.
+
 **Game assets.** Item, equipment, skill and monster names and icons come from the
 game's own files. They are Capcom's and are not in this repository in readable form.
 Without them the editor still works, with `#ID` names and placeholder icons. With
@@ -64,7 +83,8 @@ still choose which of the two is shown.
 | Path | |
 |---|---|
 | [`app/core`](core) | `mhgu-save`: the save format as a Rust library (read, edit, write every copy, snapshots) |
-| [`app/gui`](gui) | The editor (Rust + [Slint](https://slint.dev)) |
+| [`app/gui`](gui) | The editor (Rust), and its desktop interface ([Slint](https://slint.dev)) |
+| [`app/android`](android) | The Android app: the phone and tablet interface (Kotlin, Jetpack Compose, Material 3 Expressive) |
 | [`app/packaging`](packaging) | Release builds, asset pack sealing |
 | [`docs/`](../docs/README.md) | **The save format notes**: container, quests, monsters, equipment, items, awards, NPC talk, a whole-file map |
 | [`docs/screenshots`](../docs/screenshots) | The screenshots of the main README, light and dark |

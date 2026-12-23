@@ -45,9 +45,9 @@ pub fn save_row(p: &Path) -> DetectedSave {
 /// computer that are not among them.
 pub fn detected(ui: &AppWindow) {
     // Android: the folders and files picked before (android/source.rs)
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     crate::android::source::show_recent(ui);
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     {
         let recent: Vec<PathBuf> = settings::get().recent.into_iter().filter(|p| p.is_file()).collect();
         let found: Vec<PathBuf> = system::detect_saves().into_iter().filter(|p| !recent.contains(p)).collect();
@@ -205,7 +205,7 @@ fn compare(ui: &AppWindow, st: &State, dir: &str, other: i32) {
 }
 
 /// The system's file picker, starting in `dir`; the file picked opens.
-#[cfg(not(target_os = "android"))]
+#[cfg(feature = "desktop")]
 fn pick(ui: &AppWindow, st: &Shared, dir: Option<&Path>) {
     let mut d = rfd::FileDialog::new().set_title(tr("Open MHGU save (system)"));
     if let Some(dir) = dir {
@@ -219,7 +219,7 @@ fn pick(ui: &AppWindow, st: &Shared, dir: Option<&Path>) {
 pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
     let api = ui.global::<Api>();
     // Android: the system's picker (android/source.rs sets these two)
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     {
         let w = ui.as_weak();
         let st = st.clone();
@@ -228,7 +228,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
             pick(&ui, &st, system::detect_saves().first().and_then(|p| p.parent()));
         });
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     {
         let w = ui.as_weak();
         api.on_list_places(move || {
@@ -243,7 +243,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
             ui.global::<Api>().set_open_places(model(rows));
         });
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(feature = "desktop")]
     {
         let w = ui.as_weak();
         let st = st.clone();
@@ -319,7 +319,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
             return false;
         }
         // Android: the same for the picked files the copy goes back into
-        #[cfg(target_os = "android")]
+        #[cfg(feature = "phone")]
         match crate::android::source::check() {
             crate::android::source::Check::Same => {}
             crate::android::source::Check::Changed(name) => {
@@ -348,7 +348,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
         }
         let written = modfiles::write(&mut doc.save, &mut doc.loc, &mut doc.de);
         // Android: the copy just written goes back into the picked files
-        #[cfg(target_os = "android")]
+        #[cfg(feature = "phone")]
         let written = written.and_then(|w| crate::android::source::push().map(|_| w).map_err(|e| mhgu_save::Error::Io(std::io::Error::other(e))));
         match written {
             Ok((_, created)) => {
@@ -448,7 +448,7 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
             Err(e) => return toast(&ui, trf("Snapshot failed, nothing restored: {}", &[&e]), true),
         };
         let restored = modfiles::restore(&loc, &dir);
-        #[cfg(target_os = "android")]
+        #[cfg(feature = "phone")]
         let restored = restored.and_then(|r| crate::android::source::push().map(|_| r).map_err(|e| mhgu_save::Error::Io(std::io::Error::other(e))));
         match restored {
             Ok(_) => {
@@ -468,6 +468,8 @@ pub(super) fn wire_file(ui: &AppWindow, st: &Shared) {
             Err(e) => toast(&ui, trf("Restore failed: {}", &[&e]), true),
         }
     });
+    // (the phone's app closes itself)
+    #[cfg(feature = "desktop")]
     {
         let w = ui.as_weak();
         api.on_quit(move || {

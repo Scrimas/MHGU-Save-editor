@@ -5,7 +5,7 @@
 //! Review, Overview cards), through `shown`, which the window calls on every page switch
 //! and a TabBar on every tab switch (Api.tab-shown).
 // the desktop's save detection, mouse buttons and keys: not all of it runs on Android
-#![cfg_attr(target_os = "android", allow(dead_code))]
+#![cfg_attr(feature = "phone", allow(dead_code))]
 
 use crate::targets::PAGES;
 use crate::{Api, AppWindow, Tabs};

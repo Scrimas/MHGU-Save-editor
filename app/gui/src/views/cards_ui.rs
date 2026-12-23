@@ -248,12 +248,12 @@ pub(super) fn wire_cards(ui: &AppWindow, st: &Shared) {
 }
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs).
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_cards(ui: &AppWindow, st: &State, tab: usize) {
-    let peek = ui.global::<crate::CardsPeek>();
+    let peek = ui.global::<Api>();
     let tab = tab.min(3) as i32;
     let target = card_target(tab);
     peek.set_was_cards(target.map(|t| st.was(t)).unwrap_or_default().into());
     peek.set_was_cards_key(target.map(|t| t.key()).unwrap_or_default().into());
-    peek.set_rows(model(card_rows(st, tab)));
+    peek.set_card_rows(model(card_rows(st, tab)));
 }

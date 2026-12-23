@@ -17,7 +17,7 @@ fn older(v: &str) -> bool {
 
 /// Android's installer takes only a newer version over the app: going back means
 /// uninstalling first, from the release page's APK.
-const ANDROID: bool = cfg!(target_os = "android");
+const ANDROID: bool = cfg!(feature = "phone");
 
 pub(super) fn set_update(ui: &AppWindow, state: &str, status: String, body: String, progress: f32) {
     let r = view(|v| v.update.clone());
@@ -131,7 +131,7 @@ fn apk_install(ui: &AppWindow, r: update::Release, apk: PathBuf) {
     });
 }
 
-#[cfg(target_os = "android")]
+#[cfg(feature = "phone")]
 thread_local! {
     /// The window, for the installer's answer (`installed`).
     static UPDATE_UI: std::cell::RefCell<Option<Weak<AppWindow>>> = const { std::cell::RefCell::new(None) };
@@ -139,7 +139,7 @@ thread_local! {
 
 /// Android: what the system's installer did with the APK (PackageInstaller's status: -1 it
 /// asks the user, 0 installed, 3 cancelled, other failures with Android's message).
-#[cfg(target_os = "android")]
+#[cfg(feature = "phone")]
 pub fn installed(status: i32, message: String) {
     let Some(ui) = UPDATE_UI.with_borrow(|u| u.as_ref().and_then(|w| w.upgrade())) else { return };
     if status == -1 {
@@ -221,7 +221,7 @@ pub fn check_update(ui: &AppWindow, manual: bool) {
 pub(super) fn wire_update(ui: &AppWindow, st: &Shared) {
     let api = ui.global::<Api>();
     set_update(ui, "", String::new(), String::new(), 0.0);
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     UPDATE_UI.set(Some(ui.as_weak()));
     let w = ui.as_weak();
     api.on_check_update(move || {
@@ -276,7 +276,7 @@ pub(super) fn wire_update(ui: &AppWindow, st: &Shared) {
                             settings::update(|s| s.check_updates = false);
                             settings_ui(&ui);
                         }
-                        #[cfg(target_os = "linux")]
+                        #[cfg(all(target_os = "linux", feature = "desktop"))]
                         crate::desktop::moved(&done.file, &r.version);
                         let body = trf("{} is in place. Restart to use it.", &[&file_name(&done.file)]);
                         view(|v| v.update_exe = Some(done.file));
@@ -449,6 +449,7 @@ thread_local! {
 }
 
 /// The screenshot step `install:<n>`: the install dialog for version `n` of the list.
+#[cfg(feature = "desktop")]
 pub fn install_when_listed(ui: &AppWindow, i: i32) {
     if view(|v| v.versions.is_some()) {
         ui.global::<Api>().invoke_install_version(i);

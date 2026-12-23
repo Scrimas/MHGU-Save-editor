@@ -1,49 +1,73 @@
-//! The editor: the desktop binary (src/main.rs) runs [`run`]; on Android the APK loads this
-//! library and `android::android_main` runs it (app/packaging/build-apk.sh).
+//! The editor: the desktop binary (src/main.rs) runs [`run`]; the phone's app (app/android)
+//! loads this library and starts it with `android::start`.
 
-#[cfg(target_os = "android")]
+#[cfg(feature = "phone")]
 mod android;
+#[cfg(feature = "desktop")]
 mod arrows;
 mod assets;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "desktop"))]
 mod desktop;
 mod diff;
 mod fix;
 mod fmt;
-#[cfg(not(target_os = "android"))]
+#[cfg(feature = "desktop")]
 mod focus;
 mod goals;
 mod i18n;
+#[cfg(feature = "desktop")]
 mod nav;
 mod platform;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "desktop"))]
 mod scroll;
 mod settings;
 mod state;
 mod system;
 mod targets;
 mod theme;
+mod ui;
 mod update;
 mod views;
 mod warnings;
 
-use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use state::State;
 use std::cell::RefCell;
 use std::rc::Rc;
+#[cfg(feature = "desktop")]
+use ui::{ComponentHandle, Model, VecModel};
+use ui::{ModelRc, SharedString};
 
+#[cfg(feature = "desktop")]
 slint::include_modules!();
+#[cfg(feature = "phone")]
+#[allow(clippy::all)]
+mod api {
+    use crate::ui::*;
+    include!(concat!(env!("OUT_DIR"), "/api.rs"));
+}
+#[cfg(feature = "phone")]
+use {
+    api::*,
+    ui::{AppWindow, Confidence},
+};
 
 pub type Shared = Rc<RefCell<State>>;
 
+#[cfg(feature = "desktop")]
 pub fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
+}
+
+#[cfg(feature = "phone")]
+pub fn model<T>(v: Vec<T>) -> ModelRc<T> {
+    v.into()
 }
 
 /// `v` written into the list model `cur` in place when the row count is the same. Every
 /// callback refreshes the page: a new model would make its list drop and rebuild every
 /// row, losing the keyboard focus and re-placing the scrolled view (a virtual ListView
 /// re-estimates its rows). Only the rows that changed update.
+#[cfg(feature = "desktop")]
 pub fn keep<T: Clone + PartialEq + 'static>(cur: ModelRc<T>, v: Vec<T>) -> ModelRc<T> {
     if let Some(m) = cur.as_any().downcast_ref::<VecModel<T>>()
         && m.row_count() == v.len()
@@ -58,13 +82,18 @@ pub fn keep<T: Clone + PartialEq + 'static>(cur: ModelRc<T>, v: Vec<T>) -> Model
     model(v)
 }
 
+/// (the phone's screens compare the rows themselves)
+#[cfg(feature = "phone")]
+pub fn keep<T>(_: ModelRc<T>, v: Vec<T>) -> ModelRc<T> {
+    model(v)
+}
+
 pub fn strings(v: impl IntoIterator<Item = String>) -> ModelRc<SharedString> {
     model(v.into_iter().map(SharedString::from).collect())
 }
 
+#[cfg(feature = "desktop")]
 pub fn run() -> Result<(), slint::PlatformError> {
-    // Android: android_main has set up Slint's platform and the app's folders
-    #[cfg(not(target_os = "android"))]
     {
         // the interface size is read when the window is made
         settings::apply_scale();
@@ -87,14 +116,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
     i18n::set(&ui, i18n::index(&settings::get().language));
     #[cfg(target_os = "linux")]
     scroll::install(ui.window());
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    #[cfg(not(target_os = "linux"))]
     focus::install(ui.window());
     let st: Shared = Rc::new(RefCell::new(State::default()));
     let api = ui.global::<Api>();
     api.set_assets_ok(assets::available());
     views::wire(&ui, &st);
-    #[cfg(target_os = "android")]
-    android::started(&ui, &st);
     nav::install(&ui);
     arrows::install(&ui);
     // quitting with staged changes asks first (S11)
@@ -112,17 +139,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
     }
 
     // arguments: save file ("-" for none), start page, snapshot steps (used for screenshots)
-    #[cfg(not(target_os = "android"))]
     let args: Vec<String> = std::env::args().skip(1).collect();
-    #[cfg(target_os = "android")]
-    let args: Vec<String> = vec![];
     if let Some(p) = args.first().filter(|p| *p != "-") {
         views::open(&ui, &st, std::path::Path::new(p));
     } else if args.is_empty() && settings::get().reopen_last {
-        // Android: the save comes back from the folder it was picked in (android/source.rs)
-        #[cfg(target_os = "android")]
-        android::reopen(&ui, &st);
-        #[cfg(not(target_os = "android"))]
         if let Some(p) = settings::get().recent.first().filter(|p| p.is_file()) {
             views::open(&ui, &st, p);
         }
@@ -140,7 +160,6 @@ pub fn run() -> Result<(), slint::PlatformError> {
         views::show_changes(&ui);
     }
     // after the save's toast, which would cover its own
-    #[cfg(not(target_os = "android"))]
     views::fit_scale(&ui);
     // MHGU_SNAPSHOT=out.png: render the window to a PNG and quit (for checking the UI
     // without capturing the screen). Waits until the compositor has sized the window:
@@ -197,6 +216,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
 ///   theme:light|dark  update (asks GitHub, as Settings' Check now)
 ///   section:<n> (the Settings section shown, with popup:settings)  install:<n> (with
 ///   section:5, the install dialog for version n of the list once GitHub listed it)
+#[cfg(feature = "desktop")]
 fn steps(ui: &AppWindow, page: &str, list: &str) {
     let api = ui.global::<Api>();
     for step in list.split(',').filter(|s| !s.is_empty()) {
@@ -357,13 +377,22 @@ mod tests {
     //! Drive the real UI callbacks headless. Needs MHGU_TEST_SAVE (a copy of `0/system`)
     //! and `cargo test -- --ignored`; writes only to a temporary copy of its folder.
     use super::*;
-    use slint::Model;
+    use ui::{ComponentHandle, Model};
+
+    fn window() -> AppWindow {
+        #[cfg(feature = "desktop")]
+        {
+            i_slint_backend_testing::init_no_event_loop();
+            AppWindow::new().unwrap()
+        }
+        #[cfg(feature = "phone")]
+        AppWindow::new()
+    }
 
     /// The test save's folder copied to a temporary one (`tag` names it) and opened in a
     /// headless window.
     fn opened(tag: &str) -> (AppWindow, Shared, std::path::PathBuf) {
         let p = std::env::var_os("MHGU_TEST_SAVE").expect("set MHGU_TEST_SAVE to a copy of 0/system");
-        i_slint_backend_testing::init_no_event_loop();
         let src = std::path::Path::new(&p).parent().unwrap().parent().unwrap();
         let dir = std::env::temp_dir().join(format!("mhgu-ui-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -373,7 +402,7 @@ mod tests {
                 std::fs::copy(src.join(c).join(f), dir.join(c).join(f)).unwrap();
             }
         }
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         let st: Shared = Rc::new(RefCell::new(State::default()));
         views::wire(&ui, &st);
         views::open(&ui, &st, &dir.join("0/system"));
@@ -654,7 +683,8 @@ mod tests {
         let (ui, st, dir) = opened("edit");
         let api = ui.global::<Api>();
         assert!(api.get_loaded());
-        assert_eq!(api.get_write_targets().row_count(), 4);
+        // (the phone's are the picked documents, android/source.rs)
+        assert_eq!(api.get_write_targets().row_count(), if cfg!(feature = "desktop") { 4 } else { 0 });
         // the unlock goals find work on a played save, and after them nothing is left
         if assets::available() {
             let (mut s, slot) = (st.borrow().save().clone(), st.borrow().slot);
@@ -816,6 +846,7 @@ mod tests {
             assert_eq!(st.borrow().slot, 1);
         }
         // Ctrl+Z takes back the latest change
+        #[cfg(feature = "desktop")]
         {
             use slint::platform::{Key, WindowEvent};
             let n = api.get_change_count();
@@ -838,10 +869,10 @@ mod tests {
     }
 
     /// The sidebar as a list: a click gives it the keyboard, plain arrows open the pages.
+    #[cfg(feature = "desktop")]
     #[test]
     fn sidebar_arrows() {
-        i_slint_backend_testing::init_no_event_loop();
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         let api = ui.global::<Api>();
         api.set_loaded(true);
         api.set_slots(model(vec![SlotInfo { used: true, ..Default::default() }; 3]));
@@ -849,12 +880,12 @@ mod tests {
     }
 
     /// The Items page's More… menu (issue #5): a click on each entry reaches its action.
+    #[cfg(feature = "desktop")]
     #[test]
     fn items_more_menu_clicks() {
         use i_slint_core::window::WindowInner;
         use slint::platform::{PointerEventButton, WindowEvent};
-        i_slint_backend_testing::init_no_event_loop();
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         nav::install(&ui);
         ui.window().set_size(slint::LogicalSize::new(1400.0, 900.0));
         ui.show().unwrap();
@@ -944,11 +975,11 @@ mod tests {
 
     /// A real broken save (2026-12-06) made again: 148 item box slots overwritten in `system`
     /// and whole in `system_backup`, a weapon only in the first, a loadout only in the second.
+    #[cfg(feature = "desktop")]
     #[test]
     fn fix_save_dialog() {
         use mhgu_save::equipment::{self, Entry, Kind, Owner};
         use mhgu_save::items::{self, Loadout, Stack, Store};
-        i_slint_backend_testing::init_no_event_loop();
         let dir = state::tests::fake("fix-ui");
         let mut clean = mhgu_save::Save::from_bytes(std::fs::read(dir.join("0/system")).unwrap()).unwrap();
         let base = clean.base(0);
@@ -972,7 +1003,7 @@ mod tests {
             std::fs::write(dir.join(c).join("system"), &system.all()[..mhgu_save::save::FILE_SIZE]).unwrap();
             std::fs::write(dir.join(c).join("system_backup"), &backup.all()[..mhgu_save::save::FILE_SIZE]).unwrap();
         }
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         let st: Shared = Rc::new(RefCell::new(State::default()));
         views::wire(&ui, &st);
         views::open(&ui, &st, &dir.join("0/system"));
@@ -1005,11 +1036,11 @@ mod tests {
 
     /// The Fill box dialog's size button switches the view on the first click, focused or
     /// not (its focus catcher sat above the click area and took the first click).
+    #[cfg(feature = "desktop")]
     #[test]
     fn fill_view_button_one_click() {
         use slint::platform::{PointerEventButton, WindowEvent};
-        i_slint_backend_testing::init_no_event_loop();
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         let st: Shared = Rc::new(RefCell::new(State::default()));
         views::wire(&ui, &st);
         ui.window().set_size(slint::LogicalSize::new(1400.0, 900.0));
@@ -1039,13 +1070,13 @@ mod tests {
     /// A file dragged from another app, as a backend delivers it to the DropArea: taken as
     /// a copy and opened on release (a missing file shows the open error), refused while a
     /// dialog is open.
+    #[cfg(feature = "desktop")]
     #[test]
     fn dropped_file_opens() {
         use i_slint_core::input::BackendDragEvent;
         use i_slint_core::items::{AllowedDragActions, DragAction, DropEvent};
         use i_slint_core::window::WindowInner;
-        i_slint_backend_testing::init_no_event_loop();
-        let ui = AppWindow::new().unwrap();
+        let ui = window();
         let st: Shared = Rc::new(RefCell::new(State::default()));
         views::wire(&ui, &st);
         nav::install(&ui);
@@ -1071,6 +1102,7 @@ mod tests {
     }
 
     /// The same with a save open: every page switch rebuilds the page's models.
+    #[cfg(feature = "desktop")]
     #[test]
     #[ignore = "needs MHGU_TEST_SAVE"]
     fn sidebar_arrows_with_save() {
@@ -1096,6 +1128,7 @@ mod tests {
     }
 
     /// The mouse's Back/Forward walk the tabs shown as well as the pages.
+    #[cfg(feature = "desktop")]
     #[test]
     #[ignore = "needs MHGU_TEST_SAVE"]
     fn back_forward_tabs() {
@@ -1134,6 +1167,7 @@ mod tests {
 
     /// Plain arrows walk a page's list: the row that gets the keyboard is picked, so its
     /// detail follows; Up comes back.
+    #[cfg(feature = "desktop")]
     #[test]
     #[ignore = "needs MHGU_TEST_SAVE"]
     fn arrows_walk_lists() {
@@ -1174,6 +1208,7 @@ mod tests {
 
     /// Walking a long list: the view glides ahead of the picked row, keeping at least a
     /// whole row in sight beyond it, and never jumps back the other way.
+    #[cfg(feature = "desktop")]
     #[test]
     #[ignore = "needs MHGU_TEST_SAVE"]
     fn arrows_scroll_margin() {
@@ -1231,6 +1266,7 @@ mod tests {
     }
 
     /// A key press as winit hands it over: the focus hook first, Ctrl around it if asked.
+    #[cfg(feature = "desktop")]
     fn press(ui: &AppWindow, k: slint::platform::Key, ctrl: bool) {
         use slint::platform::{Key, WindowEvent};
         let send = |k: Key, down: bool| {
@@ -1251,6 +1287,7 @@ mod tests {
 
     /// Clicks a page of the sidebar as winit does (the focus hook first), then walks the
     /// pages with plain arrows.
+    #[cfg(feature = "desktop")]
     fn sidebar_keys(ui: &AppWindow) {
         use slint::platform::{Key, PointerEventButton, WindowEvent};
         ui.window().set_size(slint::LogicalSize::new(1400.0, 900.0));

@@ -233,7 +233,7 @@ pub(super) fn wire_items(ui: &AppWindow, st: &Shared) {
 }
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs).
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_items(ui: &AppWindow, st: &State, tab: usize) {
     // (the loadouts' models are built whatever the tab)
     let store = match tab {
@@ -242,7 +242,7 @@ pub(super) fn peek_items(ui: &AppWindow, st: &State, tab: usize) {
         _ => return,
     };
     let all = items::all(st.save(), st.base(), store);
-    let p = ui.global::<crate::ItemsPeek>();
-    p.set_free(all.iter().position(|x| x.is_empty()).map_or(-1, |i| i as i32));
-    p.set_slots(model(item_rows(st, store, &all)));
+    let p = ui.global::<Api>();
+    p.set_item_free(all.iter().position(|x| x.is_empty()).map_or(-1, |i| i as i32));
+    p.set_item_slots(model(item_rows(st, store, &all)));
 }

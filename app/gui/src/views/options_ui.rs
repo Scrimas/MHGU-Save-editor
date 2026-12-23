@@ -250,8 +250,8 @@ pub(super) fn wire_options(ui: &AppWindow, st: &Shared) {
 }
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs).
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_options(ui: &AppWindow, st: &State, tab: usize) {
     // the Shoutouts are built whatever the tab (Api.phrases)
-    ui.global::<crate::OptionsPeek>().set_rows(model(option_rows(st, tab.min(2) as i32)));
+    ui.global::<Api>().set_option_rows(model(option_rows(st, tab.min(2) as i32)));
 }

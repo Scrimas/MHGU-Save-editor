@@ -202,7 +202,7 @@ fn look_rows(p: &palico::Palico) -> Vec<LookRow> {
         .into_iter()
         .map(|f| {
             let rgb = f.rgb(p);
-            let colour = |[r, g, b]: [u8; 3]| slint::Color::from_rgb_u8(r, g, b);
+            let colour = |[r, g, b]: [u8; 3]| crate::ui::Color::from_rgb_u8(r, g, b);
             LookRow {
                 key: f.key.into(),
                 label: look_label(f.key).into(),
@@ -640,15 +640,15 @@ fn add_palico(ui: &AppWindow, s: &mut State, k: usize, file: &[u8], title: Strin
 }
 
 /// The phone interface's pager: the models of the tab a swipe is bringing in (peek.rs).
-#[cfg(any(target_os = "android", feature = "mobile"))]
+#[cfg(feature = "phone")]
 pub(super) fn peek_palicoes(ui: &AppWindow, st: &State, tab: usize) {
-    let peek = ui.global::<crate::PalicoesPeek>();
+    let peek = ui.global::<Api>();
     let tab = tab.min(4) as i32;
     let (fields, info, mail) = other_rows(st, tab);
-    peek.set_note(palico_note(tab).into());
-    peek.set_fields(model(fields));
-    peek.set_info(model(info));
-    peek.set_mail(model(mail));
+    peek.set_palico_note(palico_note(tab).into());
+    peek.set_palico_fields(model(fields));
+    peek.set_palico_info(model(info));
+    peek.set_palico_mail(model(mail));
     // a list tab opens at its first Palico (select-palico-tab), shown beside the list on
     // wide layouts
     let rows = if tab <= 1 { palico_rows(st, tab) } else { vec![] };

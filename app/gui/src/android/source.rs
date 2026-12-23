@@ -9,9 +9,9 @@
 //! meanwhile), nothing is written.
 
 use crate::i18n::{tr, trf};
+use crate::ui::ComponentHandle;
 use crate::{Api, AppWindow, DetectedSave, Shared, model};
 use serde::{Deserialize, Serialize};
-use slint::ComponentHandle;
 use std::cell::RefCell;
 use std::path::PathBuf;
 

@@ -28,11 +28,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const SUFFIX: &str = "-x86_64.exe";
 #[cfg(all(windows, target_arch = "aarch64"))]
 const SUFFIX: &str = "-arm64.exe";
-#[cfg(target_os = "android")]
+#[cfg(feature = "phone")]
 const SUFFIX: &str = "-arm64.apk";
-#[cfg(all(not(any(windows, target_os = "android")), not(target_arch = "aarch64")))]
+#[cfg(all(not(any(windows, feature = "phone")), not(target_arch = "aarch64")))]
 const SUFFIX: &str = "-x86_64.AppImage";
-#[cfg(all(not(any(windows, target_os = "android")), target_arch = "aarch64"))]
+#[cfg(all(not(any(windows, feature = "phone")), target_arch = "aarch64"))]
 const SUFFIX: &str = "-arm64.AppImage";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -270,9 +270,9 @@ fn shown(title: &str) -> bool {
 pub fn target() -> Option<PathBuf> {
     #[cfg(windows)]
     return std::env::current_exe().ok();
-    #[cfg(target_os = "android")]
+    #[cfg(feature = "phone")]
     return dirs::cache_dir().map(|d| d.join("update.apk"));
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, feature = "phone")))]
     std::env::var_os("APPIMAGE").map(PathBuf::from)
 }
 
@@ -387,7 +387,7 @@ fn swap(old: &Path, part: &Path, new: &Path) -> Result<Option<PathBuf>, String> 
 }
 
 /// On start: delete the .exe an update left aside.
-#[cfg_attr(target_os = "android", allow(dead_code))]
+#[cfg_attr(feature = "phone", allow(dead_code))]
 pub fn cleanup() {
     if let Some(p) = crate::settings::get().update_leftover
         && (std::fs::remove_file(&p).is_ok() || !p.exists())
