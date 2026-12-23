@@ -1,7 +1,7 @@
 //! Game assets embedded at build time from app/assets/gen (made by tools/build_assets.py
 //! from a RomFS dump; not in git). Without them the UI shows placeholders and "#ID".
 
-use crate::i18n::trf;
+use crate::i18n::{tr, trf};
 use crate::ui::Image;
 use mhgu_save::items::{self, Store};
 use serde::Deserialize;
@@ -169,6 +169,28 @@ pub fn quest_at(index: usize) -> Option<&'static mhgu_save::data::Quest> {
     de_quest(index).or_else(|| mhgu_save::data::tables().quests.iter().find(|q| q.index == index))
 }
 
+/// The board title of quest `id`, `english` without one in the pack.
+pub fn quest_name(id: u32, english: &str) -> &str {
+    names().quest_names.get(&id.to_string()).map_or(english, String::as_str)
+}
+
+/// A quest category (`Quest::category`) as the pages show it.
+pub fn quest_category(c: &str) -> String {
+    match c {
+        "Village" => tr("Village").into(),
+        "Hub" => tr("Hub").into(),
+        "Special Permit" => tr("Special Permit").into(),
+        "Training" => tr("Training").into(),
+        "Arena" => tr("Arena").into(),
+        "Event Hub" => tr("Event Hub").into(),
+        "Event Arena" => tr("Event Arena").into(),
+        DE_VILLAGE => tr("Village (Definitive Edition)").into(),
+        DE_HUB => tr("Hub (Definitive Edition)").into(),
+        DE_APEX => tr("Apex Deviants").into(),
+        c => c.into(),
+    }
+}
+
 /// The mod's quest at list index `index`, on its saves.
 pub fn de_quest(index: usize) -> Option<&'static mhgu_save::data::Quest> {
     de_on().then(|| de_quest_rows().iter().find(|q| q.index == index)).flatten()
@@ -280,6 +302,9 @@ pub struct Names {
     /// locale (packs built before 2026-10-09 lack them: not shown).
     #[serde(default)]
     pub quest_text: HashMap<String, [String; 2]>,
+    /// Quest ID -> board title (packs built before 2026-12-23 lack them: shown in English).
+    #[serde(default)]
+    pub quest_names: HashMap<String, String>,
     #[serde(default)]
     pub stages: HashMap<String, String>,
     /// Unlock map entries by bit: Lab upgrades, Jukebox songs, supply drop sets, Poogie /
@@ -328,6 +353,7 @@ struct Text {
     gc_scenes: Vec<String>,
     gc_poses: Vec<String>,
     quest_text: HashMap<String, [String; 2]>,
+    quest_names: HashMap<String, String>,
     stages: HashMap<String, String>,
     lab: Vec<String>,
     songs: Vec<String>,
@@ -376,6 +402,7 @@ impl Names {
                 *e = [obj, sub];
             }
         }
+        self.quest_names.extend(t.quest_names.into_iter().filter(|(_, n)| !n.is_empty()));
         for (id, n) in t.stages {
             if let Some(e) = self.stages.get_mut(&id).filter(|_| !n.is_empty()) {
                 *e = n;

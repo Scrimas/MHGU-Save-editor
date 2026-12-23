@@ -1503,7 +1503,8 @@ msgid "The game adds Low rank and G rank and caps the sum at 20,000."
 msgstr "Il gioco somma basso grado e grado G e limita il totale a 20.000."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/ui/pages/character.slint
 msgid "Village"
 msgstr "Villaggio"
 
@@ -1621,13 +1622,14 @@ msgid "Weapon"
 msgstr "Arma"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/src/views/requests.rs
-#: app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/src/views/requests.rs app/gui/ui/pages/character.slint
 msgid "Hub"
 msgstr "Base di caccia"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/ui/pages/character.slint
 msgid "Arena"
 msgstr "Arena"
 
@@ -3084,6 +3086,34 @@ msgstr "Sblocca tutto…"
 #: app/gui/ui/pages/unlocks.slint
 msgid "Lock all…"
 msgstr "Blocca tutto…"
+
+#: app/core/src/character.rs app/gui/src/assets.rs
+msgid "Special Permit"
+msgstr "Licenza"
+
+#: app/gui/src/assets.rs app/gui/src/views/palicoes.rs
+msgid "Training"
+msgstr "Addestramento"
+
+#: app/gui/src/assets.rs
+msgid "Event Hub"
+msgstr "Base di caccia (evento)"
+
+#: app/gui/src/assets.rs
+msgid "Event Arena"
+msgstr "Arena (evento)"
+
+#: app/gui/src/assets.rs
+msgid "Village (Definitive Edition)"
+msgstr "Villaggio (Definitive Edition)"
+
+#: app/gui/src/assets.rs
+msgid "Hub (Definitive Edition)"
+msgstr "Base di caccia (Definitive Edition)"
+
+#: app/gui/src/assets.rs
+msgid "Apex Deviants"
+msgstr "Devianti Apex"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/assets.rs
@@ -4942,7 +4972,8 @@ msgid "Hired Charge Blade"
 msgstr "Spad-ascia caricata"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/cards_ui.rs app/gui/src/views/quests.rs
+#: app/core/src/progress.rs app/gui/src/views/cards_ui.rs
+#: app/gui/src/views/quests.rs
 msgid "HR {}"
 msgstr "GC {}"
 
@@ -6870,10 +6901,6 @@ msgstr "Contatori"
 msgid "Palico Dojo"
 msgstr "Palestra compagni"
 
-#: app/gui/src/views/palicoes.rs
-msgid "Training"
-msgstr "Addestramento"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/palicoes.rs
 msgid "{} · {} of {} sessions left"
@@ -7118,7 +7145,7 @@ msgstr " e "
 msgid "locked: needs {}"
 msgstr "bloccata: richiede {}"
 
-#: app/gui/src/views/quests.rs
+#: app/gui/src/views/quests.rs app/gui/src/views/requests.rs
 msgid ", or "
 msgstr ", oppure "
 
@@ -7887,7 +7914,7 @@ msgstr "Richiesta di consegna {} · {}"
 msgid "from the start"
 msgstr "dall'inizio"
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "the HR limit released"
 msgstr "il limite di GC rimosso"
 
@@ -7942,12 +7969,12 @@ msgid "{} obtained"
 msgstr "{} ottenuto"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "Village ★{}"
 msgstr "Villaggio ★{}"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "Hub ★{}"
 msgstr "Base di caccia ★{}"
 
@@ -7962,7 +7989,7 @@ msgid "quest {} cleared"
 msgstr "missione {} completata"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "event flag {}"
 msgstr "flag evento {}"
 
@@ -8520,10 +8547,6 @@ msgstr "Base di caccia · alto grado"
 msgid "Hub · G rank"
 msgstr "Base di caccia · grado G"
 
-#: app/core/src/character.rs
-msgid "Special Permit"
-msgstr "Licenza"
-
 #: app/core/src/palico.rs
 msgid "Small Only"
 msgstr "Solo piccoli"
@@ -8575,6 +8598,80 @@ msgstr "Raccolta"
 #: app/core/src/palico.rs
 msgid "Beast"
 msgstr "Belva"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear quest {}"
+msgstr "missione {} completata"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear all of {}"
+msgstr "tutte completate tra {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear {} more of {}"
+msgstr "altre {} da completare tra {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "event flag {} clear"
+msgstr "flag evento {} non attivo"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest {} not cleared"
+msgstr "missione {} non completata"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Village ★ exactly {}"
+msgstr "Villaggio ★ esattamente {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Hub ★ exactly {}"
+msgstr "Base di caccia ★ esattamente {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Village ★ at most {}"
+msgstr "Villaggio ★ al massimo {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Hub ★ at most {}"
+msgstr "Base di caccia ★ al massimo {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest {} listed on the board"
+msgstr "missione {} in bacheca"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest set {}"
+msgstr "set di missioni {}"
+
+#: app/core/src/progress.rs
+msgid "NPC on hold until the next quest"
+msgstr "PNG in attesa fino alla prossima missione"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "{} points {}/{}"
+msgstr "punti di {} {}/{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "{} of requests {} completed (now {})"
+msgstr "{} delle richieste {} completate (ora {})"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "all key quests of group {}"
+msgstr "tutte le missioni chiave del gruppo {}"
 
 #: app/core/src/progress.rs
 msgid "Redhelm Arzuros"

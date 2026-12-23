@@ -127,7 +127,19 @@ pub enum Lock {
     /// Event quest: listed once downloaded.
     Event,
     /// Alternatives, each a list of what is missing.
-    Locked(Vec<Vec<String>>),
+    Locked(Vec<Vec<Need>>),
+}
+
+/// Something a quest or request waits for: an English text and what goes in its {}, apart so
+/// that the editor can translate the text (tools/i18n.py extracts the need() calls).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Need {
+    pub text: &'static str,
+    pub with: Vec<String>,
+}
+
+pub fn need(text: &'static str, with: &[&dyn std::fmt::Display]) -> Need {
+    Need { text, with: with.iter().map(|w| w.to_string()).collect() }
 }
 
 impl<S: Deref<Target = Save>> Char<S> {
@@ -220,7 +232,7 @@ impl<S: Deref<Target = Save>> Char<S> {
             Some(r) if r.is_empty() => return Lock::Event,
             Some(r) => r,
         };
-        let needs: Vec<Vec<String>> = rule.split(" OR ").map(|alt| alt.split(" AND ").filter_map(|p| self.quest_missing(p)).collect()).collect();
+        let needs: Vec<Vec<Need>> = rule.split(" OR ").map(|alt| alt.split(" AND ").filter_map(|p| self.quest_missing(p)).collect()).collect();
         if needs.iter().any(Vec::is_empty) {
             match t.rotating.get(&id) {
                 Some(&b) if !self.bit(ROTATION, b) => Lock::Rotated,
@@ -231,27 +243,27 @@ impl<S: Deref<Target = Save>> Char<S> {
         }
     }
 
-    fn quest_missing(&self, pred: &str) -> Option<String> {
+    fn quest_missing(&self, pred: &str) -> Option<Need> {
         let (kind, arg) = pred.split_once(':').unwrap_or((pred, ""));
         let n = || arg.parse::<u32>().unwrap_or(0);
         match kind {
             "always" => None,
-            "flag" => (!self.bit(FLAGS, n() as usize)).then(|| format!("event flag {arg}")),
-            "cleared" => (!self.cleared_id(n())).then(|| format!("clear quest {arg}")),
-            "hr" => (self.hr() < n() as u16).then(|| format!("HR {arg}")),
-            "hub_star" => (self.hub_star() < n() as u16).then(|| format!("Hub ★{arg}")),
+            "flag" => (!self.bit(FLAGS, n() as usize)).then(|| need("event flag {}", &[&arg])),
+            "cleared" => (!self.cleared_id(n())).then(|| need("clear quest {}", &[&arg])),
+            "hr" => (self.hr() < n() as u16).then(|| need("HR {}", &[&arg])),
+            "hub_star" => (self.hub_star() < n() as u16).then(|| need("Hub ★{}", &[&arg])),
             "all" => {
                 let todo: Vec<&str> = arg.split('|').filter(|q| !self.cleared_id(q.parse().unwrap_or(0))).collect();
-                (!todo.is_empty()).then(|| format!("clear all of {}", todo.join(" ")))
+                (!todo.is_empty()).then(|| need("clear all of {}", &[&todo.join(" ")]))
             }
             "atleast" => {
-                let (need, qs) = arg.split_once(':').unwrap_or(("0", ""));
+                let (min, qs) = arg.split_once(':').unwrap_or(("0", ""));
                 let qs: Vec<&str> = qs.split('|').collect();
                 let have = qs.iter().filter(|q| self.cleared_id(q.parse().unwrap_or(0))).count();
-                let need: usize = need.parse().unwrap_or(0);
-                (have < need).then(|| format!("clear {} more of {}", need - have, qs.join(" ")))
+                let min: usize = min.parse().unwrap_or(0);
+                (have < min).then(|| need("clear {} more of {}", &[&(min - have), &qs.join(" ")]))
             }
-            _ => Some(format!("? {pred}")),
+            _ => Some(need("? {}", &[&pred])),
         }
     }
 
@@ -315,61 +327,61 @@ impl<S: Deref<Target = Save>> Char<S> {
     }
 
     /// What the NPC still waits for before offering request `index` (empty = ready).
-    pub fn offer_missing(&self, index: usize) -> Vec<String> {
+    pub fn offer_missing(&self, index: usize) -> Vec<Vec<Need>> {
         let t = tables();
         let Some(o) = t.offers.iter().find(|o| o.index == index) else { return vec![] };
         let mut miss = vec![];
         for group in o.offer.split(" AND ").filter(|g| !g.is_empty()) {
-            let ms: Vec<Option<String>> = group.split('|').map(|c| self.offer_cond(c)).collect();
+            let ms: Vec<Option<Need>> = group.split('|').map(|c| self.offer_cond(c)).collect();
             if ms.iter().all(Option::is_some) {
-                miss.push(ms.into_iter().flatten().collect::<Vec<_>>().join(" or "));
+                miss.push(ms.into_iter().flatten().collect());
             }
         }
         miss
     }
 
-    fn offer_cond(&self, c: &str) -> Option<String> {
+    fn offer_cond(&self, c: &str) -> Option<Need> {
         let (kind, arg) = c.split_once(':').unwrap_or((c, ""));
         let n = || arg.parse::<i64>().unwrap_or(0);
         let vil = self.village_star() as i64;
         let hub = self.hub_star() as i64;
         let t = tables();
         match kind {
-            "flag" => (!self.flag(n() as usize)).then(|| format!("event flag {arg}")),
-            "notflag" => self.flag(n() as usize).then(|| format!("event flag {arg} clear")),
-            "cleared" => (!self.cleared_id(n() as u32)).then(|| format!("clear quest {arg}")),
-            "notcleared" => self.cleared_id(n() as u32).then(|| format!("quest {arg} not cleared")),
-            "village_star" => (vil < n()).then(|| format!("Village ★{arg}")),
-            "hub_star" => (hub < n()).then(|| format!("Hub ★{arg}")),
-            "village_eq" => (vil != n()).then(|| format!("Village ★ exactly {arg}")),
-            "hub_eq" => (hub != n()).then(|| format!("Hub ★ exactly {arg}")),
-            "village_max" => (vil > n()).then(|| format!("Village ★ at most {arg}")),
-            "hub_max" => (hub > n()).then(|| format!("Hub ★ at most {arg}")),
-            "hr" => ((self.hr() as i64) < n()).then(|| format!("HR {arg}")),
-            "hr_unlocked" => (!self.bit(PROGRESS, 20)).then(|| "HR limit released".into()),
+            "flag" => (!self.flag(n() as usize)).then(|| need("event flag {}", &[&arg])),
+            "notflag" => self.flag(n() as usize).then(|| need("event flag {} clear", &[&arg])),
+            "cleared" => (!self.cleared_id(n() as u32)).then(|| need("clear quest {}", &[&arg])),
+            "notcleared" => self.cleared_id(n() as u32).then(|| need("quest {} not cleared", &[&arg])),
+            "village_star" => (vil < n()).then(|| need("Village ★{}", &[&arg])),
+            "hub_star" => (hub < n()).then(|| need("Hub ★{}", &[&arg])),
+            "village_eq" => (vil != n()).then(|| need("Village ★ exactly {}", &[&arg])),
+            "hub_eq" => (hub != n()).then(|| need("Hub ★ exactly {}", &[&arg])),
+            "village_max" => (vil > n()).then(|| need("Village ★ at most {}", &[&arg])),
+            "hub_max" => (hub > n()).then(|| need("Hub ★ at most {}", &[&arg])),
+            "hr" => ((self.hr() as i64) < n()).then(|| need("HR {}", &[&arg])),
+            "hr_unlocked" => (!self.bit(PROGRESS, 20)).then(|| need("the HR limit released", &[])),
             "listed" if arg == "10646" && self.bit(PROGRESS, 31) => None,
             "listed" => match t.quest_index(n() as u32).map(|_| self.lock(n() as u32)) {
                 Some(Lock::Unlocked) => None,
-                _ => Some(format!("quest {arg} listed on the board")),
+                _ => Some(need("quest {} listed on the board", &[&arg])),
             },
-            "questset" => (!self.bit(QUESTSETS, n() as usize)).then(|| format!("quest set {arg}")),
+            "questset" => (!self.bit(QUESTSETS, n() as usize)).then(|| need("quest set {}", &[&arg])),
             "npc_idle" => {
                 let b = t.npc_bit.get(arg)?;
-                (0..3).any(|m| self.bit(NPC_HOLD + 24 * m, *b)).then(|| "NPC on hold until the next quest".into())
+                (0..3).any(|m| self.bit(NPC_HOLD + 24 * m, *b)).then(|| need("NPC on hold until the next quest", &[]))
             }
             "footbath" | "not_footbath" => None,
             "points" => {
-                let (name, need) = arg.split_once(':')?;
+                let (name, min) = arg.split_once(':')?;
                 let v = VILLAGES.iter().position(|x| *x == name)?;
                 let have = self.u32(POINTS + 4 * v).saturating_add(self.u32(POINTS + 16 + 4 * v)).min(20000);
-                (have < need.parse().unwrap_or(0)).then(|| format!("{name} points {have}/{need}"))
+                (have < min.parse().unwrap_or(0)).then(|| need("{} points {}/{}", &[&name, &have, &min]))
             }
             "requests_done" => {
-                let (rng, need) = arg.split_once(':')?;
+                let (rng, min) = arg.split_once(':')?;
                 let (lo, hi) = rng.split_once('-')?;
                 let (lo, hi): (usize, usize) = (lo.parse().ok()?, hi.parse().ok()?);
                 let have = t.requests.iter().filter(|r| (lo..=hi).contains(&r.index)).filter(|r| r.done_flag.is_some_and(|f| self.flag(f))).count();
-                (have < need.parse().unwrap_or(0)).then(|| format!("{need} of requests {rng} completed (now {have})"))
+                (have < min.parse().unwrap_or(0)).then(|| need("{} of requests {} completed (now {})", &[&min, &rng, &have]))
             }
             "village_keys" | "group_done" => {
                 let g = arg.parse::<u32>().ok()? + if kind == "group_done" { 10 } else { 0 };
@@ -378,9 +390,9 @@ impl<S: Deref<Target = Save>> Char<S> {
                     alts.entry(if q.alt != 0 { q.alt as i64 } else { -(q.index as i64) }).or_default().push(q.index);
                 }
                 let ok = alts.values().all(|a| a.iter().any(|&i| self.quest(QuestBit::Cleared, i)));
-                (!ok).then(|| format!("all key quests of group {g}"))
+                (!ok).then(|| need("all key quests of group {}", &[&g]))
             }
-            _ => Some(format!("? {c}")),
+            _ => Some(need("? {}", &[&c])),
         }
     }
 

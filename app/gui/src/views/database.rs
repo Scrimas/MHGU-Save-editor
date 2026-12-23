@@ -19,7 +19,7 @@ fn pct(p: f32) -> String {
 
 /// "Hub 6★ · cleared": where a quest is listed and whether the save has it open.
 fn quest_sub(c: &Char<&mhgu_save::save::Save>, q: &mhgu_save::data::Quest) -> String {
-    let mut sub = vec![if q.rank.is_empty() { q.category.clone() } else { format!("{} {}★", q.category, q.rank) }];
+    let mut sub = vec![if q.rank.is_empty() { assets::quest_category(&q.category) } else { format!("{} {}★", assets::quest_category(&q.category), q.rank) }];
     if c.quest(QuestBit::Cleared, q.index) {
         sub.push(tr("cleared").into());
     } else {
@@ -44,7 +44,7 @@ fn odds(c: &Char<&mhgu_save::save::Save>, all: &[monsters::CrownOdds], chance: f
         .map(|o| {
             let q = t.quests.iter().find(|q| q.id == o.quest_id);
             CrownOdds {
-                quest: q.map_or(format!("#{}", o.quest_id), |q| q.name.clone()).into(),
+                quest: q.map_or(format!("#{}", o.quest_id), |q| assets::quest_name(q.id, &q.name).into()).into(),
                 sub: q.map(|q| quest_sub(c, q)).unwrap_or_default().into(),
                 chance: chance(o),
                 label: pct(chance(o)).into(),
@@ -693,7 +693,7 @@ fn item(id: u16, have: &HashMap<u16, u32>) -> DbItem {
                     let src = DbSource {
                         kind: "quest".into(),
                         index: q.index as i32,
-                        r#where: q.name.clone().into(),
+                        r#where: assets::quest_name(q.id, &q.name).into(),
                         how: reward_row(slot).into(),
                         ..Default::default()
                     };
@@ -768,8 +768,8 @@ fn quests_tab(ui: &AppWindow, st: &State) {
     let rows: Vec<DbRow> = qs
         .iter()
         .filter(|q| !missing || !c.quest(QuestBit::Cleared, q.index))
-        .filter(|q| f.is_empty() || q.name.to_lowercase().contains(&f) || q.id.to_string().contains(&f))
-        .map(|q| DbRow { index: q.index as i32, name: q.name.clone().into(), sub: quest_sub(&c, q).into(), ..Default::default() })
+        .filter(|q| f.is_empty() || assets::quest_name(q.id, &q.name).to_lowercase().contains(&f) || q.id.to_string().contains(&f))
+        .map(|q| DbRow { index: q.index as i32, name: assets::quest_name(q.id, &q.name).into(), sub: quest_sub(&c, q).into(), ..Default::default() })
         .collect();
     if sel == 0 || !rows.iter().any(|r| r.index as usize == sel) {
         sel = rows.first().map_or(0, |r| r.index as usize);
@@ -843,7 +843,7 @@ fn quest(st: &State, c: &Char<&mhgu_save::save::Save>, q: &mhgu_save::data::Ques
     });
     DbQuest {
         index: q.index as i32,
-        name: q.name.clone().into(),
+        name: assets::quest_name(q.id, &q.name).into(),
         sub: format!("#{} · {}", q.id, quest_sub(c, q)).into(),
         objective: text.map_or("", |x| x[0].as_str()).into(),
         subquest: text.map_or("", |x| x[1].as_str()).into(),

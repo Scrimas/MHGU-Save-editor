@@ -323,7 +323,7 @@ pub fn palico_names(names: &[String], on: &[u8]) -> String {
 /// Name of Arena quest `q` of the counter's table.
 pub fn arena_quest(q: usize) -> String {
     let id = arena::quests()[q].quest_id;
-    tables().quests.iter().find(|x| x.id == id).map(|x| x.name.clone()).unwrap_or_else(|| trf("Quest {}", &[&id]))
+    tables().quests.iter().find(|x| x.id == id).map(|x| crate::assets::quest_name(id, &x.name).into()).unwrap_or_else(|| trf("Quest {}", &[&id]))
 }
 
 /// A grade as the Arena Counter ranks it: A, B, C, or a dash past the slowest time.
@@ -559,12 +559,18 @@ impl Target {
                     format!("{n} · {what}")
                 }
             }
-            Quest(i) => crate::assets::quest_at(i).map(|q| q.name.clone()).unwrap_or_else(|| trf("Quest {}", &[&i])),
+            Quest(i) => crate::assets::quest_at(i).map(|q| crate::assets::quest_name(q.id, &q.name).into()).unwrap_or_else(|| trf("Quest {}", &[&i])),
             Request(i) => t
                 .requests
                 .iter()
                 .find(|r| r.index == i)
-                .map(|r| if r.quest_name.is_empty() { trf("Delivery request {}", &[&i]) } else { r.quest_name.clone() })
+                .map(|r| {
+                    if r.quest_name.is_empty() {
+                        trf("Delivery request {}", &[&i])
+                    } else {
+                        r.quest_id.map_or(r.quest_name.as_str(), |id| crate::assets::quest_name(id, &r.quest_name)).into()
+                    }
+                })
                 .unwrap_or_else(|| trf("Request {}", &[&i])),
             Art(id) => t.arts.iter().find(|a| a.0 == id).map(|a| a.1.clone()).unwrap_or_default(),
             Dish(b) => t.canteen.iter().find(|c| c.0 == "dish" && c.1 == b).map(|c| c.2.clone()).unwrap_or_default(),

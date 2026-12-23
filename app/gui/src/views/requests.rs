@@ -28,11 +28,23 @@ pub(super) fn requests_page(ui: &AppWindow, st: &State) {
                 "Bherna" | "Kokoto" | "Pokke" | "Yukumo" => r.village.clone(),
                 _ => tr("Hub").to_string(),
             };
-            let name = if r.quest_name.is_empty() { tr("Delivery request").into() } else { r.quest_name.clone() };
+            let name: String = if r.quest_name.is_empty() {
+                tr("Delivery request").into()
+            } else {
+                r.quest_id.map_or(r.quest_name.as_str(), |id| assets::quest_name(id, &r.quest_name)).into()
+            };
             if !keep || (!q.is_empty() && !name.to_lowercase().contains(&q) && !village.to_lowercase().contains(&q)) {
                 return None;
             }
-            let waiting = if acc { String::new() } else { c.offer_missing(r.index).join("; ") };
+            let waiting = if acc {
+                String::new()
+            } else {
+                c.offer_missing(r.index)
+                    .iter()
+                    .map(|any| any.iter().map(super::quests::need_text).collect::<Vec<_>>().join(tr(", or ")))
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            };
             let flag_changed = |x: Option<usize>| x.is_some_and(|x| st.changed(base + mhgu_save::progress::FLAGS + x / 8, 1));
             let changed = flag_changed(r.accept_flag) || flag_changed(r.done_flag);
             Some(RequestRow {

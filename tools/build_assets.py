@@ -18,7 +18,7 @@ Writes:
   names.json       item, equipment, skill, monster, Palico support move and skill names; Guild
                    Card title words, scenes and poses; Lab upgrades, Jukebox songs, supply
                    drop sets, pet costumes, Gallery movies and Hunter's Notes tips; quest
-                   objectives, subquests and
+                   titles, objectives, subquests and
                    stage names (data/quest-info.csv); item icon / colour / rarity and
                    pouch carry limit; palettes; equipment type icons; icon cell positions
                    on items.png
@@ -485,17 +485,20 @@ def unlock_names(R, lang):
 def quest_text(R, lang):
     """Quest board texts of one language (tools/quest_info.py): quest_text, quest ID ->
     [main objective, subquest] (questData entries 4 and 6; "" without a subquest, which is
-    a subquest reward of 0), and stages, stage ID -> the board's Locale name (questMessage
+    a subquest reward of 0), quest_names, quest ID -> board title (entry 0; the mod's
+    quests' from its export), and stages, stage ID -> the board's Locale name (questMessage
     entry per quest_info.STAGE_TEXT)."""
     from quest_info import STAGE_TEXT
     nl = lambda s: s.replace('\r\n', '\n')
     loc = gmd(R.read('/nativeNX/%s/GUI/06_msg/questMessage_%s.gmd' % (lang, lang)))
     quests = {}
+    names = {str(q['id']): q['titles'][DE['langs'].index(lang)] for q in DE['quest_info']}
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'quest-info.csv')) as f:
         for r in csv.DictReader(f):
             t = gmd(R.read('/nativeNX/%s/quest/questData/questData_%07d_%s.gmd' % (lang, int(r['quest_id']), lang)))
             quests[r['quest_id']] = [nl(t[4]), nl(t[6]) if int(r['sub_reward']) else '']
-    return {'quest_text': quests, 'stages': {str(k): loc[e] for k, e in STAGE_TEXT.items()}}
+            names[r['quest_id']] = t[0]
+    return {'quest_text': quests, 'quest_names': names, 'stages': {str(k): loc[e] for k, e in STAGE_TEXT.items()}}
 
 
 def text(R, r, lang, eng=None):
@@ -510,7 +513,7 @@ def text(R, r, lang, eng=None):
       palico_weapons, talismans   [name per English piece]
       gc_words, gc_links, gc_scenes, gc_poses   lists by ID (guild_card)
       lab, songs, supply, pet_costumes, gallery, tips   lists by bit (unlock_names)
-      quest_text, stages   by quest / stage ID (quest_text)"""
+      quest_text, quest_names, stages   by quest / stage ID (quest_text)"""
     g = lambda n: de_text(gmd(r['%s\\%s_%s' % (lang, n, lang)]), n.split('\\')[-1], lang)
     out = {'items': g('table\\itemData')[0::2], 'skills': g('table\\skillTypeData')[0::2],
            'skill_names': g('table\\skillData')[0::2],

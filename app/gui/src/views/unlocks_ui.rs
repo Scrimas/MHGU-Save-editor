@@ -267,7 +267,7 @@ fn need_text(need: &str) -> String {
             _ if t.starts_with('q') => {
                 let q = n("q");
                 match tables().quests.iter().find(|x| x.id == q) {
-                    Some(x) => trf("“{}” cleared", &[&x.name]),
+                    Some(x) => trf("“{}” cleared", &[&assets::quest_name(q, &x.name)]),
                     None => trf("quest {} cleared", &[&q]),
                 }
             }

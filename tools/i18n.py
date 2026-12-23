@@ -11,7 +11,7 @@ Strings come from:
   app/android/**.kt     tr("text", ...), trn("one", "many", n, ...)
   app/gui/src/**.rs     tr("text"), trf("text", ...), trn("one", "many", n, ...)
   app/core/src/*.rs     the string literals of an array whose line above says "i18n:"
-                        (the GUI shows them through tr())
+                        (the GUI shows them through tr()), and need("text", ...)
 
 Writes app/gui/lang/mhgu-editor.pot and app/gui/lang/<code>/LC_MESSAGES/mhgu-editor.po
 (the codes and plural rules match app/gui/src/i18n.rs). A new catalog starts empty; an
@@ -82,6 +82,9 @@ def extract():
             add(unescape(m.group(1), True), unescape(m.group(3), True) if plural else None, p, t, m.start())
     for p in files(os.path.join(ROOT, 'app', 'core', 'src'), '.rs'):
         t = open(p, encoding='utf-8').read()
+        for m in re.finditer(r'\bneed\(\s*' + STR, t):
+            if m.group(1) != '? {}':  # a rule the code does not know: never in a release
+                add(unescape(m.group(1), True), None, p, t, m.start())
         for m in re.finditer(r'i18n:[^\n]*\n[^\n]*?=\s*\[(.*?)\];', t, re.S):
             for s in re.finditer(STR, m.group(1)):
                 add(unescape(s.group(1), True), None, p, t, m.start(1) + s.start())

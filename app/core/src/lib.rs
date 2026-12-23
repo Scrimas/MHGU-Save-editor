@@ -232,15 +232,15 @@ mod real_save {
         let mut locked = 0;
         for q in progress::Char::real_quests(true) {
             if let progress::Lock::Locked(n) = c.lock(q.id) {
-                assert!(n.iter().all(|alt| alt.iter().all(|m| !m.starts_with('?'))), "{}: {n:?}", q.id);
+                assert!(n.iter().all(|alt| alt.iter().all(|m| !m.text.starts_with('?'))), "{}: {n:?}", q.id);
                 locked += 1;
             }
         }
         eprintln!("locked quests: {locked}");
         // like tools/request_offer.py: only offers not accepted yet
         for r in data::tables().offers.iter().filter(|o| !c.flag(o.accept_flag)) {
-            for m in c.offer_missing(r.index) {
-                assert!(!m.starts_with('?'), "offer {}: {m}", r.index);
+            for m in c.offer_missing(r.index).iter().flatten() {
+                assert!(!m.text.starts_with('?'), "offer {}: {m:?}", r.index);
             }
         }
     }

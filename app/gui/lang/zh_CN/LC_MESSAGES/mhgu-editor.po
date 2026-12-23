@@ -1491,7 +1491,8 @@ msgid "The game adds Low rank and G rank and caps the sum at 20,000."
 msgstr "游戏会将下位与 G 级点数相加，总和上限为 20,000。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/ui/pages/character.slint
 msgid "Village"
 msgstr "村庄"
 
@@ -1609,13 +1610,14 @@ msgid "Weapon"
 msgstr "武器"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/src/views/requests.rs
-#: app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/src/views/requests.rs app/gui/ui/pages/character.slint
 msgid "Hub"
 msgstr "集会所"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/core/src/character.rs app/gui/src/assets.rs
+#: app/gui/ui/pages/character.slint
 msgid "Arena"
 msgstr "斗技大会"
 
@@ -3069,6 +3071,34 @@ msgstr "全部解锁…"
 #: app/gui/ui/pages/unlocks.slint
 msgid "Lock all…"
 msgstr "全部锁定…"
+
+#: app/core/src/character.rs app/gui/src/assets.rs
+msgid "Special Permit"
+msgstr "特殊许可任务"
+
+#: app/gui/src/assets.rs app/gui/src/views/palicoes.rs
+msgid "Training"
+msgstr "特训"
+
+#: app/gui/src/assets.rs
+msgid "Event Hub"
+msgstr "集会所（活动）"
+
+#: app/gui/src/assets.rs
+msgid "Event Arena"
+msgstr "斗技大会（活动）"
+
+#: app/gui/src/assets.rs
+msgid "Village (Definitive Edition)"
+msgstr "村庄（Definitive Edition）"
+
+#: app/gui/src/assets.rs
+msgid "Hub (Definitive Edition)"
+msgstr "集会所（Definitive Edition）"
+
+#: app/gui/src/assets.rs
+msgid "Apex Deviants"
+msgstr "极限个体别名怪物"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/assets.rs
@@ -4897,7 +4927,8 @@ msgid "Hired Charge Blade"
 msgstr "盾斧帮手"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/cards_ui.rs app/gui/src/views/quests.rs
+#: app/core/src/progress.rs app/gui/src/views/cards_ui.rs
+#: app/gui/src/views/quests.rs
 msgid "HR {}"
 msgstr "HR {}"
 
@@ -6795,10 +6826,6 @@ msgstr "计数"
 msgid "Palico Dojo"
 msgstr "随从道场"
 
-#: app/gui/src/views/palicoes.rs
-msgid "Training"
-msgstr "特训"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/palicoes.rs
 msgid "{} · {} of {} sessions left"
@@ -7042,7 +7069,7 @@ msgstr "和"
 msgid "locked: needs {}"
 msgstr "未解锁：需要 {}"
 
-#: app/gui/src/views/quests.rs
+#: app/gui/src/views/quests.rs app/gui/src/views/requests.rs
 msgid ", or "
 msgstr "，或"
 
@@ -7805,7 +7832,7 @@ msgstr "缴纳委托 {} · {}"
 msgid "from the start"
 msgstr "初始即有"
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "the HR limit released"
 msgstr "HR 上限解除"
 
@@ -7860,12 +7887,12 @@ msgid "{} obtained"
 msgstr "获得 {}"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "Village ★{}"
 msgstr "村庄★{}"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "Hub ★{}"
 msgstr "集会所★{}"
 
@@ -7880,7 +7907,7 @@ msgid "quest {} cleared"
 msgstr "任务 {} 通关"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "event flag {}"
 msgstr "事件标志 {}"
 
@@ -8437,10 +8464,6 @@ msgstr "集会所 · 上位"
 msgid "Hub · G rank"
 msgstr "集会所 · G级"
 
-#: app/core/src/character.rs
-msgid "Special Permit"
-msgstr "特殊许可任务"
-
 #: app/core/src/palico.rs
 msgid "Small Only"
 msgstr "专注小型"
@@ -8492,6 +8515,80 @@ msgstr "收集"
 #: app/core/src/palico.rs
 msgid "Beast"
 msgstr "野兽"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear quest {}"
+msgstr "任务 {} 通关"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear all of {}"
+msgstr "全部通关：{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "clear {} more of {}"
+msgstr "还需通关 {} 个：{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "event flag {} clear"
+msgstr "事件标志 {} 未设置"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest {} not cleared"
+msgstr "任务 {} 未通关"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Village ★ exactly {}"
+msgstr "村庄★恰为 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Hub ★ exactly {}"
+msgstr "集会所★恰为 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Village ★ at most {}"
+msgstr "村庄★最多 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "Hub ★ at most {}"
+msgstr "集会所★最多 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest {} listed on the board"
+msgstr "任务 {} 出现在任务看板"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "quest set {}"
+msgstr "任务组 {}"
+
+#: app/core/src/progress.rs
+msgid "NPC on hold until the next quest"
+msgstr "NPC 暂停至下一个任务"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "{} points {}/{}"
+msgstr "{} 点数 {}/{}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "{} of requests {} completed (now {})"
+msgstr "完成 {} 个委托（{}），目前 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/core/src/progress.rs
+msgid "all key quests of group {}"
+msgstr "第 {} 组的所有关键任务"
 
 #: app/core/src/progress.rs
 msgid "Redhelm Arzuros"

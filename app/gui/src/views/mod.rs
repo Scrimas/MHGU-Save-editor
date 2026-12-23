@@ -20,7 +20,7 @@ use crate::{Shared, keep, model, strings};
 use mhgu_save::data::tables;
 use mhgu_save::equipment::{self, Kind, Owner};
 use mhgu_save::items::{self, Stack, Store};
-use mhgu_save::progress::{Char, DEVIANTS, Lock, QuestBit};
+use mhgu_save::progress::{Char, DEVIANTS, Lock, Need, QuestBit, need};
 use mhgu_save::{character, monsters, palico, store};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

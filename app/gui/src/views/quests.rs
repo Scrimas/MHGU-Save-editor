@@ -5,13 +5,18 @@ use crate::HistoryRow;
 use mhgu_save::character as ch;
 use mhgu_save::guildcard as gc;
 
+/// What a quest or request waits for, translated.
+pub(super) fn need_text(n: &Need) -> String {
+    trf(n.text, &n.with.iter().map(|w| w as &dyn std::fmt::Display).collect::<Vec<_>>())
+}
+
 pub(super) fn lock_text(l: &Lock) -> (String, bool) {
     match l {
         Lock::Unlocked => (String::new(), false),
         Lock::Rotated => (tr("listed only in its rotation").into(), false),
         Lock::Event => (tr("event quest: listed once downloaded").into(), false),
         Lock::Locked(alts) => {
-            let alts: Vec<String> = alts.iter().map(|a| a.join(tr(" and "))).collect();
+            let alts: Vec<String> = alts.iter().map(|a| a.iter().map(need_text).collect::<Vec<_>>().join(tr(" and "))).collect();
             (trf("locked: needs {}", &[&alts.join(tr(", or "))]), true)
         }
     }
@@ -24,8 +29,8 @@ fn de_lock<S: std::ops::Deref<Target = mhgu_save::save::Save>>(c: &Char<S>, q: &
     let permit = q.id.checked_sub(2_000_000).and_then(|id| tables().quest_index(id).map(|i| (id, i)));
     match permit {
         Some((id, i)) if !c.quest(QuestBit::Cleared, i) => {
-            let name = tables().quests.iter().find(|x| x.index == i).map_or_else(|| format!("#{id}"), |x| x.name.clone());
-            lock_text(&Lock::Locked(vec![vec![name]]))
+            let name = tables().quests.iter().find(|x| x.index == i).map_or_else(|| format!("#{id}"), |x| assets::quest_name(id, &x.name).into());
+            lock_text(&Lock::Locked(vec![vec![need("{}", &[&name])]]))
         }
         _ => (String::new(), false),
     }
@@ -93,7 +98,7 @@ pub(super) fn quests_page(ui: &AppWindow, st: &State) {
     let tabs = quest_tabs();
     // the categories, then the Arena records and the history log
     let tab = view(|v| v.quest_tab).min(tabs.len() + 1);
-    let mut labels = tabs.clone();
+    let mut labels: Vec<String> = tabs.iter().map(|t| assets::quest_category(t)).collect();
     labels.push(tr("Arena records").into());
     labels.push(tr("History").into());
     api.set_quest_tabs(strings(labels));
@@ -123,7 +128,8 @@ pub(super) fn quests_page(ui: &AppWindow, st: &State) {
     let mut kinds: Vec<usize> = qs.iter().filter_map(|q| character::card_kind(q)).collect();
     kinds.sort_unstable();
     kinds.dedup();
-    let mut summary = trf("{}: {} / {} cleared · confirmed in game except where marked", &[&cat, &num(done as i64), &num(total as i64)]);
+    let mut summary =
+        trf("{}: {} / {} cleared · confirmed in game except where marked", &[&assets::quest_category(&cat), &num(done as i64), &num(total as i64)]);
     if !kinds.is_empty() {
         let counts: Vec<String> =
             kinds.iter().map(|&k| format!("{} {}", tr(character::QUEST_KINDS[k]), num(character::card_quests(st.save(), base, k)))).collect();
@@ -152,7 +158,8 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
     let mut group = String::from("\0");
     for q in qs {
         let cl = c.quest(QuestBit::Cleared, q.index);
-        if (missing && cl) || (!search.is_empty() && !q.name.to_lowercase().contains(&search) && !q.id.to_string().contains(&search)) {
+        let name = assets::quest_name(q.id, &q.name);
+        if (missing && cl) || (!search.is_empty() && !name.to_lowercase().contains(&search) && !q.id.to_string().contains(&search)) {
             continue;
         }
         let g = quest_group(q);
@@ -161,9 +168,9 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
             let members: Vec<_> = qs.iter().filter(|x| quest_group(x) == g).collect();
             let open = members.iter().any(|x| !c.quest(QuestBit::Cleared, x.index));
             let (label, action) = match deviant_of(q.index) {
-                Some(d) if cat == "Special Permit" => (DEVIANTS[d].to_string(), tr("Mark all cleared").to_string()),
-                _ if q.rank.is_empty() => (cat.to_string(), tr("Mark all cleared").to_string()),
-                _ => (format!("{cat} {}★", q.rank), trf("Mark {}★ cleared", &[&q.rank])),
+                Some(d) if cat == "Special Permit" => (tr(DEVIANTS[d]).to_string(), tr("Mark all cleared").to_string()),
+                _ if q.rank.is_empty() => (assets::quest_category(cat), tr("Mark all cleared").to_string()),
+                _ => (format!("{} {}★", assets::quest_category(cat), q.rank), trf("Mark {}★ cleared", &[&q.rank])),
             };
             let cleared = members.iter().filter(|x| c.quest(QuestBit::Cleared, x.index)).count();
             rows.push(QuestRow {
@@ -188,7 +195,7 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
         rows.push(QuestRow {
             index: q.index as i32,
             id: q.id as i32,
-            name: q.name.clone().into(),
+            name: name.into(),
             sub: format!("#{}{}", q.id, if lock.is_empty() { String::new() } else { format!(" · {lock}") }).into(),
             cleared: cl,
             seen: c.quest(QuestBit::Seen, q.index),
@@ -316,8 +323,8 @@ pub(super) fn wire_quests(ui: &AppWindow, st: &Shared) {
             Some(("dev", d)) => {
                 trf("{} quests marked cleared", &[&d.parse::<usize>().ok().and_then(|d| DEVIANTS.get(d)).map(|&d| tr(d)).unwrap_or(tr("Deviant"))])
             }
-            Some((_, r)) if !r.is_empty() => trf("{} {}★ quests marked cleared", &[&cat, &r]),
-            _ => trf("{} quests marked cleared", &[&cat]),
+            Some((_, r)) if !r.is_empty() => trf("{} {}★ quests marked cleared", &[&assets::quest_category(&cat), &r]),
+            _ => trf("{} quests marked cleared", &[&assets::quest_category(&cat)]),
         };
         let e = Edit {
             key: String::new(),

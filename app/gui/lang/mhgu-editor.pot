@@ -1258,7 +1258,7 @@ msgstr ""
 msgid "The game adds Low rank and G rank and caps the sum at 20,000."
 msgstr ""
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/src/assets.rs app/gui/ui/pages/character.slint
 msgid "Village"
 msgstr ""
 
@@ -1340,11 +1340,11 @@ msgstr ""
 msgid "Weapon"
 msgstr ""
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/src/views/requests.rs app/gui/ui/pages/character.slint
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/src/assets.rs app/gui/src/views/requests.rs app/gui/ui/pages/character.slint
 msgid "Hub"
 msgstr ""
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/ui/pages/character.slint
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt app/core/src/character.rs app/gui/src/assets.rs app/gui/ui/pages/character.slint
 msgid "Arena"
 msgstr ""
 
@@ -2581,6 +2581,34 @@ msgstr ""
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt app/gui/ui/pages/unlocks.slint
 msgid "Lock all…"
+msgstr ""
+
+#: app/core/src/character.rs app/gui/src/assets.rs
+msgid "Special Permit"
+msgstr ""
+
+#: app/gui/src/assets.rs app/gui/src/views/palicoes.rs
+msgid "Training"
+msgstr ""
+
+#: app/gui/src/assets.rs
+msgid "Event Hub"
+msgstr ""
+
+#: app/gui/src/assets.rs
+msgid "Event Arena"
+msgstr ""
+
+#: app/gui/src/assets.rs
+msgid "Village (Definitive Edition)"
+msgstr ""
+
+#: app/gui/src/assets.rs
+msgid "Hub (Definitive Edition)"
+msgstr ""
+
+#: app/gui/src/assets.rs
+msgid "Apex Deviants"
 msgstr ""
 
 #: app/gui/src/assets.rs
@@ -4432,7 +4460,7 @@ msgstr ""
 msgid "Hired Charge Blade"
 msgstr ""
 
-#: app/gui/src/views/cards_ui.rs app/gui/src/views/quests.rs
+#: app/core/src/progress.rs app/gui/src/views/cards_ui.rs app/gui/src/views/quests.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "HR {}"
 msgstr ""
@@ -6359,10 +6387,6 @@ msgid "Palico Dojo"
 msgstr ""
 
 #: app/gui/src/views/palicoes.rs
-msgid "Training"
-msgstr ""
-
-#: app/gui/src/views/palicoes.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "{} · {} of {} sessions left"
 msgstr ""
@@ -6606,7 +6630,7 @@ msgstr ""
 msgid "locked: needs {}"
 msgstr ""
 
-#: app/gui/src/views/quests.rs
+#: app/gui/src/views/quests.rs app/gui/src/views/requests.rs
 msgid ", or "
 msgstr ""
 
@@ -7375,7 +7399,7 @@ msgstr ""
 msgid "from the start"
 msgstr ""
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 msgid "the HR limit released"
 msgstr ""
 
@@ -7429,12 +7453,12 @@ msgstr ""
 msgid "{} obtained"
 msgstr ""
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "Village ★{}"
 msgstr ""
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "Hub ★{}"
 msgstr ""
@@ -7449,7 +7473,7 @@ msgstr ""
 msgid "quest {} cleared"
 msgstr ""
 
-#: app/gui/src/views/unlocks_ui.rs
+#: app/core/src/progress.rs app/gui/src/views/unlocks_ui.rs
 #. placeholders: {} in order, {0} {1} by position
 msgid "event flag {}"
 msgstr ""
@@ -7997,10 +8021,6 @@ msgstr ""
 msgid "Hub · G rank"
 msgstr ""
 
-#: app/core/src/character.rs
-msgid "Special Permit"
-msgstr ""
-
 #: app/core/src/palico.rs
 msgid "Small Only"
 msgstr ""
@@ -8051,6 +8071,80 @@ msgstr ""
 
 #: app/core/src/palico.rs
 msgid "Beast"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "clear quest {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "clear all of {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "clear {} more of {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "event flag {} clear"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "quest {} not cleared"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Village ★ exactly {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Hub ★ exactly {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Village ★ at most {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "Hub ★ at most {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "quest {} listed on the board"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "quest set {}"
+msgstr ""
+
+#: app/core/src/progress.rs
+msgid "NPC on hold until the next quest"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{} points {}/{}"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "{} of requests {} completed (now {})"
+msgstr ""
+
+#: app/core/src/progress.rs
+#. placeholders: {} in order, {0} {1} by position
+msgid "all key quests of group {}"
 msgstr ""
 
 #: app/core/src/progress.rs

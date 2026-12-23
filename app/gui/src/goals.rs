@@ -359,7 +359,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 if let Target::Quest(i) = t
                     && let Some(x) = assets::quest_at(*i)
                 {
-                    *by_cat.entry(x.category.clone()).or_default() += 1;
+                    *by_cat.entry(assets::quest_category(&x.category)).or_default() += 1;
                 }
             }
             let cats = by_cat.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", ");
