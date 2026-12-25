@@ -1,7 +1,7 @@
 import { Button, ListView, CheckBox, ScrollView, Palette, AboutSlint, LineEdit, ProgressIndicator, TextEdit } from "std-widgets.slint";
 import {
     Api, Tabs, Win, Tok, Fmt, Card, Muted, NavButton, Dot, SlotInfo, Confidence, ConfidenceTag, Hairline, TextLink,
-    Modal, EmptyState, ChangeRow, Chevron, SectionTitle, Reveal, SettingsInfo, KeyActivate, FocusRing, Picker, ListRow, VersionRow, ChangeLine,
+    Modal, DialogTitle, InfoTip, EmptyState, ChangeRow, Chevron, SectionTitle, Reveal, SettingsInfo, KeyActivate, FocusRing, Picker, ListRow, VersionRow, ChangeLine,
 } from "common.slint";
 import { FillDialog } from "fill.slint";
 import { FixDialog } from "fix.slint";
@@ -22,6 +22,15 @@ import { DatabasePage } from "pages/database.slint";
 import { AdvancedPage } from "pages/advanced.slint";
 
 export { Api, Fmt, Tabs }
+
+// The line between two groups of the sidebar.
+component NavLine inherits VerticalLayout {
+    padding-top: 3px;
+    padding-bottom: 4px;
+    padding-left: 14px;
+    padding-right: 14px;
+    Hairline { }
+}
 
 // One Review entry (mockup A1): old → new per value, Undo, a click opens the field.
 component ReviewEntry inherits VerticalLayout {
@@ -128,21 +137,13 @@ component ReviewPanel inherits Rectangle {
         }
         if Api.change-count == 0: EmptyState {
             vertical-stretch: 1;
-            text: @tr("Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one.");
+            text: @tr("Nothing staged yet.");
         }
         if Api.change-count > 0: ListView {
             vertical-stretch: 1;
             for c in Api.changes: ReviewEntry { c: c; }
         }
         Hairline { }
-        HorizontalLayout {
-            spacing: 6px;
-            Dot { level: Confidence.derived; y: 5px; }
-            Muted {
-                text: @tr("Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game.");
-                horizontal-stretch: 1;
-            }
-        }
         if Api.warn-count > 0: HorizontalLayout {
             spacing: 6px;
             Dot { level: Confidence.unresolved; y: 5px; background: Tok.bad; }
@@ -171,9 +172,7 @@ component WriteDialog inherits Modal {
     property <bool> paths;
     card-width: 560px;
     dismiss => { Api.write-open = false; }
-    Text { text: Api.write-title; font-size: 20px; font-weight: 600; wrap: word-wrap; }
-    Muted { text: Api.write-sub; }
-    SectionTitle { text: @tr("What changes"); font-size: Tok.small; color: Tok.muted; }
+    DialogTitle { title: Api.write-title; subtitle: Api.write-sub; }
     Rectangle {
         border-radius: Tok.radius;
         border-width: 1px;
@@ -182,36 +181,30 @@ component WriteDialog inherits Modal {
         Flickable {
             content-height: rows.preferred-height;
             rows := VerticalLayout {
-                padding-left: 14px;
-                padding-right: 14px;
                 for r[i] in Api.write-rows: Rectangle {
                     height: 40px;
                     if i > 0: Hairline { y: 0; width: parent.width; }
                     HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
                         spacing: Tok.tight;
                         Text { text: r.title; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                         if r.warning != "": Text { text: r.warning; color: Tok.bad; font-size: Tok.small; vertical-alignment: center; overflow: elide; max-width: 200px; }
                         if r.right != "": Text { text: r.right; color: Tok.muted; vertical-alignment: center; }
                         if r.old != "": Text { text: r.old; color: Tok.muted; vertical-alignment: center; }
                         if r.old != "": Text { text: "→"; color: Tok.muted; vertical-alignment: center; }
-                        if r.new != "": Text { text: r.new; font-weight: 600; vertical-alignment: center; }
+                        if r.new != "": Text { text: r.new; min-width: 80px; font-weight: 600; vertical-alignment: center; horizontal-alignment: right; }
                         if r.confidence != Confidence.confirmed: ConfidenceTag { level: r.confidence; info: false; }
                     }
                 }
             }
         }
     }
-    TextLink {
-        text: @tr("Back to Review");
-        font-weight: 400;
-        clicked => {
-            Api.write-open = false;
-            Api.review-open = true;
-        }
-    }
     SectionTitle { text: @tr("Before writing"); font-size: Tok.small; color: Tok.muted; }
+    // the dots under the middle of the checkbox, the texts after them under its text
     HorizontalLayout {
-        spacing: 10px;
+        padding-left: 5px;
+        spacing: 17px;
         Dot { level: Api.emulator-running ? Confidence.unresolved : Confidence.confirmed; y: 7px; background: Api.emulator-running ? Tok.bad : Tok.ok; }
         VerticalLayout {
             horizontal-stretch: 1;
@@ -229,16 +222,12 @@ component WriteDialog inherits Modal {
     }
     VerticalLayout {
         CheckBox { text: @tr("Take a snapshot first (recommended)"); checked <=> root.snapshot; }
-        VerticalLayout {
-            padding-top: 2px;
-            padding-left: 28px;
-            Muted { text: @tr("You can restore it any time from Snapshots in the sidebar."); }
-        }
         Reveal {
             shown: Api.derived-count > 0;
             gap: Tok.gap;
             HorizontalLayout {
-                spacing: 10px;
+                padding-left: 5px;
+                spacing: 17px;
                 Dot { level: Confidence.derived; y: 6px; }
                 Text {
                     text: root.snapshot
@@ -256,7 +245,8 @@ component WriteDialog inherits Modal {
             shown: Api.warn-count > 0;
             gap: Tok.gap;
             HorizontalLayout {
-                spacing: 10px;
+                padding-left: 5px;
+                spacing: 17px;
                 Dot { level: Confidence.unresolved; y: 6px; background: Tok.bad; }
                 Text {
                     text: @tr("{n} value the game cannot produce is written as it is." | "{n} values the game cannot produce are written as they are." % Api.warn-count) + " " + Api.warn-why;
@@ -268,37 +258,40 @@ component WriteDialog inherits Modal {
             }
         }
     }
-    SectionTitle { text: @tr("Files"); font-size: Tok.small; color: Tok.muted; }
     VerticalLayout {
         HorizontalLayout {
-            spacing: Tok.tight;
-            Text {
-                text: Api.write-targets.length == 1 ? @tr("The data goes into the save file.") : @tr("The same data goes into all {n} save file." | "The same data goes into all {n} save files." % Api.write-targets.length);
-                horizontal-stretch: 1;
-                wrap: word-wrap;
+            alignment: start;
+            spacing: 4px;
+            TextLink {
+                text: root.paths ? @tr("Hide paths") : @tr("Show paths");
+                font-weight: 400;
+                y: (parent.height - self.height) / 2;
+                clicked => { root.paths = !root.paths; }
             }
-            HorizontalLayout {
-                spacing: 4px;
-                TextLink {
-                    text: root.paths ? @tr("Hide paths") : @tr("Show paths");
-                    font-weight: 400;
-                    y: (parent.height - self.height) / 2;
-                    clicked => { root.paths = !root.paths; }
-                }
-                Chevron { dir: root.paths ? "up" : "down"; y: (parent.height - self.height) / 2; stroke: Tok.accent-text; }
-            }
+            Chevron { dir: root.paths ? "up" : "down"; y: (parent.height - self.height) / 2; stroke: Tok.accent-text; }
         }
         Reveal {
             shown: root.paths;
             gap: Tok.gap;
             spacing: 2px;
-            Muted { text: @tr("The emulator keeps two copies of the save, each with a backup; every one gets the same bytes and keeps its own header."); }
             for t in Api.write-targets: Text { text: t; font-size: Tok.small; color: Tok.muted; font-family: "monospace"; overflow: elide; }
         }
     }
     HorizontalLayout {
-        alignment: end;
+        padding-top: 8px;
         spacing: Tok.tight;
+        VerticalLayout {
+            alignment: center;
+            TextLink {
+                text: @tr("Back to Review");
+                font-weight: 400;
+                clicked => {
+                    Api.write-open = false;
+                    Api.review-open = true;
+                }
+            }
+        }
+        Rectangle { horizontal-stretch: 1; }
         Button { text: @tr("Cancel"); clicked => { Api.write-open = false; } }
         Button {
             text: root.snapshot ? @tr("Snapshot and write") : @tr("Write without snapshot");
@@ -325,12 +318,11 @@ component SnapshotsDialog inherits Modal {
         Reveal {
             shown: Api.restore-ask == "";
             spacing: Tok.gap;
-            Text { text: @tr("Snapshots"); font-size: 20px; font-weight: 600; }
-            Muted { text: @tr("A copy of the whole save folder, taken before each write and before each restore."); }
+            DialogTitle { title: @tr("Snapshots"); }
             VerticalLayout {
                 Reveal {
                     shown: Api.snapshots.length == 0;
-                    EmptyState { text: @tr("No snapshots of this save yet. Write takes one first unless you untick it."); }
+                    EmptyState { text: @tr("No snapshots of this save yet."); }
                 }
                 if Api.snapshots.length > 0: Rectangle {
                     border-radius: Tok.radius;
@@ -375,16 +367,17 @@ component SnapshotsDialog inherits Modal {
                 }
             }
             HorizontalLayout {
+                padding-top: 8px;
                 spacing: Tok.tight;
-                Text { text: Api.snapshot-dir; color: Tok.muted; font-size: Tok.small; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
                 Button { text: @tr("Open folder"); clicked => { Api.open-snapshots(); } }
+                Rectangle { horizontal-stretch: 1; }
                 Button { text: @tr("Close"); clicked => { Api.snapshots-open = false; } }
             }
         }
         Reveal {
             shown: Api.restore-ask != "";
             spacing: Tok.gap;
-            Text { text: @tr("Restore the save from {}?", Api.restore-when); font-size: 20px; font-weight: 600; wrap: word-wrap; }
+            DialogTitle { title: @tr("Restore the save from {}?", Api.restore-when); }
             VerticalLayout {
                 Muted { text: @tr("Every save file goes back to that copy. The save as it is now is snapshotted first, so you can undo this from Snapshots."); }
                 Reveal {
@@ -425,8 +418,7 @@ component SnapshotsDialog inherits Modal {
 component TalismanTextDialog inherits Modal {
     card-width: 560px;
     dismiss => { Api.talisman-text-open = false; }
-    Text { text: @tr("Talismans as text"); font-size: 20px; font-weight: 600; }
-    Muted { text: @tr("One talisman a line: slots, skill, points, second skill, points, with the game's English skill names. The charm list of Athena's Armor Set Search reads it as it is. Paste talismans here to add them to the box."); }
+    DialogTitle { title: @tr("Talismans as text"); subtitle: @tr("One talisman a line: slots, skill, points, second skill, points, with the game's English skill names."); }
     edit := TextEdit {
         height: 220px;
         text: Api.talisman-text;
@@ -453,14 +445,13 @@ component TalismanTextDialog inherits Modal {
 component DiffDialog inherits Modal {
     card-width: 760px;
     dismiss => { Api.diff-title = ""; }
-    Text { text: Api.diff-title; font-size: 20px; font-weight: 600; }
+    DialogTitle { title: Api.diff-title; subtitle: Api.diff-sub; }
     HorizontalLayout {
         spacing: Tok.tight;
         Text { text: @tr("Compared with"); vertical-alignment: center; }
         Picker { width: 280px; model: Api.diff-others; value: Api.diff-other; picked(i) => { Api.compare(Api.diff-dir, i - 1); } }
         Rectangle { horizontal-stretch: 1; }
     }
-    Muted { text: Api.diff-sub; }
     VerticalLayout {
         Reveal {
             shown: Api.diff-rows.length == 0;
@@ -503,7 +494,7 @@ component DiffDialog inherits Modal {
 component MhxxDialog inherits Modal {
     card-width: 560px;
     dismiss => { Api.mhxx-title = ""; }
-    Text { text: Api.mhxx-title; font-size: 20px; font-weight: 600; wrap: word-wrap; }
+    DialogTitle { title: Api.mhxx-title; }
     Rectangle {
         border-radius: Tok.radius;
         border-width: 1px;
@@ -532,7 +523,6 @@ component MhxxDialog inherits Modal {
             }
         }
     }
-    Muted { text: Api.mhxx-export ? @tr("The MHXX save you picked stays as it is: the result is saved as a new file.") : @tr("The character is staged like any import: it shows in Review and goes into the save with Write."); }
     HorizontalLayout {
         alignment: end;
         Button { text: @tr("Cancel"); clicked => { Api.mhxx-title = ""; } }
@@ -552,8 +542,7 @@ component CharactersDialog inherits Modal {
         Api.slots[1].used ? "2 · " + Api.slots[1].name : @tr("{} · empty", 2),
         Api.slots[2].used ? "3 · " + Api.slots[2].name : @tr("{} · empty", 3),
     ];
-    Text { text: @tr("Characters"); font-size: 20px; font-weight: 600; }
-    Muted { text: @tr("Copy, swap, delete, export or import whole characters. Each change is staged: it shows in Review and goes into the save with Write."); }
+    DialogTitle { title: @tr("Characters"); }
     Rectangle {
         border-radius: Tok.radius;
         border-width: 1px;
@@ -608,6 +597,13 @@ component CharactersDialog inherits Modal {
         spacing: Tok.tight;
         Text { text: @tr("MHXX"); vertical-alignment: center; }
         Picker { width: 160px; model: root.labels; value: root.xx; picked(i) => { root.xx = i; } }
+        // an MHXX character has not been checked in game yet
+        ConfidenceTag { level: Confidence.derived; info: false; }
+        InfoTip {
+            y: (parent.height - self.height) / 2;
+            tint: Tok.warn;
+            text: @tr("Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character. Derived: not checked in game yet.");
+        }
         Rectangle { horizontal-stretch: 1; }
         Button {
             text: @tr("Export to an MHXX save…");
@@ -615,8 +611,6 @@ component CharactersDialog inherits Modal {
             clicked => { Api.mhxx-export-start(root.xx); }
         }
     }
-    Muted { text: @tr("Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character."); }
-    Muted { text: @tr("An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."); }
     HorizontalLayout {
         alignment: end;
         Button { text: @tr("Close"); clicked => { Api.characters-open = false; } }
@@ -664,7 +658,7 @@ component SettingCheck inherits VerticalLayout {
         toggled => { root.toggled(self.checked); }
     }
     if root.hint != "": HorizontalLayout {
-        padding-left: 28px;
+        padding-left: 30px;
         Muted { text: root.hint; }
     }
 }
@@ -728,15 +722,18 @@ component VersionTag inherits Rectangle {
 // What changed between two versions: each release, then its changes.
 component ChangeList inherits VerticalLayout {
     in property <[ChangeLine]> lines;
-    spacing: 3px;
-    // each line straight in the layout: a wrapped Text nested in a row is given the
-    // height of one line
-    for l in root.lines: Text {
-        text: l.head ? l.text : "•  " + l.text;
-        wrap: word-wrap;
-        font-size: Tok.small;
-        font-weight: l.head ? 600 : 400;
-        color: l.head ? Tok.muted : Palette.foreground;
+    spacing: 6px;
+    // the bullet hangs: a wrapped line starts under the text, not under the bullet
+    for l in root.lines: HorizontalLayout {
+        if !l.head: Text { text: "•"; width: 20px; font-size: Tok.small; horizontal-alignment: center; }
+        Text {
+            text: l.text;
+            horizontal-stretch: 1;
+            wrap: word-wrap;
+            font-size: Tok.small;
+            font-weight: l.head ? 600 : 400;
+            color: l.head ? Tok.muted : Palette.foreground;
+        }
     }
 }
 
@@ -766,7 +763,6 @@ component VersionList inherits Rectangle {
         height: parent.height;
         for r[i] in Api.versions: ListRow {
             two-line: false;
-            height: 36px;
             selected: i == Api.version-sel;
             accessible-label: r.version;
             clicked => { Api.pick-version(i); }
@@ -774,7 +770,7 @@ component VersionList inherits Rectangle {
                 padding-left: 12px;
                 padding-right: 10px;
                 spacing: 8px;
-                Text { text: r.version; font-weight: 600; min-width: 40px; vertical-alignment: center; }
+                Text { text: r.version; font-weight: 600; min-width: 48px; vertical-alignment: center; }
                 Muted { text: r.date + " · " + r.size; wrap: no-wrap; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
                 if r.current: VerticalLayout { alignment: center; VersionTag { text: @tr("current"); } }
                 if r.latest && !r.current: VerticalLayout { alignment: center; VersionTag { text: @tr("latest"); } }
@@ -800,7 +796,6 @@ component VersionDetails inherits VerticalLayout {
             clicked => { Api.install-version(root.i); }
         }
     }
-    if root.i >= 0 && root.v.current: Muted { text: @tr("This is the version you are running."); }
     if root.i >= 0 && !root.v.current && !root.v.installable: Muted {
         text: @tr("Only the AppImage and the Windows .exe replace themselves: download this version from the release page.");
     }
@@ -832,7 +827,7 @@ component SettingsDialog inherits Modal {
     card-width: 920px;
     // the rail and the pane, from the window (the pane's own width would loop)
     property <length> rail-w: Win.width < 1000px ? 170px : 210px;
-    property <length> pane-w: min(920px, Win.width - 32px) - 40px - root.rail-w - 2 * Tok.pad - 1px;
+    property <length> pane-w: min(920px, Win.width - 32px) - 48px - root.rail-w - 2 * Tok.pad - 1px;
     dismiss => { Api.settings-open = false; }
     init => { Api.settings-section-shown(); }
     function show(i: int) {
@@ -841,15 +836,16 @@ component SettingsDialog inherits Modal {
         pane.content-y = 0;
         Api.settings-section-shown();
     }
-    Text { text: @tr("Settings"); font-size: 20px; font-weight: 600; }
+    DialogTitle { title: @tr("Settings"); }
     HorizontalLayout {
-        height: min(560px, Win.height - 170px);
+        height: min(560px, Win.height - 180px);
         spacing: Tok.pad;
         VerticalLayout {
             width: root.rail-w;
             spacing: 2px;
             alignment: start;
             for t[i] in root.sections: NavButton {
+                height: 32px;
                 text: t;
                 active: i == root.section;
                 focus-seq: root.focus-seq;
@@ -865,7 +861,6 @@ component SettingsDialog inherits Modal {
         pane := Flickable {
             content-height: body.preferred-height;
             body := VerticalLayout {
-                padding-right: 12px;
                 spacing: Tok.gap;
                 SectionTitle { text: root.sections[root.section]; }
                 // Appearance
@@ -897,7 +892,7 @@ component SettingsDialog inherits Modal {
                             toggled => { Api.set-setting("matugen", self.checked ? 1 : 0); }
                         }
                         if s.matugen && s.matugen-hint != "": HorizontalLayout {
-                            padding-left: 28px;
+                            padding-left: 30px;
                             spacing: Tok.tight;
                             Muted { text: s.matugen-hint; horizontal-stretch: 1; }
                             if !Api.colors-on: VerticalLayout {
@@ -909,8 +904,9 @@ component SettingsDialog inherits Modal {
                             }
                         }
                         if s.matugen && !Api.colors-on && root.matugen-setup: VerticalLayout {
-                            padding-left: 28px;
+                            padding-left: 30px;
                             spacing: Tok.tight;
+                            Muted { text: @tr("Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):"); }
                             snippet := CopyBox { text: s.matugen-snippet; }
                             HorizontalLayout {
                                 alignment: end;
@@ -936,7 +932,6 @@ component SettingsDialog inherits Modal {
                     }
                     SettingRow {
                         title: @tr("Start on");
-                        hint: @tr("The page shown when a save opens");
                         Picker {
                             width: 220px;
                             model: [@tr("Overview"), @tr("The last page used")];
@@ -946,7 +941,6 @@ component SettingsDialog inherits Modal {
                     }
                     SettingCheck {
                         text: @tr("Animations");
-                        hint: @tr("Page switches, cards moving to their new place, slides and fades.");
                         checked: s.animations;
                         toggled(on) => { Api.set-setting("animations", on ? 1 : 0); }
                     }
@@ -966,7 +960,6 @@ component SettingsDialog inherits Modal {
                     }
                     SettingRow {
                         title: @tr("Save folders");
-                        hint: @tr("Searched for saves besides the folders found on their own (Ryujinx, the yuzu family): portable installs or any other folder.");
                         Button { text: @tr("Add folder…"); clicked => { Api.add-save-folder(); } }
                     }
                     for f[i] in s.folders: RemovableRow {
@@ -1000,7 +993,6 @@ component SettingsDialog inherits Modal {
                     }
                     SettingCheck {
                         text: @tr("Take a snapshot when a save opens");
-                        hint: @tr("Once per save and day: the save as it was before the day's changes is always kept.");
                         checked: s.snapshot-on-open;
                         toggled(on) => { Api.set-setting("snapshot-on-open", on ? 1 : 0); }
                     }
@@ -1008,7 +1000,7 @@ component SettingsDialog inherits Modal {
                 // Emulator check
                 if root.section == 3: VerticalLayout {
                     spacing: Tok.gap;
-                    Muted { text: @tr("Write and Restore wait while an emulator runs, since it overwrites the save when it exits. Always checked: {}.", s.builtin); }
+                    Muted { text: @tr("Always checked: {}.", s.builtin); }
                     HorizontalLayout {
                         spacing: Tok.tight;
                         LineEdit {
@@ -1036,7 +1028,6 @@ component SettingsDialog inherits Modal {
                 // Safety
                 if root.section == 4: SettingCheck {
                     text: @tr("Confirmed changes only");
-                    hint: @tr("Changes tagged Derived (worked out from the game's code, not yet checked in game) are refused. Changes already in Review stay.");
                     checked: s.confirmed-only;
                     toggled(on) => { Api.set-setting("confirmed-only", on ? 1 : 0); }
                 }
@@ -1058,19 +1049,16 @@ component SettingsDialog inherits Modal {
                     }
                     SettingCheck {
                         text: @tr("Check for a new version on start");
-                        hint: @tr("Asks GitHub for the latest release. Nothing is downloaded until you choose to update.");
                         checked: s.check-updates;
                         toggled(on) => { Api.set-setting("check-updates", on ? 1 : 0); }
                     }
                     SettingCheck {
                         text: @tr("Show what changed after an update");
-                        hint: @tr("Once, on the first start of a new version: the changes since the version before, from GitHub.");
                         checked: s.show-changes;
                         toggled(on) => { Api.set-setting("show-changes", on ? 1 : 0); }
                     }
                     Hairline { }
                     Text { text: @tr("Other versions"); font-weight: 600; }
-                    Muted { text: @tr("Go back to an older release, or forward again. Downloaded from GitHub and checked like an update."); }
                     if Api.versions-status != "": HorizontalLayout {
                         spacing: Tok.tight;
                         Muted { text: Api.versions-status; vertical-alignment: center; horizontal-stretch: 1; }
@@ -1078,7 +1066,7 @@ component SettingsDialog inherits Modal {
                     }
                     if Api.versions.length > 0 && root.pane-w >= 600px: HorizontalLayout {
                         spacing: Tok.pad;
-                        VersionList { width: 280px; height: 300px; }
+                        VersionList { width: 288px; height: 288px; }
                         VersionDetails { }
                     }
                     if Api.versions.length > 0 && root.pane-w < 600px: VerticalLayout {
@@ -1107,13 +1095,12 @@ component SettingsDialog inherits Modal {
                     }
                     SettingRow {
                         title: @tr("System info");
-                        hint: @tr("For a bug report: version, system, drawing, size and language.");
                         Button { text: @tr("Copy"); clicked => { info.copy(); } }
                     }
                     info := CopyBox { text: s.system-info; }
                     SettingRow {
                         title: @tr("Reset settings");
-                        hint: root.confirm-reset ? @tr("Every setting goes back to its default, recent saves, save folders and emulators included.") : @tr("Every setting back to its default");
+                        hint: root.confirm-reset ? @tr("Every setting goes back to its default, recent saves, save folders and emulators included.") : "";
                         if !root.confirm-reset: Button { text: @tr("Reset…"); clicked => { root.confirm-reset = true; } }
                         if root.confirm-reset: Button { text: @tr("Cancel"); clicked => { root.confirm-reset = false; } }
                         if root.confirm-reset: Button {
@@ -1131,7 +1118,7 @@ component SettingsDialog inherits Modal {
     }
     HorizontalLayout {
         alignment: end;
-        Button { text: @tr("Close"); primary: true; clicked => { Api.settings-open = false; } }
+        Button { text: @tr("Close"); clicked => { Api.settings-open = false; } }
     }
 }
 
@@ -1139,7 +1126,7 @@ component SettingsDialog inherits Modal {
 component NewsDialog inherits Modal {
     card-width: 560px;
     dismiss => { Api.news-title = ""; }
-    Text { text: Api.news-title; font-size: 20px; font-weight: 600; wrap: word-wrap; }
+    DialogTitle { title: Api.news-title; }
     Flickable {
         height: min(news.preferred-height, Win.height - 220px);
         content-height: news.preferred-height;
@@ -1149,7 +1136,7 @@ component NewsDialog inherits Modal {
         alignment: end;
         spacing: Tok.tight;
         Button { text: @tr("Release notes"); clicked => { Api.news-page(); } }
-        Button { text: @tr("Close"); primary: true; clicked => { Api.news-title = ""; } }
+        Button { text: @tr("Close"); clicked => { Api.news-title = ""; } }
     }
 }
 
@@ -1300,33 +1287,45 @@ export component AppWindow inherits Window {
             VerticalLayout {
                 padding: 10px;
                 spacing: 2px;
-                Text { text: @tr("MHGU Save Editor"); font-size: 15px; font-weight: 700; height: 36px; vertical-alignment: center; x: 10px; }
+                // the title and the text below start where the pages' names do
+                HorizontalLayout {
+                    padding-left: 14px;
+                    height: 36px;
+                    Text { text: @tr("MHGU Save Editor"); font-size: 15px; font-weight: 700; vertical-alignment: center; }
+                }
                 if Api.loaded: VerticalLayout {
-                    spacing: 6px;
-                    padding-bottom: 8px;
                     Picker {
                         model: [Api.slots[0].used ? "1 · " + Api.slots[0].name : @tr("{} · empty", 1), Api.slots[1].used ? "2 · " + Api.slots[1].name : @tr("{} · empty", 2), Api.slots[2].used ? "3 · " + Api.slots[2].name : @tr("{} · empty", 3)];
                         value: Api.slot;
                         picked(i) => { Api.select-slot(i); }
                     }
-                    Muted { text: Api.slots[Api.slot].used ? @tr("HR {} · {}", Api.slots[Api.slot].hr, Api.slots[Api.slot].playtime) : @tr("No character in this slot"); x: 6px; }
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        height: 28px;
+                        Muted { text: Api.slots[Api.slot].used ? @tr("HR {} · {}", Api.slots[Api.slot].hr, Api.slots[Api.slot].playtime) : @tr("No character in this slot"); vertical-alignment: center; }
+                    }
                 }
-                for id[i] in root.nav-ids: NavButton {
-                    text: root.nav-titles[i];
-                    count: Api.page-counts[i];
-                    active: Api.page == id;
-                    enabled: Api.loaded && Api.slots[Api.slot].used;
-                    clicked => { Api.page = id; }
-                    focus-seq: root.nav-focus-seq;
-                    focus-me: i == root.nav-focus;
-                    // as in a list: the arrows open the page they move to
-                    arrow(d) => {
-                        root.nav-focus = clamp(i + d, 0, root.nav-ids.length - 1);
-                        root.nav-focus-seq += 1;
-                        Api.page = root.nav-ids[root.nav-focus];
+                for id[i] in root.nav-ids: VerticalLayout {
+                    // the pages that edit, then the two that only show
+                    if id == "database": NavLine { }
+                    NavButton {
+                        text: root.nav-titles[i];
+                        count: Api.page-counts[i];
+                        active: Api.page == id;
+                        enabled: Api.loaded && Api.slots[Api.slot].used;
+                        clicked => { Api.page = id; }
+                        focus-seq: root.nav-focus-seq;
+                        focus-me: i == root.nav-focus;
+                        // as in a list: the arrows open the page they move to
+                        arrow(d) => {
+                            root.nav-focus = clamp(i + d, 0, root.nav-ids.length - 1);
+                            root.nav-focus-seq += 1;
+                            Api.page = root.nav-ids[root.nav-focus];
+                        }
                     }
                 }
                 Rectangle { vertical-stretch: 1; }
+                NavLine { }
                 NavButton {
                     text: @tr("Fix save…");
                     count: Api.fix-count;
@@ -1334,7 +1333,6 @@ export component AppWindow inherits Window {
                     enabled: Api.loaded;
                     clicked => { Api.fix-show(); }
                 }
-                Rectangle { vertical-stretch: 1; }
                 NavButton {
                     text: @tr("Characters…");
                     enabled: Api.loaded;
@@ -1353,8 +1351,12 @@ export component AppWindow inherits Window {
                     // beside the sidebar, its bottom level with the button's
                     clicked => { open-menu.show-at(side + 6px, self.absolute-position.y + self.height, true); }
                 }
-                NavButton { text: @tr("Settings…"); clicked => { Api.settings-open = true; } }
-                NavButton { text: @tr("About"); clicked => { root.about-open = true; } }
+                NavLine { }
+                HorizontalLayout {
+                    spacing: 2px;
+                    NavButton { text: @tr("Settings…"); horizontal-stretch: 1; clicked => { Api.settings-open = true; } }
+                    NavButton { text: @tr("About"); horizontal-stretch: 0; clicked => { root.about-open = true; } }
+                }
             }
         }
         Rectangle {
@@ -1368,7 +1370,7 @@ export component AppWindow inherits Window {
                 visible: Api.loaded;
                 HorizontalLayout {
                     padding-left: Tok.margin;
-                    padding-right: 14px;
+                    padding-right: Tok.margin;
                     spacing: 10px;
                     // the path shortened from the start; a click shows all of it (K2)
                     Rectangle {
@@ -1436,7 +1438,7 @@ export component AppWindow inherits Window {
                         horizontal-stretch: 0;
                         Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: Tok.accent; y: (parent.height - self.height) / 2; }
                         Text {
-                            text: @tr("{} value not written yet" | "{} values not written yet" % Api.value-count, Fmt.num(Api.value-count));
+                            text: @tr("Not written yet");
                             color: Tok.accent-text;
                             font-size: Tok.small;
                             vertical-alignment: center;
@@ -1517,27 +1519,17 @@ export component AppWindow inherits Window {
                 Api.update-closed();
             }
         }
-        Text {
-            text: state == "ready" ? @tr("Version {} is installed", Api.update.version) : Api.update.older ? @tr("Go back to {}?", Api.update.version) : @tr("Version {} is available", Api.update.version);
-            wrap: word-wrap;
-            font-size: 20px;
-            font-weight: 600;
-        }
         VerticalLayout {
-            Muted { text: Api.update.body; }
+            DialogTitle {
+                title: state == "ready" ? @tr("Version {} is installed", Api.update.version) : Api.update.older ? @tr("Go back to {}?", Api.update.version) : @tr("Version {} is available", Api.update.version);
+                subtitle: Api.update.body;
+            }
             Reveal {
                 shown: Api.update.older && Api.update.updates-itself && Api.update.can-install && (state == "available" || state == "failed");
                 gap: Tok.gap;
-                VerticalLayout {
-                    spacing: 2px;
-                    CheckBox {
-                        text: @tr("Stop offering newer versions on start");
-                        checked <=> Api.rollback-stop-checks;
-                    }
-                    HorizontalLayout {
-                        padding-left: 28px;
-                        Muted { text: @tr("Turns off “Check for a new version on start”, so {} does not ask to update right away.", Api.update.version); }
-                    }
+                CheckBox {
+                    text: @tr("Stop offering newer versions on start");
+                    checked <=> Api.rollback-stop-checks;
                 }
             }
             Reveal {
@@ -1583,9 +1575,9 @@ export component AppWindow inherits Window {
     if Api.quit-open: Modal {
         card-width: 460px;
         dismiss => { Api.quit-open = false; }
-        Text { text: @tr("Quit without writing?"); font-size: 20px; font-weight: 600; }
-        Muted {
-            text: @tr("{n} change ({}) is not written to the save and will be lost." | "{n} changes ({}) are not written to the save and will be lost." % Api.change-count, @tr("{} value" | "{} values" % Api.value-count, Fmt.num(Api.value-count)));
+        DialogTitle {
+            title: @tr("Quit without writing?");
+            subtitle: @tr("{n} change ({}) is not written to the save and will be lost." | "{n} changes ({}) are not written to the save and will be lost." % Api.change-count, @tr("{} value" | "{} values" % Api.value-count, Fmt.num(Api.value-count)));
         }
         HorizontalLayout {
             alignment: end;
@@ -1606,9 +1598,9 @@ export component AppWindow inherits Window {
     if Api.open-ask != "": Modal {
         card-width: 460px;
         dismiss => { Api.open-ask = ""; }
-        Text { text: @tr("Open another save without writing?"); font-size: 20px; font-weight: 600; }
-        Muted {
-            text: @tr("{n} change ({}) is not written to the save and will be lost." | "{n} changes ({}) are not written to the save and will be lost." % Api.change-count, @tr("{} value" | "{} values" % Api.value-count, Fmt.num(Api.value-count)));
+        DialogTitle {
+            title: @tr("Open another save without writing?");
+            subtitle: @tr("{n} change ({}) is not written to the save and will be lost." | "{n} changes ({}) are not written to the save and will be lost." % Api.change-count, @tr("{} value" | "{} values" % Api.value-count, Fmt.num(Api.value-count)));
         }
         HorizontalLayout {
             alignment: end;
@@ -1629,8 +1621,7 @@ export component AppWindow inherits Window {
     if root.about-open: Modal {
         card-width: 440px;
         dismiss => { root.about-open = false; }
-        Text { text: @tr("MHGU Save Editor"); font-size: 20px; font-weight: 600; }
-        Muted { text: Api.build-info; }
+        DialogTitle { title: @tr("MHGU Save Editor"); subtitle: Api.build-info; }
         Muted { text: @tr("Built on the save format notes of the MHGU-Save-editor project (github.com/Scrimas/MHGU-Save-editor). Monster Hunter and its assets are © CAPCOM; this is an unofficial fan tool."); }
         // the notices GPL section 5(d) asks an interactive program to show
         Muted { text: @tr("Copyright © 2026 Scrimas. Free software under the GNU General Public License, version 3 or later, with ABSOLUTELY NO WARRANTY."); }

@@ -1,5 +1,5 @@
 import { ListView, Palette } from "std-widgets.slint";
-import { Api, Tabs, Tok, Card, Muted, PageHeader, TabBar, WasLine, EmptyState, Hairline, ConfidenceTag, Confidence, KeyActivate, FocusRing } from "../common.slint";
+import { Api, Tabs, Tok, Card, Muted, PageHeader, TabBar, WasLine, EmptyState, Hairline, KeyActivate, FocusRing } from "../common.slint";
 
 // A quiet row action: icon and label in the muted colour, outlined, taking its tint
 // (red to remove, the accent to move) only under the pointer or the keyboard.
@@ -101,18 +101,14 @@ export component CardsPage inherits Rectangle {
         PageHeader {
             title: @tr("Guild Cards");
             subtitle: Api.cards-summary;
+            keep-line: true;
+            // removing an inbox card and unblocking (the Switch game opens neither list
+            // offline); the Card List is Confirmed, the Hunters for Hire read-only
+            derived: Api.card-tab == 1 || Api.card-tab == 3;
             staged: Api.page-counts[10];
         }
         TabBar { tabs: Api.card-tabs; current: Api.card-tab; select(i) => { Tabs.select("cards", i); } }
-        if root.editable: HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            height: 20px;
-            // removing an inbox card and unblocking are Derived (the Switch game opens neither
-            // list offline); the Card List is Confirmed, the Hunters for Hire read-only
-            if Api.card-tab == 1 || Api.card-tab == 3: ConfidenceTag { level: Confidence.derived; }
-            if Api.was-cards != "": WasLine { was: Api.was-cards; key: Api.was-cards-key; }
-        }
+        if root.editable && Api.was-cards != "": WasLine { was: Api.was-cards; key: Api.was-cards-key; }
         HorizontalLayout {
             vertical-stretch: 1;
             alignment: start;

@@ -1,7 +1,7 @@
 import { ListView, CheckBox, Button, Palette, LineEdit, ScrollView } from "std-widgets.slint";
 import {
-    Api, Tabs, Tok, Card, Muted, Chip, QuestRow, PageHeader, TabBar, ColHead, InfoTip, Hairline, EmptyState, ListRow, SearchField, TextLink,
-    ConfidenceTag, Confidence, NumberBox, StagedBar, WasLine, Picker,
+    Api, Tabs, Tok, Card, Muted, Chip, QuestRow, PageHeader, TabBar, ColHead, Hairline, EmptyState, ListRow, SearchField, TextLink, RowLink,
+    NumberBox, StagedBar, WasLine, Picker,
 } from "../common.slint";
 
 component QuestLine inherits ListRow {
@@ -9,55 +9,44 @@ component QuestLine inherits ListRow {
     height: q.header ? 46px : 48px;
     staged: !q.header && q.changed;
     flash: !q.header && Api.highlight != "" && Api.highlight == "quest:" + q.index;
-    if q.header: HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 12px;
-        spacing: Tok.tight;
-        Text { text: q.name; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-        // a group action, in the group header (C2); "Mark 1★ cleared", not "Clear" (04.2)
-        if q.action != "": Button { y: 7px; height: 32px; text: q.action; clicked => { Api.quest-bulk(q.group); } }
-    }
-    if !q.header: HorizontalLayout {
+    HorizontalLayout {
         padding-left: 14px;
         padding-right: 12px;
         spacing: 10px;
-        Rectangle {
-            // as wide as the header's longest translation ("Abgeschlossen")
-            width: 100px;
-            CheckBox {
-                x: 0;
-                checked: q.cleared;
-                accessible-label: @tr("Cleared: {}", q.name);
-                toggled => { Api.set-quest(q.index, "cleared", self.checked); }
-            }
+        HorizontalLayout {
+            width: 90px;
+            alignment: start;
+            if q.header: Text { text: q.count; color: Tok.muted; font-size: Tok.small; vertical-alignment: center; }
+            if !q.header: CheckBox { checked: q.cleared; accessible-label: @tr("Cleared: {}", q.name); toggled => { Api.set-quest(q.index, "cleared", self.checked); } }
         }
+        Text { text: q.header ? "" : q.id; width: 52px; color: Tok.muted; font-size: Tok.small; vertical-alignment: center; horizontal-alignment: right; }
         VerticalLayout {
+            padding-left: 10px;
             alignment: center;
             horizontal-stretch: 1;
-            Text { text: q.prowler ? @tr("{}  (Prowler)", q.name) : q.name; overflow: elide; }
-            HorizontalLayout {
+            Text { text: q.prowler ? @tr("{}  (Prowler)", q.name) : q.name; font-weight: q.header ? 600 : 400; overflow: elide; }
+            // only a changed quest and one not on the board yet have a second line
+            if q.was != "" || q.sub != "": HorizontalLayout {
                 spacing: 6px;
                 if q.was != "": Text { text: @tr("was {}", q.was); color: Tok.accent-text; font-size: Tok.small; }
                 Text { text: q.sub; color: q.locked ? Tok.bad : Tok.muted; font-size: Tok.small; overflow: elide; horizontal-stretch: 1; }
             }
         }
-        Rectangle {
+        // a group action, in the group header (C2); "Mark 1★ cleared", not "Clear" (04.2)
+        if q.header && q.action != "": Button { y: 7px; height: 32px; text: q.action; clicked => { Api.quest-bulk(q.group); } }
+        if !q.header: HorizontalLayout {
             width: 80px;
-            CheckBox { x: 0; checked: q.seen; accessible-label: @tr("Seen: {}", q.name); toggled => { Api.set-quest(q.index, "seen", self.checked); } }
+            alignment: center;
+            CheckBox { checked: q.seen; accessible-label: @tr("Seen: {}", q.name); toggled => { Api.set-quest(q.index, "seen", self.checked); } }
         }
-        Rectangle {
-            // as wide as the header's longest translation ("Fehlgeschlagen")
-            width: 110px;
-            CheckBox { x: 0; checked: q.failed; accessible-label: @tr("Failed: {}", q.name); toggled => { Api.set-quest(q.index, "failed", self.checked); } }
+        if !q.header: HorizontalLayout {
+            width: 90px;
+            alignment: center;
+            CheckBox { checked: q.failed; accessible-label: @tr("Failed: {}", q.name); toggled => { Api.set-quest(q.index, "failed", self.checked); } }
         }
-        Rectangle {
-            width: 64px;
-            TextLink {
-                x: 0;
-                y: (parent.height - self.height) / 2;
-                text: @tr("Database");
-                clicked => { Api.open-db("quest", q.index); }
-            }
+        if !q.header: Rectangle {
+            width: 98px;
+            RowLink { clicked => { Api.open-db("quest", q.index); } }
         }
     }
 }
@@ -65,10 +54,9 @@ component QuestLine inherits ListRow {
 // The history log tab: the Guild Card's last ten records, newest first, read only.
 component HistoryLog inherits Card {
     VerticalLayout {
-        padding: Tok.pad;
-        padding-left: 22px;
+        padding: 20px;
+        padding-top: Tok.tight;
         spacing: 8px;
-        Text { text: @tr("The last ten records of your Guild Card, newest first, as the game wrote them. Read only."); color: Tok.muted; font-size: Tok.small; wrap: word-wrap; }
         HorizontalLayout {
             height: 28px;
             alignment: start;
@@ -98,14 +86,9 @@ component HistoryLog inherits Card {
 // The Arena records tab: the best time and set per Arena quest.
 component ArenaRecords inherits Card {
     VerticalLayout {
-        padding: Tok.pad;
-        padding-left: 22px;
+        padding: 20px;
+        padding-top: Tok.tight;
         spacing: 8px;
-        HorizontalLayout {
-            spacing: Tok.gap;
-            alignment: start;
-            Text { text: @tr("Your best time per Arena quest, as a solo clear with the set picked. The rank follows the time; the Arena Counter's best time follows yours.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; wrap: word-wrap; }
-        }
         HorizontalLayout {
             height: 28px;
             alignment: start;
@@ -167,6 +150,7 @@ export component QuestsPage inherits Rectangle {
         PageHeader {
             title: @tr("Quests");
             subtitle: Api.quest-summary;
+            keep-line: true;
             staged: Api.page-counts[5];
         }
         TabBar { tabs: Api.quest-tabs; current: Api.quest-tab; select(i) => { Tabs.select("quests", i); } }
@@ -214,20 +198,16 @@ export component QuestsPage inherits Rectangle {
                             padding-left: 14px;
                             padding-right: 12px;
                             spacing: 10px;
-                            ColHead { text: @tr("Cleared"); width: 100px; }
+                            ColHead { text: @tr("Cleared"); width: 90px; }
+                            ColHead { text: @tr("No."); width: 52px; horizontal-alignment: right; }
                             HorizontalLayout {
+                                padding-left: 10px;
                                 horizontal-stretch: 1;
-                                spacing: 6px;
-                                alignment: start;
                                 ColHead { text: @tr("Quest"); }
-                                InfoTip {
-                                    y: 9px;
-                                    text: @tr("A red line means the quest is not on the board yet and says what unlocks it. Clearing a quest also marks it seen and completes its quest sets, as the game does.");
-                                }
                             }
-                            ColHead { text: @tr("Seen"); width: 80px; }
-                            ColHead { text: @tr("Failed"); width: 110px; }
-                            Rectangle { width: 64px; }
+                            ColHead { text: @tr("Seen"); width: 80px; horizontal-alignment: center; }
+                            ColHead { text: @tr("Failed"); width: 90px; horizontal-alignment: center; }
+                            ColHead { text: @tr("Database"); width: 98px; horizontal-alignment: center; }
                         }
                         Hairline { y: parent.height - 1px; width: parent.width; }
                     }

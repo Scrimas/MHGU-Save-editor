@@ -434,13 +434,12 @@ fn review(ui: &AppWindow, st: &State) {
     }
     api.set_changes(model(rows));
     // Write dialog: changes first, then the checks, then the files (02.3)
-    let n_values = staged.len();
     let mut chars: Vec<usize> = st.ops.iter().map(|o| o.slot).collect();
     chars.sort_unstable();
     chars.dedup();
     let who: Vec<String> = chars.iter().map(|&k| trf("character {}, {}", &[&(k + 1), &character::get(&doc.save, doc.save.base(k)).name])).collect();
     api.set_write_title(trn("Write {n} change to the save", "Write {n} changes to the save", st.ops.len() as i64, &[]).into());
-    api.set_write_sub(format!("{} · {}", values(n_values), who.join("; ")).into());
+    api.set_write_sub(goals::cap(&who.join("; ")).into());
     api.set_write_rows(model(
         st.ops
             .iter()

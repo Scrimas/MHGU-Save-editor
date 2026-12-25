@@ -125,7 +125,7 @@ export component SlotList inherits Flickable {
         background: self.lifted ? Tok.raised : self.selected ? Tok.accent-soft : ta.has-hover ? Tok.hover : transparent;
         animate background { duration: 100ms; }
         drop-shadow-blur: self.lifted ? 24px : 0px;
-        drop-shadow-offset-y: 8px;
+        drop-shadow-offset-y: self.lifted ? 8px : 0px;
         drop-shadow-color: #0006;
         accessible-role: list-item;
         accessible-label: r.name;

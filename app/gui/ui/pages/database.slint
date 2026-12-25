@@ -1,7 +1,7 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import {
     Api, Tabs, Tok, Card, Asset, Muted, SectionTitle, PageHeader, Chip, TabBar, ListRow, SearchField, EmptyState,
-    Pill, TextLink, Hairline, ConfidenceTag, Confidence, DbMonster, CrownOdds, DropTable, DbRow, DbQuest, DbItem, DbSkill, DbLine, DbEquip, DbSource, Settle, Picker,
+    Pill, TextLink, RowLink, InfoTip, ColHead, Hairline, ConfidenceTag, Confidence, DbMonster, CrownOdds, DropTable, DbRow, DbQuest, DbItem, DbSkill, DbLine, DbEquip, DbSource, Settle, Picker,
 } from "../common.slint";
 
 // Crown tints as on the Monsters page.
@@ -10,20 +10,39 @@ global Crown {
     out property <color> silver: Tok.dark ? #c3ccd4 : #4f5b66;
 }
 
-// The size % line: the save's record as a band, the crown thresholds as marks.
+// The width inside a detail pane, set by the page: what the drop tables and the columns are
+// laid out in (their own width would depend on how many share a row).
+global DbPane {
+    in-out property <length> w: 600px;
+}
+
+// The size % line: the save's record as a band, the crown thresholds as marks named above.
 component SizeScale inherits VerticalLayout {
     in property <DbMonster> m;
     property <float> span: max(1, m.hi - m.lo);
     pure function at(v: int, w: length) -> length {
         return w * clamp((v - m.lo) / span, 0, 1);
     }
-    spacing: 4px;
+    spacing: 6px;
     Rectangle {
         height: 16px;
-        for t in [{ v: m.mini-le, c: Tok.accent-text }, { v: m.silver-ge, c: Crown.silver }, { v: m.gold-ge, c: Crown.gold }]: Text {
-            x: root.at(t.v, parent.width) - self.width / 2;
-            text: t.v;
-            color: t.c;
+        Text {
+            x: max(0px, root.at(m.mini-le, parent.width) - self.width / 2);
+            text: @tr("mini ≤ {} %", m.mini-le);
+            color: Tok.accent-text;
+            font-size: Tok.small;
+        }
+        // close thresholds: silver's name keeps clear of gold's
+        Text {
+            x: min(root.at(m.silver-ge, parent.width) - self.width / 2, gold.x - self.width - 8px);
+            text: @tr("silver ≥ {} %", m.silver-ge);
+            color: Crown.silver;
+            font-size: Tok.small;
+        }
+        gold := Text {
+            x: min(root.at(m.gold-ge, parent.width) - self.width / 2, parent.width - self.width);
+            text: @tr("gold ≥ {} %", m.gold-ge);
+            color: Crown.gold;
             font-size: Tok.small;
         }
     }
@@ -32,7 +51,7 @@ component SizeScale inherits VerticalLayout {
         border-radius: 4px;
         background: Tok.track;
         accessible-role: text;
-        accessible-label: m.max > 0 ? @tr("Your record: {}–{} %", m.min, m.max) : @tr("No record yet");
+        accessible-label: m.size-note;
         if m.max > 0: Rectangle {
             x: root.at(m.min, parent.width);
             width: max(3px, root.at(m.max, parent.width) - self.x);
@@ -50,11 +69,9 @@ component SizeScale inherits VerticalLayout {
         }
     }
     HorizontalLayout {
-        Text { text: m.lo + " %"; color: Tok.muted; font-size: Tok.small; horizontal-stretch: 1; }
-        Text { text: @tr("mini ≤ {} %", m.mini-le); color: Tok.accent-text; font-size: Tok.small; horizontal-stretch: 1; horizontal-alignment: center; }
-        Text { text: @tr("silver ≥ {} %", m.silver-ge); color: Crown.silver; font-size: Tok.small; horizontal-stretch: 1; horizontal-alignment: center; }
-        Text { text: @tr("gold ≥ {} %", m.gold-ge); color: Crown.gold; font-size: Tok.small; horizontal-stretch: 1; horizontal-alignment: center; }
-        Text { text: m.hi + " %"; color: Tok.muted; font-size: Tok.small; horizontal-stretch: 1; horizontal-alignment: right; }
+        Text { text: m.lo + " %"; width: 44px; color: Tok.muted; font-size: Tok.small; }
+        Text { text: m.size-note; color: Tok.muted; font-size: Tok.small; horizontal-stretch: 1; horizontal-alignment: center; wrap: word-wrap; }
+        Text { text: m.hi + " %"; width: 44px; color: Tok.muted; font-size: Tok.small; horizontal-alignment: right; }
     }
 }
 
@@ -63,7 +80,6 @@ component OddsList inherits VerticalLayout {
     in property <string> title;
     in property <bool> earned;
     in property <color> tint;
-    in property <string> note;
     in property <[CrownOdds]> rows;
     in property <string> more;
     spacing: 4px;
@@ -73,18 +89,16 @@ component OddsList inherits VerticalLayout {
         Text { text: root.title; font-weight: 600; vertical-alignment: center; }
         Pill { text: root.earned ? @tr("Earned") : @tr("Missing"); tint: root.earned ? Tok.ok : Tok.bad; }
     }
-    Muted { text: root.note; }
     // the bar stays next to its quest on a wide page
     for o in root.rows: HorizontalLayout {
         height: 40px;
+        max-width: 660px;
         spacing: 12px;
         accessible-role: text;
         accessible-label: o.quest + ", " + o.label;
-        // stretch with bounds, not the page's width: a binding to it would loop in the scroll area
         VerticalLayout {
             horizontal-stretch: 1;
             min-width: 160px;
-            max-width: 420px;
             alignment: center;
             Text { text: o.quest; overflow: elide; }
             Text { text: o.sub; color: Tok.muted; font-size: Tok.small; overflow: elide; }
@@ -104,8 +118,7 @@ component OddsList inherits VerticalLayout {
                 }
             }
         }
-        Text { width: 52px; text: o.label; horizontal-alignment: right; vertical-alignment: center; }
-        Rectangle { horizontal-stretch: 1; }
+        Text { width: 48px; text: o.label; horizontal-alignment: right; vertical-alignment: center; }
     }
     if root.more != "": Muted { text: root.more; }
 }
@@ -145,12 +158,6 @@ component DropRow inherits HorizontalLayout {
     Rectangle { horizontal-stretch: 1; }
 }
 
-// The width inside a detail pane, set by the page: what the drop tables are laid out in
-// (their own width would depend on how many share a row).
-global DbPane {
-    in-out property <length> w: 600px;
-}
-
 // Carve or reward tables side by side (up to 5), as many a row as the pane gives (from
 // 260 px each), the rows balanced: five on a pane for four go 3 + 2, not 4 + 1.
 component DropGrid inherits Rectangle {
@@ -185,8 +192,8 @@ component Carves inherits VerticalLayout {
 
 component MonsterDetail inherits VerticalLayout {
     property <DbMonster> m: Api.db-monster;
-    padding: Tok.pad;
-    padding-left: 22px;
+    padding: 20px;
+    padding-top: Tok.pad;
     spacing: 14px;
     alignment: start;
     HorizontalLayout {
@@ -200,35 +207,32 @@ component MonsterDetail inherits VerticalLayout {
         }
         VerticalLayout {
             alignment: center;
-            TextLink { text: @tr("Edit on the Monsters page"); clicked => { Api.show-in-editor("monster", m.index); } }
+            TextLink { text: @tr("Edit in Monsters"); clicked => { Api.show-in-editor("monster", m.index); } }
         }
     }
     Hairline { }
-    HorizontalLayout {
-        spacing: 8px;
-        alignment: start;
+    VerticalLayout {
+        spacing: 10px;
         SectionTitle { text: @tr("Size"); }
-        if m.mini: Pill { text: @tr("Mini"); tint: Tok.accent-text; }
-        if m.crown == 1: Pill { text: @tr("Silver"); tint: Crown.silver; }
-        if m.crown == 2: Pill { text: @tr("Gold"); tint: Crown.gold; }
+        if m.has-size && !m.fixed: SizeScale { m: root.m; }
+        if !m.has-size || m.fixed: Muted { text: m.size-note; }
     }
-    if m.has-size && !m.fixed: SizeScale { m: root.m; }
-    Muted { text: m.size-note; }
     if m.has-size && !m.fixed: Hairline { }
     if m.has-size && !m.fixed: HorizontalLayout {
         spacing: 8px;
         alignment: start;
         SectionTitle { text: @tr("Crown chances"); }
-        ConfidenceTag { level: Confidence.derived; }
-    }
-    if m.has-size && !m.fixed: Muted {
-        text: @tr("Chance that a quest's {} is crown size, from the size the quest gives it and the game's size variation tables. The size rolled is assumed to be rounded down.", m.name);
+        ConfidenceTag { level: Confidence.derived; info: false; }
+        InfoTip {
+            y: (parent.height - self.height) / 2;
+            tint: Tok.warn;
+            text: @tr("Derived: worked out from the game's code, not yet checked in game. The chance that a quest's monster is crown size, from the size the quest gives it and the game's size variation tables; the size rolled is assumed to be rounded down.");
+        }
     }
     if m.has-size && !m.fixed: OddsList {
         title: @tr("Gold crown");
         earned: m.crown == 2;
         tint: Crown.gold;
-        note: @tr("Size {} % or larger, best quests first.", m.gold-ge);
         rows: m.gold-odds;
         more: m.gold-more;
     }
@@ -236,7 +240,6 @@ component MonsterDetail inherits VerticalLayout {
         title: @tr("Mini crown");
         earned: m.mini;
         tint: Tok.accent-text;
-        note: @tr("Size {} % or smaller, best quests first.", m.mini-le);
         rows: m.mini-odds;
         more: m.mini-more;
     }
@@ -266,8 +269,8 @@ component RewardRows inherits VerticalLayout {
 
 component QuestDetail inherits VerticalLayout {
     property <DbQuest> q: Api.db-quest;
-    padding: Tok.pad;
-    padding-left: 22px;
+    padding: 20px;
+    padding-top: Tok.pad;
     spacing: 14px;
     alignment: start;
     HorizontalLayout {
@@ -280,7 +283,7 @@ component QuestDetail inherits VerticalLayout {
         }
         VerticalLayout {
             alignment: center;
-            TextLink { text: @tr("Edit on the Quests page"); clicked => { Api.show-in-editor("quest", q.index); } }
+            TextLink { text: @tr("Edit in Quests"); clicked => { Api.show-in-editor("quest", q.index); } }
         }
     }
     Hairline { }
@@ -317,45 +320,39 @@ component QuestDetail inherits VerticalLayout {
     if q.monsters.length == 0: Muted { text: @tr("No large monster with a size in this quest."); }
     if q.monsters.length > 0: VerticalLayout {
         HorizontalLayout {
-            height: 24px;
+            height: 34px;
             spacing: 12px;
             Rectangle { width: Api.assets-ok ? 32px : 0px; }
-            Text { text: @tr("Monster"); color: Tok.muted; font-size: Tok.small; horizontal-stretch: 1; }
-            Text { text: @tr("Size"); color: Tok.muted; font-size: Tok.small; width: 70px; horizontal-alignment: right; }
-            Text { text: @tr("Can be"); color: Tok.muted; font-size: Tok.small; width: 110px; horizontal-alignment: right; }
-            Text { text: @tr("Gold crown"); color: Tok.muted; font-size: Tok.small; width: 100px; horizontal-alignment: right; }
-            Text { text: @tr("Mini crown"); color: Tok.muted; font-size: Tok.small; width: 100px; horizontal-alignment: right; }
-            Rectangle { width: 70px; }
+            ColHead { text: @tr("Monster"); horizontal-stretch: 1; }
+            ColHead { text: @tr("Size"); width: 60px; horizontal-alignment: right; }
+            ColHead { text: @tr("Can be"); width: 100px; horizontal-alignment: right; }
+            ColHead { text: @tr("Gold crown"); width: 90px; horizontal-alignment: right; }
+            ColHead { text: @tr("Mini crown"); width: 90px; horizontal-alignment: right; }
+            Rectangle { width: 32px; }
         }
-        for e in q.monsters: HorizontalLayout {
-            height: 40px;
-            spacing: 12px;
-            accessible-role: text;
-            accessible-label: e.name + ", " + e.size + ", " + e.range;
-            if Api.assets-ok: Asset { y: 4px; width: 32px; height: 32px; source: e.icon; available: e.has-icon; }
-            Text { text: e.name; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-            Text { text: e.size; vertical-alignment: center; width: 70px; horizontal-alignment: right; }
-            Text { text: e.range; vertical-alignment: center; width: 110px; horizontal-alignment: right; color: Tok.muted; }
-            Text { text: e.gold; vertical-alignment: center; width: 100px; horizontal-alignment: right; color: Crown.gold; }
-            Text { text: e.mini; vertical-alignment: center; width: 100px; horizontal-alignment: right; color: Tok.accent-text; }
-            Rectangle {
-                width: 70px;
-                TextLink {
-                    x: parent.width - self.width;
-                    y: (parent.height - self.height) / 2;
-                    text: @tr("Details");
-                    clicked => { Api.open-db("monster", e.index); }
+        for e in q.monsters: VerticalLayout {
+            Hairline { }
+            HorizontalLayout {
+                height: 40px;
+                spacing: 12px;
+                accessible-role: text;
+                accessible-label: e.name + ", " + e.size + ", " + e.range;
+                if Api.assets-ok: Asset { y: 4px; width: 32px; height: 32px; source: e.icon; available: e.has-icon; }
+                Text { text: e.name; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                Text { text: e.size; vertical-alignment: center; width: 60px; horizontal-alignment: right; }
+                Text { text: e.range; vertical-alignment: center; width: 100px; horizontal-alignment: right; color: Tok.muted; }
+                Text { text: e.gold; vertical-alignment: center; width: 90px; horizontal-alignment: right; color: Crown.gold; }
+                Text { text: e.mini; vertical-alignment: center; width: 90px; horizontal-alignment: right; color: Tok.accent-text; }
+                Rectangle {
+                    width: 32px;
+                    RowLink { clicked => { Api.open-db("monster", e.index); } }
                 }
             }
         }
     }
     Hairline { }
-    HorizontalLayout {
-        spacing: 8px;
-        alignment: start;
-        SectionTitle { text: @tr("Rewards"); }
-    }
-    Muted { text: q.note; }
+    SectionTitle { text: @tr("Rewards"); }
+    if q.main.length + q.extra.length == 0: Muted { text: q.note; }
     if q.main.length > 0: RewardRows { title: @tr("Base: the red rows"); tint: Tok.bad; tables: q.main; }
     if q.extra.length > 0: RewardRows { title: @tr("Subquest"); tint: Tok.muted; tables: q.extra; }
 }
@@ -370,30 +367,28 @@ component SourceTable inherits VerticalLayout {
         height: 24px;
         spacing: 12px;
         Rectangle { width: Api.assets-ok ? 32px : 0px; }
-        Text { text: root.from; color: Tok.muted; font-size: Tok.small; horizontal-stretch: 1; }
-        Text { text: @tr("How"); color: Tok.muted; font-size: Tok.small; width: 260px; }
-        Text { text: root.value; color: Tok.muted; font-size: Tok.small; width: 70px; horizontal-alignment: right; }
-        Rectangle { width: 70px; }
+        ColHead { text: root.from; horizontal-stretch: 1; }
+        ColHead { text: @tr("How"); width: DbPane.w * 0.28; }
+        ColHead { text: root.value; width: 76px; horizontal-alignment: right; }
+        Rectangle { width: 32px; }
     }
-    for s in root.rows: HorizontalLayout {
-        height: 40px;
-        spacing: 12px;
-        accessible-role: text;
-        accessible-label: s.where + ", " + s.how + ", " + s.chance;
-        Rectangle {
-            width: Api.assets-ok ? 32px : 0px;
-            if Api.assets-ok: Asset { y: 4px; width: 32px; height: 32px; source: s.icon; available: s.has-icon; }
-        }
-        Text { text: s.where; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-        Text { text: s.how; vertical-alignment: center; width: 260px; color: Tok.muted; overflow: elide; }
-        Text { text: s.chance; vertical-alignment: center; width: 70px; horizontal-alignment: right; }
-        Rectangle {
-            width: 70px;
-            if s.kind != "": TextLink {
-                x: parent.width - self.width;
-                y: (parent.height - self.height) / 2;
-                text: @tr("Details");
-                clicked => { Api.open-db(s.kind, s.index); }
+    for s in root.rows: VerticalLayout {
+        Hairline { }
+        HorizontalLayout {
+            height: 40px;
+            spacing: 12px;
+            accessible-role: text;
+            accessible-label: s.where + ", " + s.how + ", " + s.chance;
+            Rectangle {
+                width: Api.assets-ok ? 32px : 0px;
+                if Api.assets-ok: Asset { y: 4px; width: 32px; height: 32px; source: s.icon; available: s.has-icon; }
+            }
+            Text { text: s.where; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            Text { text: s.how; vertical-alignment: center; width: DbPane.w * 0.28; color: Tok.muted; overflow: elide; }
+            Text { text: s.chance; vertical-alignment: center; width: 76px; horizontal-alignment: right; }
+            Rectangle {
+                width: 32px;
+                if s.kind != "": RowLink { clicked => { Api.open-db(s.kind, s.index); } }
             }
         }
     }
@@ -402,8 +397,8 @@ component SourceTable inherits VerticalLayout {
 
 component ItemDetail inherits VerticalLayout {
     property <DbItem> it: Api.db-item;
-    padding: Tok.pad;
-    padding-left: 22px;
+    padding: 20px;
+    padding-top: Tok.pad;
     spacing: 14px;
     alignment: start;
     HorizontalLayout {
@@ -464,15 +459,15 @@ component LineList inherits VerticalLayout {
             }
             if l.sub != "": Text { text: l.sub; color: Tok.muted; font-size: Tok.small; overflow: elide; }
         }
-        Text { text: l.value; vertical-alignment: center; horizontal-alignment: right; width: 90px; }
+        Text { text: l.value; vertical-alignment: center; }
     }
     if root.more != "": Muted { text: root.more; }
 }
 
 component EquipDetail inherits VerticalLayout {
     property <DbEquip> e: Api.db-equip;
-    padding: Tok.pad;
-    padding-left: 22px;
+    padding: 20px;
+    padding-top: Tok.pad;
     spacing: 14px;
     alignment: start;
     HorizontalLayout {
@@ -486,10 +481,14 @@ component EquipDetail inherits VerticalLayout {
         }
     }
     Hairline { }
-    SectionTitle { text: @tr("Making it"); }
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        SectionTitle { text: @tr("Making it"); }
+        if e.note != "": InfoTip { y: (parent.height - self.height) / 2; text: e.note; }
+    }
     if e.make.length == 0: Muted { text: @tr("The Smithy neither forges it nor upgrades anything into it."); }
     DropGrid { tables: e.make; }
-    if e.note != "": Muted { text: e.note; }
     if e.tree.length > 0: Hairline { }
     if e.tree.length > 0: LineList {
         max-width: 520px;
@@ -504,8 +503,8 @@ component EquipDetail inherits VerticalLayout {
 
 component SkillDetail inherits VerticalLayout {
     property <DbSkill> k: Api.db-skill;
-    padding: Tok.pad;
-    padding-left: 22px;
+    padding: 20px;
+    padding-top: Tok.pad;
     spacing: 14px;
     alignment: start;
     VerticalLayout {
@@ -515,16 +514,15 @@ component SkillDetail inherits VerticalLayout {
     Hairline { }
     HorizontalLayout {
         spacing: 32px;
+        alignment: start;
         LineList {
-            horizontal-stretch: 1;
-            max-width: 460px;
+            width: min(460px, (DbPane.w - 32px) / 2);
             title: @tr("Skills");
             empty: @tr("No skill.");
             lines: k.tiers;
         }
         LineList {
-            horizontal-stretch: 1;
-            max-width: 460px;
+            width: min(460px, (DbPane.w - 32px) / 2);
             title: @tr("Talismans");
             empty: @tr("No talisman rolls it.");
             lines: k.charms;
@@ -533,17 +531,16 @@ component SkillDetail inherits VerticalLayout {
     Hairline { }
     HorizontalLayout {
         spacing: 32px;
+        alignment: start;
         LineList {
-            horizontal-stretch: 1;
-            max-width: 460px;
+            width: min(460px, (DbPane.w - 32px) / 2);
             title: @tr("Decorations");
             empty: @tr("No decoration gives it.");
             lines: k.decos;
             more: k.decos-more;
         }
         LineList {
-            horizontal-stretch: 1;
-            max-width: 460px;
+            width: min(460px, (DbPane.w - 32px) / 2);
             title: @tr("Armor");
             empty: @tr("No armor piece gives it.");
             lines: k.armor;
@@ -568,14 +565,15 @@ component EntryColumn inherits VerticalLayout {
         value: Api.db-equip-kind;
         picked(i) => { Api.select-db-kind(i); }
     }
-    SearchField {
-        placeholder-text: root.search;
-        text <=> Api.db-search;
-        edited => { Api.filter-db(); }
-    }
     HorizontalLayout {
-        alignment: start;
+        spacing: Tok.tight;
+        SearchField {
+            placeholder-text: root.search;
+            text <=> Api.db-search;
+            edited => { Api.filter-db(); }
+        }
         Chip {
+            y: 2px;
             text: root.filter;
             active: Api.db-missing;
             clicked => {
@@ -735,17 +733,14 @@ component EquipTab inherits HorizontalLayout {
 export component DatabasePage inherits Rectangle {
     // inside the detail card: the tab less the list, the gap, the card's padding and its
     // scroll bar
-    property <length> pane-w: root.width - 2 * Tok.margin - Tok.list-w(root.width - 2 * Tok.margin) - Tok.pad - 2 * Tok.pad - 12px;
+    property <length> pane-w: root.width - 2 * Tok.margin - Tok.list-w(root.width - 2 * Tok.margin) - Tok.pad - 40px;
     init => { DbPane.w = root.pane-w; }
     changed pane-w => { DbPane.w = root.pane-w; }
     VerticalLayout {
         padding: Tok.margin;
         padding-top: 16px;
         spacing: Tok.gap;
-        PageHeader {
-            title: @tr("Database");
-            subtitle: @tr("The game's own data, next to this save. Nothing on this page is edited.");
-        }
+        PageHeader { title: @tr("Database"); }
         TabBar {
             tabs: [@tr("Monsters"), @tr("Quests"), @tr("Items"), @tr("Skills"), @tr("Equipment")];
             current: Api.db-tab;

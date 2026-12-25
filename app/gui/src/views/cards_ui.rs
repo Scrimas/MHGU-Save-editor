@@ -169,19 +169,12 @@ pub(super) fn cards_page(ui: &AppWindow, st: &State) {
     api.set_was_cards_key(target.map(|t| t.key()).unwrap_or_default().into());
     api.set_card_rows(model(card_rows(st, tab)));
     let summary: String = match tab {
-        0 => tr("Cards received from other hunters. The game keeps them at the front of the list: removing one moves the later ones up, as its Delete does.")
-            .into(),
-        1 => tr("Cards received by StreetPass on the 3DS. Move one to the Card List, as the Post Office does, or remove it. MHGU on Switch has no StreetPass and no way to open this list, so removing a card can't be checked in game: it stays Derived.").into(),
         2 => match cards::hired_quests(s, base) {
-            Some(n) => trn(
-                "The party is hired for {n} more quest. The game picks new offers after every quest, so this list is read-only.",
-                "The party is hired for {n} more quests. The game picks new offers after every quest, so this list is read-only.",
-                n as i64,
-                &[],
-            ),
-            None => tr("No one is hired. The game picks new offers after every quest, so this list is read-only.").into(),
+            Some(n) => trn("The party is hired for {n} more quest.", "The party is hired for {n} more quests.", n as i64, &[]),
+            None => tr("No one is hired.").into(),
         },
-        _ => tr("Hunters you blocked online, shared by the three characters. The game shows this list only online, so unblocking can't be checked offline: it stays Derived.").into(),
+        3 => tr("Hunters you blocked online, shared by the three characters.").into(),
+        _ => String::new(),
     };
     api.set_cards_summary(summary.into());
 }

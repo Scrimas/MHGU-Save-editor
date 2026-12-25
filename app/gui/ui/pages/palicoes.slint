@@ -1,7 +1,7 @@
 import { ListView, LineEdit, ScrollView, Palette, CheckBox, Button } from "std-widgets.slint";
 import {
-    Api, Tabs, Tok, Card, Muted, SectionTitle, PageHeader, TabBar, NumberBox, StagedBar, WasLine, Hairline, EmptyState, ListRow, ConfidenceTag,
-    Confidence, SearchField, PalicoEntry, LookRow, Pair, Picker, OptionRow, InfoRow,
+    Api, Tabs, Tok, Card, SectionTitle, PageHeader, TabBar, NumberBox, StagedBar, WasLine, Hairline, EmptyState, ListRow,
+    SearchField, InfoTip, PalicoEntry, LookRow, Pair, Picker, OptionRow, InfoRow,
 } from "../common.slint";
 import { Row as MailRow } from "cards.slint";
 
@@ -18,7 +18,7 @@ component FieldLine inherits VerticalLayout {
         height: 38px;
         Text { text: r.name; width: 240px; vertical-alignment: center; overflow: elide; }
         if !r.number: Picker { y: 3px; width: 220px; height: 32px; model: r.choices; value: r.value; picked(i) => { Api.set-palico-field(r.id, i); } }
-        if r.number: NumberBox { y: 3px; width: 120px; height: 32px; minimum: 0; maximum: r.max; value: r.value; label: r.name; edited(v) => { Api.set-palico-field(r.id, v); } }
+        if r.number: NumberBox { y: 3px; width: 220px; height: 32px; minimum: 0; maximum: r.max; value: r.value; label: r.name; edited(v) => { Api.set-palico-field(r.id, v); } }
     }
     if r.was != "": HorizontalLayout {
         padding-left: 250px;
@@ -41,16 +41,22 @@ component InfoLine inherits VerticalLayout {
     }
 }
 
-// Label, control, "was … Undo" under it when staged.
+// Label with its note under an ⓘ, control, "was … Undo" under it when staged.
 component Row inherits Rectangle {
     in property <string> label;
     in property <string> was;
     in property <string> key;
-    // under the control line, which is one line high: a long note wraps there instead
-    in property <string> note;
+    in property <string> info;
     lay := HorizontalLayout {
         spacing: Tok.gap;
-        Text { text: root.label; width: 130px; height: 32px; vertical-alignment: center; }
+        HorizontalLayout {
+            width: 130px;
+            height: 32px;
+            spacing: 6px;
+            alignment: start;
+            Text { text: root.label; vertical-alignment: center; }
+            if root.info != "": InfoTip { y: 8px; text: root.info; }
+        }
         VerticalLayout {
             spacing: 4px;
             horizontal-stretch: 1;
@@ -59,7 +65,6 @@ component Row inherits Rectangle {
                 spacing: Tok.gap;
                 @children
             }
-            if root.note != "": Muted { text: root.note; }
             if root.was != "": WasLine { was: root.was; key: root.key; }
         }
     }
@@ -70,11 +75,10 @@ component Row inherits Rectangle {
 component TextRow inherits Row {
     in property <string> value;
     in property <string> field;
-    in property <length> field-width: 320px;
     property <string> v: root.value;
     changed v => { ed.text = self.v; }
     ed := LineEdit {
-        width: root.field-width;
+        width: 360px;
         text: root.value;
         accessible-label: root.label;
         accepted(t) => { Api.set-palico-text(root.field, t); }
@@ -93,20 +97,16 @@ component LookList inherits VerticalLayout {
     in property <string> was;
     in property <string> key;
     in property <string> warning;
-    spacing: 6px;
-    HorizontalLayout {
-        spacing: Tok.gap;
-        SectionTitle { text: @tr("Looks"); vertical-alignment: center; }
-        Rectangle { horizontal-stretch: 1; }
-    }
+    spacing: 10px;
+    SectionTitle { text: @tr("Looks"); }
     if root.was != "": WasLine { was: root.was; key: root.key; }
     if root.warning != "": Text { text: @tr("The game cannot make this: {}.", root.warning); color: Tok.bad; font-size: Tok.small; wrap: word-wrap; }
     for r in root.rows: HorizontalLayout {
         spacing: Tok.gap;
-        height: 34px;
-        Text { text: r.label; width: 130px; vertical-alignment: center; color: Tok.muted; }
+        height: 32px;
+        Text { text: r.label; width: 130px; vertical-alignment: center; }
         if !r.is-colour: Picker {
-            width: 200px;
+            width: 360px;
             model: r.choices;
             value: r.index;
             picked(i) => { Api.set-palico-look(r.key, i); }
@@ -115,8 +115,8 @@ component LookList inherits VerticalLayout {
             spacing: 4px;
             alignment: start;
             for c[k] in r.swatches: Rectangle {
-                width: 26px;
-                height: 26px;
+                width: 24px;
+                height: 24px;
                 y: 4px;
                 border-radius: 4px;
                 background: c;
@@ -127,10 +127,10 @@ component LookList inherits VerticalLayout {
                 TouchArea { clicked => { Api.set-palico-look(r.key, k); } }
             }
             if r.index < 0: Rectangle {
-                width: 26px;
-                height: 26px;
+                width: 24px;
+                height: 24px;
                 y: 4px;
-                border-radius: 13px;
+                border-radius: 12px;
                 background: r.colour;
                 border-width: 2px;
                 border-color: Tok.bad;
@@ -189,7 +189,7 @@ component EntryList inherits VerticalLayout {
 export component PalicoesPage inherits Rectangle {
     property <string> key: "palico:" + Api.palico.index + ":";
     // the detail card's inside: page margins, list, gap, card padding and scroll bar off
-    property <length> detail-w: root.width - 2 * Tok.margin - Tok.list-w(root.width) - Tok.pad - 38px - 12px;
+    property <length> detail-w: root.width - 2 * Tok.margin - Tok.list-w(root.width) - Tok.pad - 42px - 12px;
     VerticalLayout {
         padding: Tok.margin;
         padding-top: 16px;
@@ -197,17 +197,13 @@ export component PalicoesPage inherits Rectangle {
         PageHeader {
             title: @tr("Palicoes");
             subtitle: Api.palico-summary;
+            info: Api.palico-note;
+            // the Dojo count (Team and Dojo) and removing a StreetPass Palico
+            derived: Api.palico-tab == 2 || Api.palico-tab == 3;
             staged: Api.page-counts[4];
+            if Api.palico-tab == 0: Button { text: @tr("Import Palico…"); clicked => { Api.palico-import(); } }
         }
         TabBar { tabs: Api.palico-tabs; current: Api.palico-tab; select(i) => { Tabs.select("palicoes", i); } }
-        if Api.palico-tab >= 1: HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            // the Dojo count (Team and Dojo) and removing a StreetPass Palico are Derived; the
-            // rest is Confirmed
-            if Api.palico-tab == 2 || Api.palico-tab == 3: ConfidenceTag { level: Confidence.derived; y: 2px; }
-            Muted { text: Api.palico-note; wrap: word-wrap; horizontal-stretch: 1; }
-        }
         // the other tabs: roles, counters and scouting fields, read-only lines, StreetPass
         if Api.palico-tab >= 2: HorizontalLayout {
             vertical-stretch: 1;
@@ -254,7 +250,6 @@ export component PalicoesPage inherits Rectangle {
                 if Api.palicoes.length == 0: EmptyState { text: Api.palico-search == "" ? @tr("No Palicoes in this save.") : @tr("No Palico matches the search."); }
                 ListView {
                     for p in Api.palicoes: ListRow {
-                        height: 50px;
                         selected: p.index == Api.palico.index;
                         staged: p.changed;
                         accessible-role: list-item;
@@ -270,22 +265,20 @@ export component PalicoesPage inherits Rectangle {
                     }
                 }
             }
-                if Api.palico-tab == 0: Button { text: @tr("Import Palico…"); clicked => { Api.palico-import(); } }
             }
             Card {
                 horizontal-stretch: 1;
                 if Api.palico.index < 0: EmptyState { text: @tr("Pick a Palico to edit it."); }
                 if Api.palico.index >= 0: ScrollView {
                     VerticalLayout {
-                        padding: Tok.pad;
-                        padding-left: 22px;
+                        padding: 20px;
+                        padding-top: Tok.pad;
                         spacing: 14px;
                         alignment: start;
-                        Text { text: Api.palico.name; font-size: 18px; font-weight: 600; }
                         // the Palico with its equipment into another character, or a file
                         HorizontalLayout {
                             spacing: Tok.tight;
-                            alignment: start;
+                            Text { text: Api.palico.name; font-size: 18px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                             for s in Api.other-characters: Button { text: @tr("Copy to {}", s.name); clicked => { Api.palico-copy(s.slot); } }
                             Button { text: @tr("Export…"); clicked => { Api.palico-export(); } }
                         }
@@ -315,39 +308,36 @@ export component PalicoesPage inherits Rectangle {
                             y: 0;
                             width: pair.a-w;
                             height: pair.a-height;
-                            spacing: 14px;
+                            spacing: 10px;
                             alignment: start;
-                        TextRow { label: @tr("Name"); field: "name"; value: Api.palico.name; was: Api.palico.was-name; key: root.key + "name"; field-width: 260px; }
+                        TextRow { label: @tr("Name"); field: "name"; value: Api.palico.name; was: Api.palico.was-name; key: root.key + "name"; }
                         Row {
                             label: @tr("Level");
                             was: Api.palico.was-level;
                             key: root.key + "level";
-                            NumberBox { width: 110px; minimum: 1; maximum: 99; value: Api.palico.level; label: @tr("Level"); edited(v) => { Api.set-palico("level", v); } }
-                            Rectangle { horizontal-stretch: 1; }
+                            NumberBox { width: 360px; minimum: 1; maximum: 99; value: Api.palico.level; label: @tr("Level"); edited(v) => { Api.set-palico("level", v); } }
                         }
                         Row {
                             label: @tr("Experience");
                             was: Api.palico.was-exp;
                             key: root.key + "exp";
-                            NumberBox { width: 160px; maximum: 9999999; value: Api.palico.exp; label: @tr("Experience"); edited(v) => { Api.set-palico("exp", v); } }
-                            Muted { text: @tr("Separate from the level: the game does not recompute one from the other."); vertical-alignment: center; horizontal-stretch: 1; }
+                            info: @tr("Separate from the level: the game does not recompute one from the other.");
+                            NumberBox { width: 360px; maximum: 9999999; value: Api.palico.exp; label: @tr("Experience"); edited(v) => { Api.set-palico("exp", v); } }
                         }
                         Row {
                             label: @tr("Forte");
                             was: Api.palico.was-bias;
                             key: root.key + "bias";
-                            Picker { width: 200px; model: Api.biases; value: Api.palico.bias; picked(i) => { Api.set-palico("bias", i); } }
-                            Rectangle { horizontal-stretch: 1; }
+                            Picker { width: 360px; model: Api.biases; value: Api.palico.bias; picked(i) => { Api.set-palico("bias", i); } }
                         }
                         Row {
                             label: @tr("Target");
                             was: Api.palico.was-target;
                             key: root.key + "target";
-                            Picker { width: 200px; model: Api.palico-targets; value: Api.palico.target - 1; picked(i) => { Api.set-palico("target", i + 1); } }
-                            Rectangle { horizontal-stretch: 1; }
+                            Picker { width: 360px; model: Api.palico-targets; value: Api.palico.target - 1; picked(i) => { Api.set-palico("target", i + 1); } }
                         }
                         TextRow { label: @tr("Greeting"); field: "greeting"; value: Api.palico.greeting; was: Api.palico.was-greeting; key: root.key + "greeting"; }
-                        TextRow { label: @tr("Original owner"); field: "owner"; value: Api.palico.owner; was: Api.palico.was-owner; key: root.key + "owner"; field-width: 260px; }
+                        TextRow { label: @tr("Original owner"); field: "owner"; value: Api.palico.owner; was: Api.palico.was-owner; key: root.key + "owner"; }
                         Hairline { }
                         LookList {
                             rows: Api.palico.look-rows;
@@ -387,7 +377,6 @@ export component PalicoesPage inherits Rectangle {
                         }
                           }
                         }
-                        Muted { text: @tr("Innate entries come with the forte; taught slots are the ones the Palico Dojo fills. The game draws the rest when the Palico is born."); wrap: word-wrap; }
                     }
                 }
             }

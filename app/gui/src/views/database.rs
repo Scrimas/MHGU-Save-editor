@@ -440,7 +440,9 @@ fn skill(st: &State, k: usize) -> DbSkill {
         .map(|&(item, slots_, _, p)| {
             let mut sub = vec![slots(slots_ as usize)];
             sub.extend(others(&mut t.decorations.iter().filter(|d| d.0 == item).map(|d| (d.2, d.3))));
-            sub.push(in_the_box(&have, item));
+            if have.contains_key(&item) {
+                sub.push(in_the_box(&have, item));
+            }
             line(assets::item_name(item), sub.join(" · "), points(p), assets::item_icon(item))
         })
         .collect();
@@ -853,12 +855,7 @@ fn quest(st: &State, c: &Char<&mhgu_save::save::Save>, q: &mhgu_save::data::Ques
             .into(),
         facts: model(facts),
         monsters: model(monsters),
-        note: if slots.is_empty() {
-            tr("This quest is not in the game's files: it comes as a download.")
-        } else {
-            tr("The chance of each item per reward drawn; how many are drawn is not in these files.")
-        }
-        .into(),
+        note: if slots.is_empty() { tr("This quest is not in the game's files: it comes as a download.") } else { "" }.into(),
         main: model(main),
         extra: model(extra),
     }

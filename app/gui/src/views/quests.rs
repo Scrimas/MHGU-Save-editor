@@ -107,13 +107,13 @@ pub(super) fn quests_page(ui: &AppWindow, st: &State) {
     api.set_quest_history(tab == tabs.len() + 1);
     if tab == tabs.len() + 1 {
         api.set_quest_log(model(history_rows(st)));
-        api.set_quest_summary(tr("Your Guild Card's last ten records").into());
+        api.set_quest_summary("".into());
         api.set_quests(model(vec![]));
         return;
     }
     if tab == tabs.len() {
         api.set_arena(keep(api.get_arena(), arena_rows(st)));
-        api.set_quest_summary(tr("Best times and sets of the Arena quests").into());
+        api.set_quest_summary("".into());
         api.set_quests(model(vec![]));
         return;
     }
@@ -128,8 +128,7 @@ pub(super) fn quests_page(ui: &AppWindow, st: &State) {
     let mut kinds: Vec<usize> = qs.iter().filter_map(|q| character::card_kind(q)).collect();
     kinds.sort_unstable();
     kinds.dedup();
-    let mut summary =
-        trf("{}: {} / {} cleared · confirmed in game except where marked", &[&assets::quest_category(&cat), &num(done as i64), &num(total as i64)]);
+    let mut summary = trf("{} of {} cleared", &[&num(done as i64), &num(total as i64)]);
     if !kinds.is_empty() {
         let counts: Vec<String> =
             kinds.iter().map(|&k| format!("{} {}", tr(character::QUEST_KINDS[k]), num(character::card_quests(st.save(), base, k)))).collect();
@@ -175,7 +174,8 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
             let cleared = members.iter().filter(|x| c.quest(QuestBit::Cleared, x.index)).count();
             rows.push(QuestRow {
                 header: true,
-                name: format!("{label} · {} / {}", cleared, members.len()).into(),
+                name: label.into(),
+                count: format!("{} / {}", cleared, members.len()).into(),
                 group: g.into(),
                 action: if open { action } else { String::new() }.into(),
                 ..Default::default()
@@ -196,7 +196,7 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
             index: q.index as i32,
             id: q.id as i32,
             name: name.into(),
-            sub: format!("#{}{}", q.id, if lock.is_empty() { String::new() } else { format!(" · {lock}") }).into(),
+            sub: lock.into(),
             cleared: cl,
             seen: c.quest(QuestBit::Seen, q.index),
             failed: c.quest(QuestBit::Failed, q.index),
@@ -205,6 +205,7 @@ fn quest_rows(st: &State, cat: &str, qs: &[&'static mhgu_save::data::Quest]) -> 
             changed,
             was: if changed { st.was(Target::Quest(q.index)) } else { String::new() }.into(),
             header: false,
+            count: SharedString::default(),
             group: SharedString::default(),
             action: SharedString::default(),
             selected: sel.contains(&q.index),

@@ -49,15 +49,9 @@ msgstr "Revisión"
 msgid "Close"
 msgstr "Cerrar"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."
-msgstr "Aún no hay cambios pendientes. Cada edición aparece aquí con el valor que sustituye y puedes deshacerlas una a una."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."
-msgstr "Deducido: obtenido del código del juego, aún sin comprobar en el juego. Los cambios sin etiqueta están confirmados en el juego."
+msgid "Nothing staged yet."
+msgstr "Aún no hay cambios pendientes."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -68,16 +62,6 @@ msgstr "Deshacer todo"
 #: app/gui/ui/app.slint
 msgid "Write…"
 msgstr "Escribir…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "What changes"
-msgstr "Qué cambia"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "Back to Review"
-msgstr "Volver a Revisión"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -107,10 +91,6 @@ msgstr "Comprobar de nuevo"
 msgid "Take a snapshot first (recommended)"
 msgstr "Crear antes una instantánea (recomendado)"
 
-#: app/gui/ui/app.slint
-msgid "You can restore it any time from Snapshots in the sidebar."
-msgstr "Puedes restaurarla cuando quieras desde Instantáneas en la barra lateral."
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -137,24 +117,6 @@ msgstr[1] "{n} valores que el juego no puede producir se escriben tal cual."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "Files"
-msgstr "Archivos"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "The data goes into the save file."
-msgstr "Los datos se escriben en el archivo de partida."
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "The same data goes into all {n} save file."
-msgid_plural "The same data goes into all {n} save files."
-msgstr[0] "Los mismos datos se escriben en {n} archivo de partida."
-msgstr[1] "Los mismos datos se escriben en los {n} archivos de partida."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
 msgid "Hide paths"
 msgstr "Ocultar rutas"
 
@@ -163,9 +125,10 @@ msgstr "Ocultar rutas"
 msgid "Show paths"
 msgstr "Mostrar rutas"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "The emulator keeps two copies of the save, each with a backup; every one gets the same bytes and keeps its own header."
-msgstr "El emulador guarda dos copias de la partida, cada una con su copia de seguridad; todas reciben los mismos bytes y conservan su propia cabecera."
+msgid "Back to Review"
+msgstr "Volver a Revisión"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Sheets.kt
@@ -194,15 +157,9 @@ msgstr "Escribir sin instantánea"
 msgid "Snapshots"
 msgstr "Instantáneas"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
-msgid "A copy of the whole save folder, taken before each write and before each restore."
-msgstr "Una copia de toda la carpeta de la partida, creada antes de cada escritura y de cada restauración."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "No snapshots of this save yet. Write takes one first unless you untick it."
-msgstr "Aún no hay instantáneas de esta partida. Escribir crea una antes, salvo que lo desmarques."
+msgid "No snapshots of this save yet."
+msgstr "Aún no hay instantáneas de esta partida."
 
 #: app/gui/ui/app.slint
 msgid "Compare"
@@ -250,8 +207,8 @@ msgid "Talismans as text"
 msgstr "Talismanes como texto"
 
 #: app/gui/ui/app.slint
-msgid "One talisman a line: slots, skill, points, second skill, points, with the game's English skill names. The charm list of Athena's Armor Set Search reads it as it is. Paste talismans here to add them to the box."
-msgstr "Un talismán por línea: espacios, habilidad, puntos, segunda habilidad, puntos, con los nombres de habilidad del juego en inglés. La lista de amuletos de Athena's Armor Set Search la lee tal cual. Pega aquí talismanes para añadirlos a la caja."
+msgid "One talisman a line: slots, skill, points, second skill, points, with the game's English skill names."
+msgstr "Un talismán por línea: espacios, habilidad, puntos, segunda habilidad, puntos, con los nombres de habilidad del juego en inglés."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
@@ -283,14 +240,6 @@ msgstr "Poner aquí…"
 msgid "Import"
 msgstr "Importar"
 
-#: app/gui/ui/app.slint
-msgid "The MHXX save you picked stays as it is: the result is saved as a new file."
-msgstr "La partida de MHXX que elegiste no se modifica: el resultado se guarda como un archivo nuevo."
-
-#: app/gui/ui/app.slint
-msgid "The character is staged like any import: it shows in Review and goes into the save with Write."
-msgstr "El personaje queda pendiente como cualquier importación: aparece en Revisión y pasa a la partida con Escribir."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/src/views/characters.rs app/gui/ui/app.slint
@@ -301,11 +250,6 @@ msgstr "{} · vacía"
 #: app/gui/src/views/characters.rs app/gui/ui/app.slint
 msgid "Characters"
 msgstr "Personajes"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "Copy, swap, delete, export or import whole characters. Each change is staged: it shows in Review and goes into the save with Write."
-msgstr "Copia, intercambia, elimina, exporta o importa personajes enteros. Cada cambio queda pendiente: aparece en Revisión y pasa a la partida con Escribir."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
@@ -356,20 +300,14 @@ msgstr "La copia sustituye a {} en la ranura {}."
 msgid "MHXX"
 msgstr "MHXX"
 
+#: app/gui/ui/app.slint
+msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character. Derived: not checked in game yet."
+msgstr "Importar… también acepta un personaje de una partida de MHXX: el archivo system de una copia de JKSM o Checkpoint (3DS), o de JKSV o Checkpoint (Switch). Quita el equipo que el otro juego no tenga antes de pasar un personaje. Deducido: aún sin comprobar en el juego."
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
 msgid "Export to an MHXX save…"
 msgstr "Exportar a una partida de MHXX…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character."
-msgstr "Importar… también acepta un personaje de una partida de MHXX: el archivo system de una copia de JKSM o Checkpoint (3DS), o de JKSV o Checkpoint (Switch). Quita el equipo que el otro juego no tenga antes de pasar un personaje."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
-msgstr "Un personaje de MHXX es deducido: aún no se ha comprobado en el juego. Eliminar deja la ranura como nunca usada; el nuevo personaje se crea allí en el juego."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Cards.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -400,10 +338,6 @@ msgstr "Instalar la {}…"
 #: app/gui/ui/app.slint
 msgid "Update to {}…"
 msgstr "Actualizar a la {}…"
-
-#: app/gui/ui/app.slint
-msgid "This is the version you are running."
-msgstr "Es la versión que estás usando."
 
 #: app/gui/ui/app.slint
 msgid "Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
@@ -503,6 +437,10 @@ msgid "Show setup…"
 msgstr "Mostrar configuración…"
 
 #: app/gui/ui/app.slint
+msgid "Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):"
+msgstr "Guarda la plantilla, añade estas líneas al config.toml de matugen y ejecuta matugen (o cambia el fondo de pantalla):"
+
+#: app/gui/ui/app.slint
 msgid "Copy lines"
 msgstr "Copiar líneas"
 
@@ -523,11 +461,6 @@ msgstr "Tamaño de la interfaz"
 msgid "Start on"
 msgstr "Abrir en"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "The page shown when a save opens"
-msgstr "La página que se muestra al abrir una partida"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Nav.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/src/targets.rs app/gui/ui/app.slint app/gui/ui/pages/overview.slint
@@ -543,11 +476,6 @@ msgstr "La última página usada"
 #: app/gui/ui/app.slint
 msgid "Animations"
 msgstr "Animaciones"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Page switches, cards moving to their new place, slides and fades."
-msgstr "Cambios de página, tarjetas que se deslizan a su nuevo sitio, deslizamientos y fundidos."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -584,10 +512,6 @@ msgstr "Borrar"
 #: app/gui/ui/app.slint
 msgid "Save folders"
 msgstr "Carpetas de partidas"
-
-#: app/gui/ui/app.slint
-msgid "Searched for saves besides the folders found on their own (Ryujinx, the yuzu family): portable installs or any other folder."
-msgstr "Carpetas donde se buscan partidas, además de las que se encuentran solas (Ryujinx, familia yuzu): instalaciones portátiles o cualquier otra carpeta."
 
 #: app/gui/ui/app.slint
 msgid "Add folder…"
@@ -639,15 +563,10 @@ msgstr "Marca \"Crear antes una instantánea\" en el diálogo Escribir"
 msgid "Take a snapshot when a save opens"
 msgstr "Crear una instantánea al abrir una partida"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Once per save and day: the save as it was before the day's changes is always kept."
-msgstr "Una vez por partida y día: siempre se guarda la partida tal como estaba antes de los cambios del día."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/app.slint
-msgid "Write and Restore wait while an emulator runs, since it overwrites the save when it exits. Always checked: {}."
-msgstr "Escribir y Restaurar esperan mientras se ejecuta un emulador, ya que sobrescribe la partida al salir. Siempre se comprueban: {}."
+msgid "Always checked: {}."
+msgstr "Siempre se comprueban: {}."
 
 #: app/gui/ui/app.slint
 msgid "Another process name"
@@ -661,11 +580,6 @@ msgstr "Añadir"
 #: app/gui/ui/app.slint
 msgid "Confirmed changes only"
 msgstr "Solo cambios confirmados"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Changes tagged Derived (worked out from the game's code, not yet checked in game) are refused. Changes already in Review stay."
-msgstr "Se rechazan los cambios marcados como Deducido (obtenidos del código del juego, aún sin comprobar en el juego). Los cambios que ya están en Revisión se mantienen."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -693,27 +607,13 @@ msgstr "Buscar una nueva versión al iniciar"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
-msgid "Asks GitHub for the latest release. Nothing is downloaded until you choose to update."
-msgstr "Consulta en GitHub la última versión publicada. No se descarga nada hasta que decidas actualizar."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
 msgid "Show what changed after an update"
 msgstr "Mostrar los cambios tras una actualización"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
-msgid "Once, on the first start of a new version: the changes since the version before, from GitHub."
-msgstr "Una vez, al primer inicio de una nueva versión: los cambios desde la versión anterior, desde GitHub."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
 msgid "Other versions"
 msgstr "Otras versiones"
-
-#: app/gui/ui/app.slint
-msgid "Go back to an older release, or forward again. Downloaded from GitHub and checked like an update."
-msgstr "Vuelve a una versión anterior, o de nuevo hacia delante. Se descarga de GitHub y se verifica como una actualización."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -745,20 +645,12 @@ msgid "System info"
 msgstr "Información del sistema"
 
 #: app/gui/ui/app.slint
-msgid "For a bug report: version, system, drawing, size and language."
-msgstr "Para informar de un error: versión, sistema, dibujo, tamaño e idioma."
-
-#: app/gui/ui/app.slint
 msgid "Reset settings"
 msgstr "Restablecer ajustes"
 
 #: app/gui/ui/app.slint
 msgid "Every setting goes back to its default, recent saves, save folders and emulators included."
 msgstr "Todos los ajustes vuelven a su valor predeterminado, incluidas las partidas recientes, carpetas de partidas y emuladores."
-
-#: app/gui/ui/app.slint
-msgid "Every setting back to its default"
-msgstr "Todos los ajustes a su valor predeterminado"
 
 #: app/gui/ui/app.slint
 msgid "Reset…"
@@ -897,12 +789,9 @@ msgstr "Acerca de"
 msgid "Save file"
 msgstr "Archivo de partida"
 
-#. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/ui/app.slint
-msgid "{} value not written yet"
-msgid_plural "{} values not written yet"
-msgstr[0] "{} valor aún sin escribir"
-msgstr[1] "{} valores aún sin escribir"
+msgid "Not written yet"
+msgstr "Aún sin escribir"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/app.slint
@@ -934,11 +823,6 @@ msgstr "La versión {} está disponible"
 #: app/gui/ui/app.slint
 msgid "Stop offering newer versions on start"
 msgstr "No ofrecer versiones más recientes al iniciar"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/app.slint
-msgid "Turns off “Check for a new version on start”, so {} does not ask to update right away."
-msgstr "Desactiva «Buscar una nueva versión al iniciar», para que la {} no pida actualizarse enseguida."
 
 #: app/gui/ui/app.slint
 msgid "Write or undo the staged changes before restarting."
@@ -1092,6 +976,10 @@ msgid "was {}"
 msgstr "antes {}"
 
 #: app/gui/ui/common.slint
+msgid "Show in the Database"
+msgstr "Ver en la base de datos"
+
+#: app/gui/ui/common.slint
 msgid "No match"
 msgstr "Sin resultados"
 
@@ -1099,8 +987,7 @@ msgstr "Sin resultados"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/common.slint app/gui/ui/pages/collections.slint
-#: app/gui/ui/pages/equipment.slint app/gui/ui/pages/unlocks.slint
+#: app/gui/ui/common.slint app/gui/ui/pages/equipment.slint
 msgid "Search"
 msgstr "Buscar"
 
@@ -1113,6 +1000,11 @@ msgstr "{}: {}, completo"
 msgid "Complete"
 msgstr "Completo"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
+#: app/gui/src/views/options_ui.rs app/gui/ui/common.slint
+msgid "Max"
+msgstr "Máximo"
+
 #: app/gui/ui/common.slint
 msgid "Technical details"
 msgstr "Detalles técnicos"
@@ -1120,11 +1012,6 @@ msgstr "Detalles técnicos"
 #: app/gui/ui/common.slint
 msgid "More…"
 msgstr "Más…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "in the box"
-msgstr "en la caja"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
 #: app/gui/ui/fill.slint
@@ -1139,26 +1026,9 @@ msgstr "Vista ampliada"
 msgid "Compact view"
 msgstr "Vista compacta"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
 #: app/gui/ui/fill.slint
-msgid "Puts the items you pick into empty slots, one stack each: whole categories, or single items. Items already in the box are left out."
-msgstr "Coloca los objetos elegidos en las ranuras vacías, una pila de cada uno: categorías enteras u objetos sueltos. Los que ya están en la caja se omiten."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "Tick a whole category, or open it to pick single items."
-msgstr "Marca una categoría entera o ábrela para elegir objetos sueltos."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/fill.slint app/gui/ui/pages/items.slint
-msgid "Count"
-msgstr "Cantidad"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "Staged: undo it in Review until you write."
-msgstr "Pendiente: puedes deshacerlo en Revisión hasta que escribas."
+msgid "Count of each"
+msgstr "Cantidad de cada uno"
 
 #: app/gui/ui/fix.slint
 msgid "Open its page"
@@ -1171,11 +1041,6 @@ msgstr "Reparar partida"
 #: app/gui/ui/fix.slint
 msgid "Nothing is broken, and the save's copies agree."
 msgstr "No hay nada dañado y las copias de la partida coinciden."
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/advanced.slint
-msgid "Every byte range of the save, named from the game's own loader · read-only, character {}"
-msgstr "Cada rango de bytes de la partida, con nombres del propio cargador del juego · solo lectura, personaje {}"
 
 #: app/gui/ui/pages/advanced.slint
 msgid "Filter by name, manager or offset"
@@ -1207,8 +1072,8 @@ msgid "Confidence"
 msgstr "Certeza"
 
 #: app/gui/ui/pages/advanced.slint
-msgid "Pick a row to see its bytes. A * marks bytes changed by edits that are not written yet."
-msgstr "Elige una fila para ver sus bytes. Un * marca los bytes cambiados por ediciones aún sin escribir."
+msgid "Pick a row to see its bytes."
+msgstr "Elige una fila para ver sus bytes."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Cards.kt
 #: app/gui/ui/pages/cards.slint
@@ -1251,22 +1116,11 @@ msgstr "Desbloquear"
 msgid "The game cannot make this: {}."
 msgstr "El juego no puede producir esto: {}."
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/character.slint
-msgid "Confirmed in game except where marked"
-msgstr "Confirmado en el juego salvo donde se indica"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Nav.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint app/gui/ui/pages/equipment.slint
 msgid "Hunter"
 msgstr "Cazador"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Written to the save, the player record and the Guild Card."
-msgstr "Se escribe en la partida, el registro del jugador y la tarjeta del gremio."
 
 #: app/gui/ui/pages/character.slint
 msgid "Hunter name"
@@ -1279,25 +1133,9 @@ msgid "Hunter Rank"
 msgstr "Rango de cazador"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Follows HR points"
-msgstr "Sigue a los puntos RC"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "HR points"
 msgstr "Puntos RC"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/targets.rs app/gui/src/views/overview.rs
-#: app/gui/ui/pages/character.slint
-msgid "Zenny"
-msgstr "Zenis"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/goals.rs app/gui/src/targets.rs app/gui/ui/pages/character.slint
-msgid "Wycademy points"
-msgstr "Puntos de la Wycademia"
 
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Play time"
@@ -1312,6 +1150,17 @@ msgstr "Horas jugadas"
 #: app/gui/ui/pages/character.slint
 msgid "Minutes played"
 msgstr "Minutos jugados"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs app/gui/src/views/overview.rs
+#: app/gui/ui/pages/character.slint
+msgid "Zenny"
+msgstr "Zenis"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs app/gui/ui/pages/character.slint
+msgid "Wycademy points"
+msgstr "Puntos de la Wycademia"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1337,11 +1186,6 @@ msgid "Hub star level"
 msgstr "Nivel de estrellas del campamento"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "The game raises star levels when every urgent quest of a level is cleared."
-msgstr "El juego sube el nivel de estrellas al completar todas las misiones urgentes de un nivel."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Quest counter"
 msgstr "Contador de misiones"
@@ -1352,31 +1196,13 @@ msgid "Courier points"
 msgstr "Puntos del Mensajero Felyne"
 
 #: app/gui/ui/pages/character.slint
-msgid "Quests completed as the Courier counts them, not shown in game; past 210 the count stays between 210 and 419. Each 1,000 Courier points become 10 Special Permits for a deviant, up to 10,000 points."
-msgstr "Misiones completadas según las cuenta el Mensajero Felyne, no se muestra en el juego; a partir de 210 la cuenta se queda entre 210 y 419. Cada 1.000 puntos del Mensajero se convierten en 10 Licencias para un mutado, hasta 10.000 puntos."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/targets.rs app/gui/ui/pages/character.slint
-msgid "Start in"
-msgstr "Empezar en"
-
-#: app/gui/ui/pages/character.slint
-msgid "Where the next load starts"
-msgstr "Dónde empieza la próxima carga"
+msgid "Next load starts in"
+msgstr "La próxima carga empieza en"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Housekeeper"
 msgstr "Ayudante"
-
-#: app/gui/ui/pages/character.slint
-msgid "Room Service, Change Housekeeper"
-msgstr "Ayudante, Cambiar ayudante"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "As character creation sets it, numbered as the game shows it."
-msgstr "Como en la creación del personaje, numerado como en el juego."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/src/views/database.rs
@@ -1398,10 +1224,6 @@ msgstr "Tipo 1 (hombre)"
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Type 2 (female)"
 msgstr "Tipo 2 (mujer)"
-
-#: app/gui/ui/pages/character.slint
-msgid "Face, hairstyle, voice"
-msgstr "Cara, peinado, voz"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1440,13 +1262,16 @@ msgstr "Tarjeta del gremio"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
-msgid "As the card editor in game sets them. Locked entries can be picked too: the card then says so."
-msgstr "Como los pone el editor de tarjeta del juego. También se pueden elegir entradas bloqueadas: la tarjeta lo indica entonces."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
 msgid "Title"
 msgstr "Título"
+
+#: app/gui/ui/pages/character.slint
+msgid "Link"
+msgstr "Enlace"
+
+#: app/gui/ui/pages/character.slint
+msgid "Second word"
+msgstr "Segunda palabra"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
@@ -1478,19 +1303,9 @@ msgid "Style and Hunter Arts"
 msgstr "Estilo y técnicas de caza"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "What you have on now. Loading a My Set in game replaces them with the set's."
-msgstr "Lo que llevas ahora. Cargar un set de equipo en el juego los sustituye por los del set."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Armor pigment"
 msgstr "Pigmento de la armadura"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "The colours of the armor you have on now. Each My Set keeps its own (Equipment, My Sets)."
-msgstr "Los colores de la armadura que llevas ahora. Cada set de equipo guarda los suyos (Equipo, Sets de equipo)."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1560,11 +1375,6 @@ msgid "Hunting styles"
 msgstr "Estilos de caza"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Quests done with each style. Your Palico's lines name the most and least used."
-msgstr "Misiones hechas con cada estilo. Las frases de tu Palico nombran el más y el menos usado."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
 #: app/core/src/character.rs app/gui/ui/pages/character.slint
 #: app/gui/ui/pages/sets.slint
@@ -1611,11 +1421,6 @@ msgstr "Estilo valeroso"
 msgid "Weapon usage"
 msgstr "Uso de armas"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Quests completed with each weapon, as the Guild Card counts them. The largest total is the main weapon."
-msgstr "Misiones completadas con cada arma, según las cuenta la tarjeta del gremio. El total más alto es el arma principal."
-
 #: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
 #: app/gui/ui/pages/character.slint
 msgid "Weapon"
@@ -1657,6 +1462,26 @@ msgstr "Todos los niveles…"
 #: app/gui/ui/pages/collections.slint
 msgid "Max permits…"
 msgstr "Licencias al máximo…"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search Hunter Arts"
+msgstr "Buscar técnicas de caza"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search dishes"
+msgstr "Buscar platos"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search ingredients"
+msgstr "Buscar ingredientes"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search awards"
+msgstr "Buscar premios"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search deviants"
+msgstr "Buscar mutados"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
@@ -1702,8 +1527,12 @@ msgid "Special Permits"
 msgstr "Licencias"
 
 #: app/gui/ui/pages/collections.slint
-msgid "Permit points · at the Courier"
-msgstr "Puntos de licencia · en el Mensajero"
+msgid "Permit points"
+msgstr "Puntos de licencia"
+
+#: app/gui/ui/pages/collections.slint
+msgid "At the Courier"
+msgstr "En el Mensajero"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/gui/ui/pages/collections.slint
@@ -1743,15 +1572,6 @@ msgid "Levels cleared of {}"
 msgstr "Niveles completados de {}"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-msgid "Your record: {}–{} %"
-msgstr "Tu récord: {}–{} %"
-
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-msgid "No record yet"
-msgstr "Aún sin récord"
-
-#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/database.slint
 msgid "mini ≤ {} %"
 msgstr "mini ≤ {} %"
@@ -1779,61 +1599,32 @@ msgid "Carves"
 msgstr "Tallas"
 
 #: app/gui/ui/pages/database.slint
-msgid "Edit on the Monsters page"
-msgstr "Editar en la página Monstruos"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Mini"
-msgstr "Mini"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Silver"
-msgstr "Plata"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Gold"
-msgstr "Oro"
+msgid "Edit in Monsters"
+msgstr "Editar en Monstruos"
 
 #: app/gui/ui/pages/database.slint
 msgid "Crown chances"
 msgstr "Probabilidades de corona"
 
-#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/database.slint
-msgid "Chance that a quest's {} is crown size, from the size the quest gives it and the game's size variation tables. The size rolled is assumed to be rounded down."
-msgstr "Probabilidad de que el {} de una misión tenga tamaño de corona, según el tamaño que le da la misión y las tablas de variación de tamaño del juego. Se supone que el tamaño obtenido se redondea hacia abajo."
+msgid "Derived: worked out from the game's code, not yet checked in game. The chance that a quest's monster is crown size, from the size the quest gives it and the game's size variation tables; the size rolled is assumed to be rounded down."
+msgstr "Deducido: obtenido del código del juego, aún sin comprobar en el juego. La probabilidad de que el monstruo de una misión tenga tamaño de corona, según el tamaño que le da la misión y las tablas de variación de tamaño del juego; se supone que el tamaño obtenido se redondea hacia abajo."
 
 #: app/gui/ui/pages/database.slint
 msgid "Gold crown"
 msgstr "Corona de oro"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/database.slint
-msgid "Size {} % or larger, best quests first."
-msgstr "Tamaño {} % o más, mejores misiones primero."
-
 #: app/gui/ui/pages/database.slint
 msgid "Mini crown"
 msgstr "Corona mini"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/database.slint
-msgid "Size {} % or smaller, best quests first."
-msgstr "Tamaño {} % o menos, mejores misiones primero."
 
 #: app/gui/ui/pages/database.slint
 msgid "The game has no carve table for it."
 msgstr "El juego no tiene tabla de talla para este monstruo."
 
 #: app/gui/ui/pages/database.slint
-msgid "Edit on the Quests page"
-msgstr "Editar en la página Misiones"
+msgid "Edit in Quests"
+msgstr "Editar en Misiones"
 
 #: app/gui/ui/pages/database.slint
 msgid "Subquest"
@@ -1850,10 +1641,6 @@ msgstr "Monstruo"
 #: app/gui/ui/pages/database.slint
 msgid "Can be"
 msgstr "Margen"
-
-#: app/gui/ui/pages/database.slint
-msgid "Details"
-msgstr "Detalles"
 
 #: app/gui/ui/pages/database.slint
 msgid "Rewards"
@@ -1919,7 +1706,7 @@ msgstr "Niveles"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/palicoes.slint
+#: app/gui/ui/pages/equipment.slint app/gui/ui/pages/palicoes.slint
 msgid "Skills"
 msgstr "Habilidades"
 
@@ -2039,10 +1826,6 @@ msgstr "Ningún equipo coincide."
 msgid "Pick a piece of equipment."
 msgstr "Elige una pieza de equipo."
 
-#: app/gui/ui/pages/database.slint
-msgid "The game's own data, next to this save. Nothing on this page is edited."
-msgstr "Los datos del propio juego, junto a esta partida. En esta página no se edita nada."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/equipment.slint
 msgid "Box slot {}: {}"
@@ -2123,12 +1906,6 @@ msgstr "‹ Volver a la caja"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "{} · box slot {} · ID {}"
-msgstr "{} · espacio {} de la caja · ID {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/src/views/sets_ui.rs app/gui/ui/pages/equipment.slint
 msgid "{} · box slot {}"
 msgstr "{} · espacio {} de la caja"
@@ -2137,6 +1914,10 @@ msgstr "{} · espacio {} de la caja"
 #: app/gui/ui/pages/equipment.slint
 msgid "Add equipment here"
 msgstr "Añadir equipo aquí"
+
+#: app/gui/ui/pages/equipment.slint
+msgid "Share as text…"
+msgstr "Compartir como texto…"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2151,6 +1932,27 @@ msgstr "En uso en {}. Cámbialo en el juego antes de sustituir o quitar esta pie
 msgid "Level"
 msgstr "Nivel"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Skill {}"
+msgstr "Habilidad {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Points of skill {}"
+msgstr "Puntos de la habilidad {}"
+
+#: app/gui/ui/pages/equipment.slint
+msgid "Slots"
+msgstr "Espacios"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Decoration slots"
+msgstr "Espacios para adornos"
+
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
@@ -2159,11 +1961,9 @@ msgid_plural "{} of {n} slots used"
 msgstr[0] "{} de {n} espacio usado"
 msgstr[1] "{} de {n} espacios usados"
 
-#: app/core/src/palico.rs app/gui/src/targets.rs
-#: app/gui/src/views/character_page.rs app/gui/src/views/palicoes.rs
-#: app/gui/src/views/sets_ui.rs app/gui/ui/pages/equipment.slint
-msgid "None"
-msgstr "Ninguno"
+#: app/gui/ui/pages/equipment.slint
+msgid "Add decoration…"
+msgstr "Añadir adorno…"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2172,10 +1972,6 @@ msgid "{n} slot"
 msgid_plural "{n} slots"
 msgstr[0] "{n} espacio"
 msgstr[1] "{n} espacios"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Add decoration…"
-msgstr "Añadir adorno…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
@@ -2202,44 +1998,10 @@ msgstr "Cambiar aspecto…"
 msgid "Restore own look"
 msgstr "Recuperar aspecto propio"
 
-#: app/gui/ui/pages/equipment.slint
-msgid "Looks of the same part that this piece's class and your body type can wear. Skills, slots and defense stay."
-msgstr "Aspectos de la misma parte que pueden llevar la clase de esta pieza y tu tipo de cuerpo. Las habilidades, los espacios y la defensa se mantienen."
-
-#: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
-#: app/gui/ui/pages/equipment.slint
-msgid "Talisman"
-msgstr "Talismán"
-
 #. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
-msgid "Skill {}"
-msgstr "Habilidad {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "Points of skill {}"
-msgstr "Puntos de la habilidad {}"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Slots"
-msgstr "Espacios"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "Decoration slots"
-msgstr "Espacios para adornos"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Share as text…"
-msgstr "Compartir como texto…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "The 36 bytes of this box entry. Select to copy."
-msgstr "Los 36 bytes de esta entrada de la caja. Selecciona para copiar."
+msgid "ID {}"
+msgstr "ID {}"
 
 #: app/gui/ui/pages/equipment.slint
 msgid "Show in Save map"
@@ -2262,16 +2024,6 @@ msgstr "Sustituir espacio {} de la caja"
 #: app/gui/ui/pages/equipment.slint
 msgid "Add to box slot {}"
 msgstr "Añadir al espacio {} de la caja"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "The piece keeps its skills, slots and defense; only its look changes."
-msgstr "La pieza conserva sus habilidades, espacios y defensa; solo cambia su aspecto."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "New pieces start at level 1 with no decorations; edit them afterwards."
-msgstr "Las piezas nuevas empiezan en el nivel 1 sin adornos; edítalas después."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2304,19 +2056,25 @@ msgstr "Espacio {}: vacío"
 msgid "Slot {}: {} ×{}"
 msgstr "Espacio {}: {} ×{}"
 
+#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
-msgid "Item loadouts · confirmed in game except where marked"
-msgstr "Sets de objetos · confirmado en el juego salvo donde se indica"
+msgid "{} of {} loadouts used"
+msgstr "{} de {} sets usados"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
-msgid "{} / {} slots used · confirmed in game except where marked"
-msgstr "{} / {} espacios usados · confirmado en el juego salvo donde se indica"
+msgid "{} of {} slots used"
+msgstr "{} de {} espacios usados"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
 msgid "Add item"
 msgstr "Añadir objeto"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+#: app/gui/ui/pages/items.slint
+msgid "Fill box…"
+msgstr "Llenar caja…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
@@ -2327,11 +2085,6 @@ msgstr "Ordenar y juntar…"
 #: app/gui/ui/pages/items.slint
 msgid "Max counts…"
 msgstr "Cantidades al máximo…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "Fill box…"
-msgstr "Llenar caja…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/App.kt
 #: app/gui/ui/pages/items.slint
@@ -2363,11 +2116,6 @@ msgstr "Sets de objetos"
 #: app/gui/src/targets.rs app/gui/ui/pages/items.slint
 msgid "Wystones"
 msgstr "Wypiedras"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
-msgstr "Definitive Edition: las wypiedras que llevas a las misiones, como las elige Gestionar wypiedras: las del cazador en la caja de objetos, las del Gatador en el Tablón de camaradas. Cada tipo va en una sola ranura de un par."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
@@ -2412,11 +2160,6 @@ msgstr "Set {}"
 msgid "Loadout name"
 msgstr "Nombre del set"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "The 32 pouch positions the loadout fills, with the counts it takes from the box."
-msgstr "Las 32 posiciones de la bolsa que llena el set, con las cantidades que toma de la caja."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
@@ -2434,6 +2177,12 @@ msgstr "Espacio {} de la caja de objetos"
 #: app/gui/src/targets.rs app/gui/ui/pages/items.slint
 msgid "Pouch slot {}"
 msgstr "Espacio {} de la bolsa"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+#: app/gui/ui/pages/items.slint
+msgid "Count"
+msgstr "Cantidad"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
@@ -2483,10 +2232,25 @@ msgstr "Capturados de {}"
 msgid "Smallest size of {}"
 msgstr "Tamaño mínimo de {}"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Mini"
+msgstr "Mini"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/monsters.slint
 msgid "Largest size of {}"
 msgstr "Tamaño máximo de {}"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Gold"
+msgstr "Oro"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Silver"
+msgstr "Plata"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/ui/pages/monsters.slint
@@ -2519,10 +2283,9 @@ msgstr "Solo grandes"
 msgid "Hunted"
 msgstr "Cazados"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/ui/pages/monsters.slint
-msgid "Hunted counts kills only; the game's monster list shows hunted plus captured. Every edit also rebuilds the Guild Card's monster log."
-msgstr "Cazados cuenta solo las muertes; la lista de monstruos del juego muestra cazados más capturados. Cada edición también reconstruye el registro de monstruos de la tarjeta del gremio."
+msgid "Hunted counts kills only; the game's monster list shows hunted plus captured."
+msgstr "Cazados cuenta solo las muertes; la lista de monstruos del juego muestra cazados más capturados."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/monsters.slint
@@ -2538,10 +2301,6 @@ msgstr "Mínimo"
 #: app/gui/src/targets.rs app/gui/ui/pages/monsters.slint
 msgid "Largest"
 msgstr "Máximo"
-
-#: app/gui/ui/pages/monsters.slint
-msgid "Sizes are % of the monster's base size. At or below its mini size it has the mini crown; at or above its silver or gold size, that crown. Click a size to see the monster's own sizes. The crown awards read the Guild Card's monster log, which every edit rebuilds."
-msgstr "Los tamaños son un % del tamaño base del monstruo. Igual o por debajo de su tamaño mini, tiene la corona mini; igual o por encima de su tamaño de plata o de oro, esa corona. Haz clic en un tamaño para ver los tamaños propios del monstruo. Los premios de coronas leen el registro de monstruos de la tarjeta del gremio, que cada edición reconstruye."
 
 #: app/gui/ui/pages/monsters.slint
 msgid "Notes"
@@ -2606,20 +2365,10 @@ msgstr "En Revisión"
 msgid "Preview…"
 msgstr "Vista previa…"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/overview.slint
-msgid "Character {}, {} · confirmed in game except where marked"
-msgstr "Personaje {}, {} · confirmado en el juego salvo donde se indica"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 #: app/gui/ui/pages/overview.slint
 msgid "Quick goals"
 msgstr "Objetivos rápidos"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
-#: app/gui/ui/pages/overview.slint
-msgid "Each goal adds its changes to Review. Nothing is written until you press Write."
-msgstr "Cada objetivo añade sus cambios a Revisión. No se escribe nada hasta que pulses Escribir."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 #: app/gui/ui/pages/overview.slint
@@ -2657,6 +2406,11 @@ msgstr "Equipar {}"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/ui/pages/palicoes.slint
+msgid "Import Palico…"
+msgstr "Importar camarada…"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
+#: app/gui/ui/pages/palicoes.slint
 msgid "No StreetPass Palicoes."
 msgstr "No hay camaradas de StreetPass."
 
@@ -2674,11 +2428,6 @@ msgstr "No hay camaradas en esta partida."
 #: app/gui/ui/pages/palicoes.slint
 msgid "No Palico matches the search."
 msgstr "Ningún camarada coincide con la búsqueda."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
-#: app/gui/ui/pages/palicoes.slint
-msgid "Import Palico…"
-msgstr "Importar camarada…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/ui/pages/palicoes.slint
@@ -2723,11 +2472,6 @@ msgstr "Dueño original"
 msgid "Support moves"
 msgstr "Movimientos de apoyo"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
-#: app/gui/ui/pages/palicoes.slint
-msgid "Innate entries come with the forte; taught slots are the ones the Palico Dojo fills. The game draws the rest when the Palico is born."
-msgstr "Las entradas innatas vienen con la especialidad; los espacios enseñados son los que llena el dojo de Palicos. El resto lo sortea el juego cuando nace el Palico."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/ui/pages/quests.slint
@@ -2750,11 +2494,6 @@ msgstr "Vista: {}"
 msgid "Failed: {}"
 msgstr "Fallida: {}"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
-#: app/gui/ui/pages/quests.slint
-msgid "The last ten records of your Guild Card, newest first, as the game wrote them. Read only."
-msgstr "Los diez últimos registros de tu tarjeta del gremio, del más reciente al más antiguo, tal como los escribió el juego. Solo lectura."
-
 #: app/gui/ui/pages/quests.slint
 msgid "Date"
 msgstr "Fecha"
@@ -2775,11 +2514,6 @@ msgstr "Grupo"
 #: app/gui/ui/pages/quests.slint
 msgid "No record yet."
 msgstr "Aún no hay registros."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
-#: app/gui/ui/pages/quests.slint
-msgid "Your best time per Arena quest, as a solo clear with the set picked. The rank follows the time; the Arena Counter's best time follows yours."
-msgstr "Tu mejor tiempo por misión de la arena, en solitario con el equipo elegido. El rango sigue al tiempo; el mejor tiempo del mostrador de la arena sigue al tuyo."
 
 #: app/gui/ui/pages/quests.slint
 msgid "Best time"
@@ -2820,10 +2554,9 @@ msgstr "Buscar misiones por nombre o número"
 msgid "Cleared"
 msgstr "Completada"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/ui/pages/quests.slint
-msgid "A red line means the quest is not on the board yet and says what unlocks it. Clearing a quest also marks it seen and completes its quest sets, as the game does."
-msgstr "Una línea roja indica que la misión aún no está en el tablón y dice qué la desbloquea. Completar una misión también la marca como vista y completa sus grupos de misiones, como hace el juego."
+msgid "No."
+msgstr "N.º"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/quests.slint
@@ -2879,16 +2612,6 @@ msgstr "Aceptada"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
 #: app/gui/ui/pages/requests.slint
-msgid "Accepted posts the request's quest on the board, as talking to the villager does."
-msgstr "Aceptada publica la misión de la petición en el tablón, como al hablar con el aldeano."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
-#: app/gui/ui/pages/requests.slint
-msgid "Reported: the cleared quest was reported back to the villager. Unticked, the game asks you to report it. The game hands out the reward only when you report yourself, so ticking it here loses that reward."
-msgstr "Informada: la misión completada se informó al aldeano. Sin marcar, el juego te pide que informes. El juego solo entrega la recompensa cuando informas tú mismo al aldeano, así que marcarla aquí hace perder esa recompensa."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
-#: app/gui/ui/pages/requests.slint
 msgid "No request matches the search."
 msgstr "Ninguna petición coincide con la búsqueda."
 
@@ -2921,12 +2644,6 @@ msgstr "Informada: {}"
 #: app/gui/ui/pages/sets.slint
 msgid "Style"
 msgstr "Estilo"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Arts for the {}"
-msgstr "Técnicas para: {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
@@ -2971,10 +2688,9 @@ msgstr "Nombre del set"
 msgid "Clear set"
 msgstr "Vaciar set"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
-msgid "An unused set. Save what you have on into it, as the game's Register does, then change it here."
-msgstr "Un set sin usar. Guarda en él lo que llevas, como hace el registro del juego, y luego cámbialo aquí."
+msgid "An unused set."
+msgstr "Un set sin usar."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
@@ -2987,24 +2703,9 @@ msgid "Gear"
 msgstr "Equipo"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Pieces of the Palico box."
-msgstr "Piezas de la caja de camarada."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Pieces of the hunter box, with the decorations they hold. A piece a set uses can't be replaced or removed from the box."
-msgstr "Piezas de la caja del cazador, con sus adornos. Una pieza que usa un set no se puede sustituir ni quitar de la caja."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/sets.slint
 msgid "Pigment"
 msgstr "Pigmento"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "The colours the hunter wears with this set, applied when it is loaded."
-msgstr "Los colores que se llevan con este set, aplicados al cargarlo."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
@@ -3015,11 +2716,6 @@ msgstr "Sustituir por lo que llevas"
 #: app/gui/ui/pages/unlocks.slint
 msgid "NEW"
 msgstr "NEW"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
-msgid "A pet is adopted from its village's pet menu the first time it is used; that gives its first costume. A pet wears costumes of its own kind: Moofy's or the Poogies'."
-msgstr "Una mascota se adopta la primera vez que se usa el menú de mascotas de su aldea, que le da su primer disfraz. Una mascota lleva disfraces de su especie: los de Moofy o los de los Poogie."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
@@ -3036,11 +2732,6 @@ msgstr "Adoptada"
 #: app/gui/src/targets.rs app/gui/ui/pages/unlocks.slint
 msgid "Moofah affection"
 msgstr "Cariño de los Moofah"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
-msgid "Petting a Moofah raises it by one, up to 10, and each quest lowers it by 2. At 6 the game unlocks the title word Moofah, which an edit to 6 or more also does."
-msgstr "Acariciar a un Moofah lo sube en 1, hasta 10, y cada misión lo baja en 2. Con 6 el juego desbloquea la palabra de título Moofah; un cambio a 6 o más también lo hace."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 #: app/gui/ui/pages/unlocks.slint
@@ -3069,11 +2760,6 @@ msgstr "Regalos de los Moofah"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 #: app/gui/ui/pages/unlocks.slint
-msgid "A Bherna Moofah gives a Moofah Fleeceball the first time it is petted after a quest, counted up to 10. At 10 the game grants the award Ball of Moofah Wool after the next petting; an edit to 10 grants it now."
-msgstr "Un Moofah de Bherna da una Bola lana Moofah la primera vez que se le acaricia tras una misión, contada hasta 10. A 10 el juego concede el premio Ovillo de Moofah tras la siguiente caricia; un cambio a 10 lo concede ya."
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
 msgid "Fleeceballs received"
 msgstr "Bolas de lana recibidas"
 
@@ -3086,6 +2772,10 @@ msgstr "Desbloquear todo…"
 #: app/gui/ui/pages/unlocks.slint
 msgid "Lock all…"
 msgstr "Bloquear todo…"
+
+#: app/gui/ui/pages/unlocks.slint
+msgid "Search this list"
+msgstr "Buscar en esta lista"
 
 #: app/core/src/character.rs app/gui/src/assets.rs
 msgid "Special Permit"
@@ -3356,8 +3046,8 @@ msgstr[0] "{} petición"
 msgstr[1] "{} peticiones"
 
 #: app/gui/src/goals.rs
-msgid "Star levels and story events stay to the game: they follow after your next quest. Completed quest sets are recorded too."
-msgstr "Los niveles de estrellas y los eventos de la historia quedan a cargo del juego: llegan tras tu próxima misión. También se registran los grupos de misiones completados."
+msgid "Star levels and story events follow after your next quest."
+msgstr "Los niveles de estrellas y los eventos de la historia llegan tras tu próxima misión."
 
 #: app/gui/src/goals.rs
 msgid "Unlock all Hunter Arts"
@@ -3436,10 +3126,6 @@ msgstr[1] "{} premios"
 msgid "Your Guild Card has every award an edit can give."
 msgstr "Tu tarjeta del gremio tiene todos los premios que puede dar una edición."
 
-#: app/gui/src/goals.rs
-msgid "Veteran Hunter's Prize comes only from a save transfer and stays as it is. Both of the game's award lists are written, as the game does."
-msgstr "El Premio de cazador veterano solo se obtiene con una transferencia de partida y se queda como está. Se escriben las dos listas de premios del juego, como hace el juego."
-
 #: app/gui/src/goals.rs app/gui/src/targets.rs
 msgid "Hunter's Notes"
 msgstr "Notas del cazador"
@@ -3462,10 +3148,6 @@ msgid_plural "{} pages"
 msgstr[0] "{} página"
 msgstr[1] "{} páginas"
 
-#: app/gui/src/goals.rs
-msgid "Each page gets its NEW mark, as the game's own unlock does."
-msgstr "Cada página recibe su marca NEW, como al desbloquearla en el juego."
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
 msgid "{} monster"
@@ -3483,18 +3165,18 @@ msgstr "Todos los monstruos grandes tienen su corona mini y su corona de oro."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Gold crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "Récords de corona de oro para {} sin ella. También reconstruye el registro de monstruos de la tarjeta del gremio."
+msgid "Gold crown records for the {} without one."
+msgstr "Récords de corona de oro para {} sin ella."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Mini crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "Récords de corona mini para {} sin ella. También reconstruye el registro de monstruos de la tarjeta del gremio."
+msgid "Mini crown records for the {} without one."
+msgstr "Récords de corona mini para {} sin ella."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Gold crown records for the {} without one, and mini crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "Récords de corona de oro para {} sin ella y de corona mini para {} sin ella. También reconstruye el registro de monstruos de la tarjeta del gremio."
+msgid "Gold crown records for the {} without one, and mini crown records for the {} without one."
+msgstr "Récords de corona de oro para {} sin ella y de corona mini para {} sin ella."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3504,12 +3186,12 @@ msgstr[0] "{} récord"
 msgstr[1] "{} récords"
 
 #: app/gui/src/goals.rs
-msgid "The crown awards follow after your next quest in game."
-msgstr "Los premios de coronas llegan tras tu próxima misión en el juego."
-
-#: app/gui/src/goals.rs
 msgid "Quick goal · also rebuilds the Guild Card monster log"
 msgstr "Objetivo rápido · también reconstruye el registro de monstruos de la tarjeta del gremio"
+
+#: app/gui/src/goals.rs
+msgid "The crown awards follow after your next quest in game."
+msgstr "Los premios de coronas llegan tras tu próxima misión en el juego."
 
 #: app/gui/src/goals.rs
 msgid "HR 999"
@@ -3529,8 +3211,8 @@ msgstr "El RC ya es 999."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Raises HR {} to 999 and releases the HR limit, as the game does at 4,246,430 HR points."
-msgstr "Sube el RC {} a 999 y libera el límite de RC, como hace el juego con 4.246.430 puntos RC."
+msgid "Raises HR {} to 999 and releases the HR limit."
+msgstr "Sube el RC {} a 999 y libera el límite de RC."
 
 #: app/gui/src/goals.rs
 msgid "Max zenny and points"
@@ -3541,16 +3223,8 @@ msgid "zenny to 9,999,999"
 msgstr "zenis a 9.999.999"
 
 #: app/gui/src/goals.rs
-msgid "zenny"
-msgstr "zenis"
-
-#: app/gui/src/goals.rs
 msgid "Wycademy points to 9,999,999"
 msgstr "puntos de la Wycademia a 9.999.999"
-
-#: app/gui/src/goals.rs
-msgid "G rank points"
-msgstr "puntos de rango G"
 
 #: app/gui/src/goals.rs
 msgid "G rank village points to 20,000 in all four villages"
@@ -3562,10 +3236,6 @@ msgid "G rank points to 20,000 in {}"
 msgstr "puntos de rango G a 20.000 en {}"
 
 #: app/gui/src/goals.rs
-msgid "Low rank points"
-msgstr "puntos de rango bajo"
-
-#: app/gui/src/goals.rs
 msgid "Low rank village points to 20,000 in all four villages"
 msgstr "puntos de contribución de rango bajo a 20.000 en las cuatro aldeas"
 
@@ -3573,16 +3243,6 @@ msgstr "puntos de contribución de rango bajo a 20.000 en las cuatro aldeas"
 #: app/gui/src/goals.rs
 msgid "Low rank points to 20,000 in {}"
 msgstr "puntos de rango bajo a 20.000 en {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{} is already at the max"
-msgstr "{} ya está al máximo"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{} are already at the max"
-msgstr "{} ya están al máximo"
 
 #: app/gui/src/goals.rs
 msgid "Zenny and every point total are at the max."
@@ -3593,21 +3253,12 @@ msgstr "Los zenis y todos los totales de puntos están al máximo."
 msgid "{}."
 msgstr "{}."
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{}. {}."
-msgstr "{}. {}."
-
-#: app/gui/src/goals.rs
-msgid "Totals already at the max stay as they are."
-msgstr "Los totales que ya están al máximo no se modifican."
-
 #: app/gui/src/goals.rs
 msgid "Every item obtained"
 msgstr "Todos los objetos obtenidos"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/goals.rs app/gui/src/targets.rs app/gui/src/views/fill_ui.rs
+#: app/gui/src/goals.rs app/gui/src/targets.rs
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "{} objeto"
@@ -3627,12 +3278,12 @@ msgstr "Todos los objetos del juego están marcados como obtenidos."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Marks the {} you never had as obtained, as picking one up does. The Smithy then shows every material's name and the equipment those materials make."
-msgstr "Marca como obtenidos los {} que nunca has tenido, como al recogerlos. La herrería muestra entonces el nombre de cada material y el equipo que se fabrica con ellos."
+msgid "Marks the {} you never had as obtained."
+msgstr "Marca como obtenidos los {} que nunca has tenido."
 
 #: app/gui/src/goals.rs
-msgid "A Smithy entry also needs the game's progress to allow it. Items obtained are read by the shop, the Trader and some villagers' requests too."
-msgstr "Una entrada de la herrería también necesita que el progreso del juego la permita. La tienda, el comerciante y algunos encargos de aldeanos también leen los objetos obtenidos."
+msgid "A Smithy entry also needs the game's progress to allow it."
+msgstr "Una entrada de la herrería también necesita que el progreso del juego la permita."
 
 #: app/gui/src/goals.rs
 msgid "List every Smithy entry"
@@ -3644,19 +3295,8 @@ msgstr "La herrería lista cada arma, pieza de armadura, adorno y objeto de cama
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Lists the {} the Smithy does not show yet, in {}, each with its NEW mark, as the game does when it first lists one."
-msgstr "Lista las {} que la herrería aún no muestra, en {}, cada una con su marca NEW, como hace el juego la primera vez que lista una."
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/goals.rs
-msgid "{} list"
-msgid_plural "{} lists"
-msgstr[0] "{} lista"
-msgstr[1] "{} listas"
-
-#: app/gui/src/goals.rs
-msgid "Making them still takes their materials. Armor for the other body type stays unlisted, as in game."
-msgstr "Fabricarlos sigue requiriendo sus materiales. La armadura del otro tipo de cuerpo queda fuera de la lista, como en el juego."
+msgid "Lists the {} the Smithy does not show yet."
+msgstr "Lista las {} que la herrería aún no muestra."
 
 #: app/gui/src/goals.rs
 msgid "Every Guild Card title word, scene and pose"
@@ -3672,12 +3312,8 @@ msgstr "Todas las palabras de título, fondos y poses están desbloqueados."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} still locked for the Guild Card editor: title words, linking words, scenes and poses, each with its NEW mark."
-msgstr "Desbloquea las {} aún bloqueadas en el editor de la tarjeta del gremio: palabras de título, palabras de enlace, fondos y poses, cada una con su marca NEW."
-
-#: app/gui/src/goals.rs
-msgid "Some come from downloads, the Trader or collaborations in game."
-msgstr "En el juego, algunas vienen de descargas, del comerciante o de colaboraciones."
+msgid "Unlocks the {} still locked for the Guild Card editor."
+msgstr "Desbloquea las {} aún bloqueadas en el editor de la tarjeta del gremio."
 
 #: app/gui/src/goals.rs
 msgid "Max hunts"
@@ -3689,8 +3325,8 @@ msgstr "Todos los monstruos están cazados 9.999 veces."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Sets Hunted to 9,999 for the {} below it. Also rebuilds the Guild Card monster log."
-msgstr "Fija Cazados en 9.999 para {} por debajo de esa cifra. También reconstruye el registro de monstruos de la tarjeta del gremio."
+msgid "Sets Hunted to 9,999 for the {} below it."
+msgstr "Fija Cazados en 9.999 para {} por debajo de esa cifra."
 
 #: app/gui/src/goals.rs
 msgid "Every monster hunted 9,999 times"
@@ -3796,13 +3432,13 @@ msgstr "La caja de objetos ya está vacía."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Removes all {} from the pouch. You can undo it in Review until you write."
-msgstr "Vacía la bolsa ({}). Puedes deshacerlo en Revisión hasta que escribas."
+msgid "Removes all {} from the pouch."
+msgstr "Vacía la bolsa ({})."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Removes all {} from the item box. You can undo it in Review until you write."
-msgstr "Vacía la caja de objetos ({}). Puedes deshacerlo en Revisión hasta que escribas."
+msgid "Removes all {} from the item box."
+msgstr "Vacía la caja de objetos ({})."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
@@ -3832,8 +3468,8 @@ msgstr "Todas las mejoras del laboratorio están instaladas."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Installs the {} not installed yet, without spending Wycademy points or materials: the Item Box grows to its largest size and the Provision Division gets every supply drop set."
-msgstr "Instala las {} aún sin instalar, sin gastar puntos de la Wycademia ni materiales: la caja de objetos llega a su mayor tamaño y la División de provisiones obtiene todos los lotes de provisiones."
+msgid "Installs the {} not installed yet."
+msgstr "Instala las {} aún sin instalar."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3843,8 +3479,8 @@ msgstr[0] "{} mejora del laboratorio"
 msgstr[1] "{} mejoras del laboratorio"
 
 #: app/gui/src/goals.rs
-msgid "Each upgrade is offered too, as the game installs only offered ones. Box expansions can't be removed again here."
-msgstr "Cada mejora también se ofrece, porque el juego solo instala las ofrecidas. Aquí las ampliaciones de la caja ya no se pueden quitar."
+msgid "Box expansions can't be removed again here."
+msgstr "Aquí las ampliaciones de la caja ya no se pueden quitar."
 
 #: app/gui/src/goals.rs
 msgid "Every Poogie and Moofy costume"
@@ -3856,8 +3492,8 @@ msgstr "Tus mascotas tienen todos los disfraces."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} your pets don't have yet, each with its NEW mark."
-msgstr "Desbloquea los {} que tus mascotas aún no tienen, cada uno con su marca NEW."
+msgid "Unlocks the {} your pets don't have yet."
+msgstr "Desbloquea los {} que tus mascotas aún no tienen."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3867,8 +3503,8 @@ msgstr[0] "{} disfraz"
 msgstr[1] "{} disfraces"
 
 #: app/gui/src/goals.rs
-msgid "The Poogie Ball and Moofy Ball awards follow after your next quest. Some costumes come from downloads in game."
-msgstr "Los premios Pelota de Poogie y Bola Moofy llegan tras tu próxima misión. En el juego, algunos disfraces vienen de descargas."
+msgid "The Poogie Ball and Moofy Ball awards follow after your next quest."
+msgstr "Los premios Pelota de Poogie y Bola Moofy llegan tras tu próxima misión."
 
 #: app/gui/src/goals.rs
 msgid "Every Jukebox song"
@@ -3900,8 +3536,8 @@ msgstr "Todas las fórmulas se han combinado."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Marks the {} never combined as combined. The award for 130 recipes follows after your next quest."
-msgstr "Marca como combinadas las {} nunca combinadas. El premio por 130 fórmulas llega tras tu próxima misión."
+msgid "Marks the {} never combined as combined."
+msgstr "Marca como combinadas las {} nunca combinadas."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3911,8 +3547,8 @@ msgstr[0] "{} fórmula"
 msgstr[1] "{} fórmulas"
 
 #: app/gui/src/goals.rs
-msgid "A recipe never combined always succeeds the first time; these lose that bonus."
-msgstr "Una fórmula nunca combinada siempre sale bien la primera vez; estas pierden esa ventaja."
+msgid "A recipe never combined always succeeds the first time; these lose that bonus. The award for 130 recipes follows after your next quest."
+msgstr "Una fórmula nunca combinada siempre sale bien la primera vez; estas pierden esa ventaja. El premio por 130 fórmulas llega tras tu próxima misión."
 
 #: app/gui/src/goals.rs
 msgid "Every Gallery movie"
@@ -3924,8 +3560,8 @@ msgstr "La Galería del ayudante tiene todos los vídeos."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Adds the {} missing to the Housekeeper's Gallery, each with its NEW mark."
-msgstr "Añade los {} que faltan a la Galería del ayudante, cada uno con su marca NEW."
+msgid "Adds the {} missing to the Housekeeper's Gallery."
+msgstr "Añade los {} que faltan a la Galería del ayudante."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3945,8 +3581,8 @@ msgstr "Todas las entradas están desbloqueadas."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} not unlocked yet, each with its NEW mark where the game keeps one."
-msgstr "Desbloquea las {} aún bloqueadas, cada una con su marca NEW donde el juego guarda una."
+msgid "Unlocks the {} not unlocked yet."
+msgstr "Desbloquea las {} aún bloqueadas."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
@@ -4000,14 +3636,15 @@ msgid "Marks every level of the {} cleared: {}."
 msgstr "Marca como completados todos los niveles de {}: {}."
 
 #: app/gui/src/goals.rs
-msgid "G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which."
-msgstr "Los niveles de rango G solo aparecen en el juego tras completar una misión de rango G contra el monstruo base; cada fila indica cuál."
-
-#: app/gui/src/goals.rs
 msgid "Every deviant level cleared"
 msgstr "Todos los niveles de mutados completados"
 
-#: app/gui/src/goals.rs app/gui/src/views/overview.rs
+#: app/gui/src/goals.rs
+msgid "G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which."
+msgstr "Los niveles de rango G solo aparecen en el juego tras completar una misión de rango G contra el monstruo base; cada fila indica cuál."
+
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
+#: app/gui/src/views/overview.rs
 msgid "Hunter Arts"
 msgstr "Técnicas de caza"
 
@@ -4019,7 +3656,8 @@ msgstr "Marcar todas las técnicas de caza"
 msgid "Uncheck every Hunter Art"
 msgstr "Desmarcar todas las técnicas de caza"
 
-#: app/gui/src/goals.rs app/gui/src/views/overview.rs
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
+#: app/gui/src/views/overview.rs
 msgid "Canteen dishes"
 msgstr "Platos de la cantina"
 
@@ -4031,7 +3669,7 @@ msgstr "Marcar todos los platos de la cantina"
 msgid "Uncheck every Canteen dish"
 msgstr "Desmarcar todos los platos de la cantina"
 
-#: app/gui/src/goals.rs
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
 msgid "Canteen ingredients"
 msgstr "Ingredientes de la cantina"
 
@@ -4075,10 +3713,6 @@ msgstr "Desbloquea lo que te falta ({})."
 msgid "Locks all {} that are checked now."
 msgstr "Bloquea todo lo marcado ahora ({})."
 
-#: app/gui/src/goals.rs
-msgid "Both of the game's award lists are written, as the game does."
-msgstr "Se escriben las dos listas de premios del juego, como hace el juego."
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
 msgid "{}: all checked"
@@ -4105,8 +3739,8 @@ msgstr[1] "{} bytes"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "{} at {}{}. The Save map names every range."
-msgstr "{} en {}{}. El mapa de la partida da nombre a cada rango."
+msgid "{} at {}{}."
+msgstr "{} en {}{}."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/android/picker.rs app/gui/src/android/source.rs
@@ -4123,6 +3757,12 @@ msgstr "No se pudo escribir {}: {}"
 #: app/gui/src/system.rs
 msgid "The emulator"
 msgstr "El emulador"
+
+#: app/core/src/palico.rs app/gui/src/targets.rs
+#: app/gui/src/views/character_page.rs app/gui/src/views/palicoes.rs
+#: app/gui/src/views/sets_ui.rs
+msgid "None"
+msgstr "Ninguno"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/targets.rs
@@ -4288,6 +3928,11 @@ msgstr "Estilo de caza y técnicas de caza"
 msgid "{} pet"
 msgstr "Mascota de {}"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs
+msgid "Start in"
+msgstr "Empezar en"
+
 #: app/gui/src/targets.rs
 msgid "Guild Card Inbox"
 msgstr "Correo del gremio"
@@ -4386,7 +4031,7 @@ msgid "{} of {} listed"
 msgstr "{} de {} listadas"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/targets.rs
+#: app/gui/src/targets.rs app/gui/src/views/collections.rs
 msgid "{} of {} unlocked"
 msgstr "{} de {} desbloqueados"
 
@@ -5043,28 +4688,20 @@ msgstr "Cazadores de alquiler"
 msgid "Blocked-user List {}"
 msgstr "Usuarios bloqueados {}"
 
-#: app/gui/src/views/cards_ui.rs
-msgid "Cards received from other hunters. The game keeps them at the front of the list: removing one moves the later ones up, as its Delete does."
-msgstr "Tarjetas recibidas de otros cazadores. El juego las mantiene al principio de la lista: quitar una hace subir las siguientes, como su opción Eliminar."
-
-#: app/gui/src/views/cards_ui.rs
-msgid "Cards received by StreetPass on the 3DS. Move one to the Card List, as the Post Office does, or remove it. MHGU on Switch has no StreetPass and no way to open this list, so removing a card can't be checked in game: it stays Derived."
-msgstr "Tarjetas recibidas por StreetPass en la 3DS. Mueve una a la Lista de tarjetas, como hace la oficina de correos, o quítala. MHGU en Switch no tiene StreetPass ni forma de abrir esta lista, así que quitar una tarjeta no se puede comprobar en el juego: sigue siendo Deducido."
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/cards_ui.rs
-msgid "The party is hired for {n} more quest. The game picks new offers after every quest, so this list is read-only."
-msgid_plural "The party is hired for {n} more quests. The game picks new offers after every quest, so this list is read-only."
-msgstr[0] "El grupo está contratado para {n} misión más. El juego elige nuevas ofertas tras cada misión, así que esta lista es de solo lectura."
-msgstr[1] "El grupo está contratado para {n} misiones más. El juego elige nuevas ofertas tras cada misión, así que esta lista es de solo lectura."
+msgid "The party is hired for {n} more quest."
+msgid_plural "The party is hired for {n} more quests."
+msgstr[0] "El grupo está contratado para {n} misión más."
+msgstr[1] "El grupo está contratado para {n} misiones más."
 
 #: app/gui/src/views/cards_ui.rs
-msgid "No one is hired. The game picks new offers after every quest, so this list is read-only."
-msgstr "No hay nadie contratado. El juego elige nuevas ofertas tras cada misión, así que esta lista es de solo lectura."
+msgid "No one is hired."
+msgstr "No hay nadie contratado."
 
 #: app/gui/src/views/cards_ui.rs
-msgid "Hunters you blocked online, shared by the three characters. The game shows this list only online, so unblocking can't be checked offline: it stays Derived."
-msgstr "Cazadores que bloqueaste en línea, compartidos por los tres personajes. El juego solo muestra esta lista en línea, así que desbloquear no se puede comprobar sin conexión: sigue siendo Deducido."
+msgid "Hunters you blocked online, shared by the three characters."
+msgstr "Cazadores que bloqueaste en línea, compartidos por los tres personajes."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/cards_ui.rs
@@ -5240,64 +4877,27 @@ msgstr "Guardar la partida de MHXX"
 msgid "Exported {} to slot {} of the MHXX save"
 msgstr "{} exportado a la ranura {} de la partida de MHXX"
 
-#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/collections.rs app/gui/src/views/overview.rs
+msgid "Awards"
+msgstr "Premios"
+
 #: app/gui/src/views/collections.rs
-msgid "Hunter Arts {} / {}"
-msgstr "Técnicas de caza {} / {}"
+msgid "Deviants"
+msgstr "Mutados"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
-msgid "Canteen dishes {} / {}"
-msgstr "Platos de la cantina {} / {}"
+msgid "{} of {} earned"
+msgstr "{} de {} obtenidos"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
-msgid "Canteen ingredients {} / {}"
-msgstr "Ingredientes de la cantina {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Awards {} / {}"
-msgstr "Premios {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Deviants {} / {}"
-msgstr "Mutados {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Hunter Arts: {} / {}"
-msgstr "Técnicas de caza: {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Canteen dishes: {} / {}"
-msgstr "Platos de la cantina: {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Canteen ingredients: {} / {}"
-msgstr "Ingredientes de la cantina: {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Awards: {} / {}"
-msgstr "Premios: {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Deviants with every level cleared: {} / {}"
-msgstr "Mutados con todos los niveles completados: {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "{} · confirmed in game except where marked"
-msgstr "{} · confirmado en el juego salvo donde se indica"
+msgid "{} of {} deviants with every level cleared"
+msgstr "{} de {} mutados con todos los niveles completados"
 
 #: app/gui/src/views/collections.rs
-msgid "G-rank levels appear in game only once the game releases them (event flag 1226)."
-msgstr "Los niveles de rango G solo aparecen en el juego cuando este los habilita (indicador de evento 1226)."
+msgid "G-rank levels appear in game only once the game releases them."
+msgstr "Los niveles de rango G solo aparecen en el juego cuando este los habilita."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
@@ -5478,7 +5078,7 @@ msgid "none in the box"
 msgstr "ninguno en la caja"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/database.rs app/gui/src/views/fill_ui.rs
+#: app/gui/src/views/database.rs
 msgid "{} in the box"
 msgstr "{} en la caja"
 
@@ -5548,10 +5148,6 @@ msgid "This quest is not in the game's files: it comes as a download."
 msgstr "Esta misión no está en los archivos del juego: se descarga."
 
 #: app/gui/src/views/database.rs
-msgid "The chance of each item per reward drawn; how many are drawn is not in these files."
-msgstr "La probabilidad de cada objeto por recompensa sorteada; cuántas se sortean no está en estos archivos."
-
-#: app/gui/src/views/database.rs
 msgid "Rewards A"
 msgstr "Recompensas A"
 
@@ -5583,6 +5179,15 @@ msgstr "El juego no guarda récord de tamaño para este monstruo."
 #: app/gui/src/views/database.rs
 msgid "Always the same size: any record shows the gold crown."
 msgstr "Siempre del mismo tamaño: cualquier récord muestra la corona de oro."
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/database.rs
+msgid "Your record: {}–{} %"
+msgstr "Tu récord: {}–{} %"
+
+#: app/gui/src/views/database.rs
+msgid "No record yet"
+msgstr "Aún sin récord"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/database.rs
@@ -5652,18 +5257,13 @@ msgstr "{} · no cabe"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
-msgid "Hunter box: {} / {} slots used · confirmed in game except where marked"
-msgstr "Caja del cazador: {} / {} espacios usados · confirmado en el juego salvo donde se indica"
+msgid "{} of {} slots used in the hunter box"
+msgstr "{} de {} espacios usados en la caja del cazador"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
-msgid "Palico box: {} / {} slots used · confirmed in game"
-msgstr "Caja de camarada: {} / {} espacios usados · confirmado en el juego"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/equipment_page.rs
-msgid "{} · Talisman"
-msgstr "{} · Talismán"
+msgid "{} of {} slots used in the Palico box"
+msgstr "{} de {} espacios usados en la caja de camarada"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
@@ -6119,13 +5719,13 @@ msgstr "necesita {}, caja llena"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
-msgid "{} to add"
-msgstr "{} por añadir"
+msgid "{} of {} in the box"
+msgstr "{} de {} en la caja"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
-msgid "{} already in the box"
-msgstr "{} ya en la caja"
+msgid "{} to add"
+msgstr "{} por añadir"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
@@ -6390,8 +5990,8 @@ msgstr "mini ≤ {} % · plata ≥ {} % · oro ≥ {} %"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/monsters_page.rs
-msgid "{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked"
-msgstr "{} monstruos grandes, {} de ellos en la lista de la tarjeta del gremio · {} mostrados · confirmado en el juego salvo donde se indica"
+msgid "{} monsters · {} large, {} of them on the Guild Card"
+msgstr "{} monstruos · {} grandes, {} de ellos en la tarjeta del gremio"
 
 #: app/gui/src/views/monsters_page.rs
 msgid "no crowns"
@@ -6480,6 +6080,10 @@ msgstr "Cintura"
 #: app/core/src/sets.rs app/gui/src/views/names.rs
 msgid "Legs"
 msgstr "Piernas"
+
+#: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
+msgid "Talisman"
+msgstr "Talismán"
 
 #: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
 msgid "Palico weapon"
@@ -6639,10 +6243,6 @@ msgstr "Chat de camarada"
 msgid "Off"
 msgstr "No"
 
-#: app/gui/src/views/options_ui.rs app/gui/src/views/overview.rs
-msgid "Max"
-msgstr "Máximo"
-
 #: app/gui/src/views/options_ui.rs
 msgid "Normal"
 msgstr "Normal"
@@ -6771,14 +6371,6 @@ msgid "Auto-Shoutouts"
 msgstr "Frases automáticas"
 
 #: app/gui/src/views/options_ui.rs
-msgid "The Start Menu's Options and Multiplayer Settings of this character."
-msgstr "Las Opciones y Opc. multijugador del menú Start de este personaje."
-
-#: app/gui/src/views/options_ui.rs
-msgid "Each chat group holds 24 shoutouts and 9 auto-shoutouts, said when their event happens while they are on. A phrase holds up to 26 characters."
-msgstr "Cada grupo de chat tiene 24 frases y 9 frases automáticas, que se dicen cuando ocurre su evento si están activadas. Una frase admite hasta 26 caracteres."
-
-#: app/gui/src/views/options_ui.rs
 msgid "The title screen's settings, shared by the three characters."
 msgstr "Los ajustes de la pantalla de título, compartidos por los tres personajes."
 
@@ -6802,10 +6394,6 @@ msgid "Village ★{} · Hub ★{}"
 msgstr "Aldea ★{} · Campamento ★{}"
 
 #: app/gui/src/views/overview.rs
-msgid "Awards"
-msgstr "Premios"
-
-#: app/gui/src/views/overview.rs
 msgid "Large monsters met"
 msgstr "Monstruos grandes vistos"
 
@@ -6826,17 +6414,12 @@ msgstr[1] "{} coronas mini"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/overview.rs
-msgid "Max · {} HR points"
-msgstr "Máximo · {} puntos RC"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/overview.rs
 msgid "{} HR points"
 msgstr "{} puntos RC"
 
 #: app/gui/src/views/overview.rs
-msgid "Its changes are in Review. Nothing is written until you press Write."
-msgstr "Sus cambios están en Revisión. No se escribe nada hasta que pulses Escribir."
+msgid "Its changes are in Review."
+msgstr "Sus cambios están en Revisión."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/overview.rs
@@ -6845,17 +6428,17 @@ msgstr "Nada que cambiar. {}"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/overview.rs
-msgid "{n} value changes. Nothing is written until you press Write."
-msgid_plural "{n} values change. Nothing is written until you press Write."
-msgstr[0] "Cambia {n} valor. No se escribe nada hasta que pulses Escribir."
-msgstr[1] "Cambian {n} valores. No se escribe nada hasta que pulses Escribir."
+msgid "{n} value changes."
+msgid_plural "{n} values change."
+msgstr[0] "Cambia {n} valor."
+msgstr[1] "Cambian {n} valores."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/overview.rs
-msgid "{} {n} value changes. Nothing is written until you press Write."
-msgid_plural "{} {n} values change. Nothing is written until you press Write."
-msgstr[0] "{} Cambia {n} valor. No se escribe nada hasta que pulses Escribir."
-msgstr[1] "{} Cambian {n} valores. No se escribe nada hasta que pulses Escribir."
+msgid "{} {n} value changes."
+msgid_plural "{} {n} values change."
+msgstr[0] "{} Cambia {n} valor."
+msgstr[1] "{} Cambian {n} valores."
 
 #: app/gui/src/views/palicoes.rs
 msgid "Palico played as Prowler"
@@ -7009,20 +6592,12 @@ msgid "Ears"
 msgstr "Orejas"
 
 #: app/gui/src/views/palicoes.rs
-msgid "The Palicoes the game offers for hire: an edited one joins as edited when hired. The game draws a new list from time to time."
-msgstr "Los camaradas que el juego ofrece para contratar: uno editado llega tal cual al contratarlo. El juego sortea una lista nueva de vez en cuando."
+msgid "The game draws a new list from time to time."
+msgstr "El juego sortea una lista nueva de vez en cuando."
 
 #: app/gui/src/views/palicoes.rs
-msgid "A Prowler fights with its Palico's support moves and skills (My Palicoes). Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check. The Dojo and the teams are read-only."
-msgstr "Un Gatador lucha con los movimientos de apoyo y las habilidades de su camarada (Mis camaradas). El premio 53 llega con 50 sesiones de dojo. El juego da palabras de título a partir de 10, 30, 50 y 80 contrataciones en su próxima comprobación. El dojo y los equipos son de solo lectura."
-
-#: app/gui/src/views/palicoes.rs
-msgid "Palicoes received by StreetPass wait in the inbox until hired or let go; the one to send goes out with the Guild Card. MHGU on Switch has no StreetPass: only a save carried over from the 3DS holds such Palicoes, so removing one can't be checked in game and stays Derived."
-msgstr "Los camaradas recibidos por StreetPass esperan en el buzón hasta que se contratan o se despiden; el que se envía sale con la tarjeta del gremio. MHGU en Switch no tiene StreetPass: solo una partida traída de la 3DS contiene esos camaradas, así que quitar uno no se puede comprobar en el juego y sigue siendo Deducido."
-
-#: app/gui/src/views/palicoes.rs
-msgid "What the Palico Scout looks for when scouting a Palico: by ability (forte, target) or by looks. The colours asked for are left as they are."
-msgstr "Lo que busca Busca camaradas: por habilidad (especialidad, objetivo) o por aspecto. Los colores pedidos se dejan como están."
+msgid "Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check."
+msgstr "El premio 53 llega con 50 sesiones de dojo. El juego da palabras de título a partir de 10, 30, 50 y 80 contrataciones en su próxima comprobación."
 
 #: app/gui/src/views/palicoes.rs
 msgid "Innate"
@@ -7198,18 +6773,10 @@ msgstr "Récords de la arena"
 msgid "History"
 msgstr "Historial"
 
-#: app/gui/src/views/quests.rs
-msgid "Your Guild Card's last ten records"
-msgstr "Los diez últimos registros de tu tarjeta del gremio"
-
-#: app/gui/src/views/quests.rs
-msgid "Best times and sets of the Arena quests"
-msgstr "Mejores tiempos y equipos de las misiones de arena"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/quests.rs
-msgid "{}: {} / {} cleared · confirmed in game except where marked"
-msgstr "{}: {} / {} completadas · confirmado en el juego salvo donde se indica"
+msgid "{} of {} cleared"
+msgstr "{} de {} completadas"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/quests.rs
@@ -7389,17 +6956,12 @@ msgstr "Sistema ({})"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/settings_ui.rs
-msgid "Following {}, read again each time matugen writes it."
-msgstr "Siguiendo {}, que se vuelve a leer cada vez que matugen lo escribe."
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/settings_ui.rs
 msgid "{} could not be read ({}); the built-in colours are shown."
 msgstr "No se pudo leer {} ({}); se muestran los colores integrados."
 
 #: app/gui/src/views/settings_ui.rs
-msgid "No colours from matugen yet. Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):"
-msgstr "Aún no hay colores de matugen. Guarda la plantilla, añade estas líneas al config.toml de matugen y ejecuta matugen (o cambia el fondo de pantalla):"
+msgid "No colours from matugen yet."
+msgstr "Aún no hay colores de matugen."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/settings_ui.rs
@@ -7673,68 +7235,32 @@ msgid "Armory"
 msgstr "Armería"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Names, costumes worn and adoption of Moofy and the three Poogies."
-msgstr "Nombres, disfraces puestos y adopción de Moofy y los tres Poogie."
+msgid "The three Item Box expansions stay once installed: a smaller box could lose what is stored past it."
+msgstr "Las tres ampliaciones de la caja de objetos se quedan una vez instaladas: una caja más pequeña podría perder lo guardado más allá."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Upgrades installed at the Soaratorium Lab. Installing one here also offers it, as the game installs only offered ones, and unlocks the supply drop set it gives. The three Item Box expansions stay once installed: a smaller box could lose what is stored past it."
-msgstr "Mejoras instaladas en el Aerolaboratorio. Instalar una aquí también la ofrece, porque el juego solo instala las ofrecidas, y desbloquea el lote de provisiones que da. Las tres ampliaciones de la caja de objetos se quedan una vez instaladas: una caja más pequeña podría perder lo guardado más allá."
+msgid "Credits 2 and 3 come back at the next load once the ending is in the Gallery."
+msgstr "Créditos (2) y (3) vuelven en la siguiente carga una vez que el final está en la Galería."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Songs the Hunters' Pub Jukebox plays. The Mewstress unlocks the others when you talk to her."
-msgstr "Canciones que toca la gramola de la Taberna de cazadores. La Miauestrilla desbloquea las demás cuando hablas con ella."
+msgid "A recipe never combined always succeeds the first time; 130 earn an award after your next quest."
+msgstr "Una fórmula nunca combinada siempre sale bien la primera vez; 130 dan un premio tras tu próxima misión."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Provision Division lists a set once its Lab upgrade or progress allows, whatever the save holds; the save only keeps which sets got their NEW mark."
-msgstr "Solo lectura: la División de provisiones ofrece un lote en cuanto su mejora del laboratorio o el progreso lo permite, contenga lo que contenga la partida; esta solo guarda qué lotes recibieron su marca NEW."
+msgid "Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."
+msgstr "Diez, veinte, veintiocho y todos los disfraces de Poogie dan los premios Pelota de Poogie tras tu próxima misión."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Mewstress lists a Horns Coin trade once its star level allows, whatever the save holds; the save only keeps which trades got their NEW mark."
-msgstr "Solo lectura: la Miauestrilla ofrece un cambio por cuermonedas en cuanto su nivel de estrellas lo permite, contenga lo que contenga la partida; esta solo guarda qué cambios recibieron su marca NEW."
+msgid "Clearing one plays it again the next time its place loads."
+msgstr "Borrar una la vuelve a mostrar la próxima vez que se carga su lugar."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Costumes for the village pets: Moofy's (the first six) and the Poogies'. Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."
-msgstr "Disfraces de las mascotas de las aldeas: los de Moofy (los seis primeros) y los de los Poogie. Diez, veinte, veintiocho y todos los disfraces de Poogie dan los premios Pelota de Poogie tras tu próxima misión."
+msgid "Each award follows after your next quest once all its milestones are set."
+msgstr "Cada premio llega tras tu próxima misión cuando todos sus hitos están marcados."
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Movies the Housekeeper's Gallery plays. Credits 2 and 3 come back at the next load once the ending is in the Gallery."
-msgstr "Vídeos que reproduce la Galería del ayudante. Créditos (2) y (3) vuelven en la siguiente carga una vez que el final está en la Galería."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader puts an entry up for sale once its condition holds, whatever the save holds; the save only keeps which entries got their NEW mark."
-msgstr "Solo lectura: el comerciante pone una entrada a la venta en cuanto se cumple su condición, contenga lo que contenga la partida; esta solo guarda qué entradas recibieron su marca NEW."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader lists an item once its star level allows, whatever the save holds; the save only keeps which items got their NEW mark."
-msgstr "Solo lectura: el comerciante ofrece un objeto en cuanto su nivel de estrellas lo permite, contenga lo que contenga la partida; esta solo guarda qué objetos recibieron su marca NEW."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader offers a delivery request once its villager's request is raised, whatever the save holds; the save only keeps which requests got their NEW mark."
-msgstr "Solo lectura: el comerciante ofrece una petición de entrega cuando la petición de su aldeano está abierta, contenga lo que contenga la partida; esta solo guarda qué peticiones recibieron su marca NEW."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the game sets these during a talk. Clearing one left the monster's Notes page shown, so what they change is not known."
-msgstr "Solo lectura: el juego las activa durante una conversación. Al quitar una, la página del monstruo en las Notas siguió visible, así que no se sabe qué cambian."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Hunter's Notes tips read. A tip not read shows NEW once the game offers it."
-msgstr "Consejos de las Notas del cazador leídos. Un consejo sin leer muestra NEW cuando el juego lo ofrece."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Recipes combined at least once. A recipe never combined always succeeds the first time; 130 earn an award after your next quest."
-msgstr "Fórmulas combinadas al menos una vez. Una fórmula nunca combinada siempre sale bien la primera vez; 130 dan un premio tras tu próxima misión."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Scenes that play once. Clearing one plays it again the next time its place loads."
-msgstr "Escenas que se ven una vez. Borrar una la vuelve a mostrar la próxima vez que se carga su lugar."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "What the award checks read. Each award follows after your next quest once all its milestones are set."
-msgstr "Lo que leen las comprobaciones de premios. Cada premio llega tras tu próxima misión cuando todos sus hitos están marcados."
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the shop sells an entry once its star level allows, whatever the save holds; the save only keeps which entries got their NEW mark."
-msgstr "Solo lectura: la tienda vende una entrada en cuanto su nivel de estrellas lo permite, contenga lo que contenga la partida; esta solo guarda qué entradas recibieron su marca NEW."
+msgid "Read only: the game decides these from your progress."
+msgstr "Solo lectura: el juego los decide según tu progreso."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/unlocks_ui.rs
@@ -8261,10 +7787,22 @@ msgstr "Subir"
 msgid "Move down"
 msgstr "Bajar"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."
+msgstr "Aún no hay cambios pendientes. Cada edición aparece aquí con el valor que sustituye y puedes deshacerlas una a una."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."
+msgstr "Deducido: obtenido del código del juego, aún sin comprobar en el juego. Los cambios sin etiqueta están confirmados en el juego."
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "Undo {}"
 msgstr "Deshacer {}"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "What changes"
+msgstr "Qué cambia"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "MHGU Recomp is closed"
@@ -8277,6 +7815,21 @@ msgstr "Usa primero Exit game en su menú: sobrescribe la partida al salir. Andr
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "You can restore it any time from Snapshots in More."
 msgstr "Puedes restaurarla cuando quieras desde Instantáneas, en Más."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Files"
+msgstr "Archivos"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "The data goes into the save file."
+msgstr "Los datos se escriben en el archivo de partida."
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "The same data goes into all {n} save file."
+msgid_plural "The same data goes into all {n} save files."
+msgstr[0] "Los mismos datos se escriben en {n} archivo de partida."
+msgstr[1] "Los mismos datos se escriben en los {n} archivos de partida."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Sheets.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -8291,6 +7844,47 @@ msgstr "Atrás"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 msgid "Nothing found"
 msgstr "Sin resultados"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "The game raises star levels when every urgent quest of a level is cleared."
+msgstr "El juego sube el nivel de estrellas al completar todas las misiones urgentes de un nivel."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "As character creation sets it, numbered as the game shows it."
+msgstr "Como en la creación del personaje, numerado como en el juego."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "As the card editor in game sets them. Locked entries can be picked too: the card then says so."
+msgstr "Como los pone el editor de tarjeta del juego. También se pueden elegir entradas bloqueadas: la tarjeta lo indica entonces."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "What you have on now. Loading a My Set in game replaces them with the set's."
+msgstr "Lo que llevas ahora. Cargar un set de equipo en el juego los sustituye por los del set."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "The colours of the armor you have on now. Each My Set keeps its own (Equipment, My Sets)."
+msgstr "Los colores de la armadura que llevas ahora. Cada set de equipo guarda los suyos (Equipo, Sets de equipo)."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Quests done with each style. Your Palico's lines name the most and least used."
+msgstr "Misiones hechas con cada estilo. Las frases de tu Palico nombran el más y el menos usado."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Quests completed with each weapon, as the Guild Card counts them. The largest total is the main weapon."
+msgstr "Misiones completadas con cada arma, según las cuenta la tarjeta del gremio. El total más alto es el arma principal."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "Confirmed in game except where marked"
+msgstr "Confirmado en el juego salvo donde se indica"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Written to the save, the player record and the Guild Card."
+msgstr "Se escribe en la partida, el registro del jugador y la tarjeta del gremio."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Follows HR points"
+msgstr "Sigue a los puntos RC"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
@@ -8321,6 +7915,11 @@ msgstr "Caja del cazador"
 msgid "Palico box"
 msgstr "Caja de camarada"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "{} · box slot {} · ID {}"
+msgstr "{} · espacio {} de la caja · ID {}"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 msgid "Add decoration"
 msgstr "Añadir adorno"
@@ -8334,9 +7933,49 @@ msgstr "Quitar {}"
 msgid "Decorations that do not fit come after: the game never allows them."
 msgstr "Los adornos que no caben van después: el juego nunca los permite."
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "The piece keeps its skills, slots and defense; only its look changes."
+msgstr "La pieza conserva sus habilidades, espacios y defensa; solo cambia su aspecto."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "The 36 bytes of this box entry. Select to copy."
+msgstr "Los 36 bytes de esta entrada de la caja. Selecciona para copiar."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "New pieces start at level 1 with no decorations; edit them afterwards."
+msgstr "Las piezas nuevas empiezan en el nivel 1 sin adornos; edítalas después."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Puts the items you pick into empty slots, one stack each: whole categories, or single items. Items already in the box are left out."
+msgstr "Coloca los objetos elegidos en las ranuras vacías, una pila de cada uno: categorías enteras u objetos sueltos. Los que ya están en la caja se omiten."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Tick a whole category, or open it to pick single items."
+msgstr "Marca una categoría entera o ábrela para elegir objetos sueltos."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Staged: undo it in Review until you write."
+msgstr "Pendiente: puedes deshacerlo en Revisión hasta que escribas."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "in the box"
+msgstr "en la caja"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 msgid "Change item"
 msgstr "Cambiar objeto"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
+msgstr "Definitive Edition: las wypiedras que llevas a las misiones, como las elige Gestionar wypiedras: las del cazador en la caja de objetos, las del Gatador en el Tablón de camaradas. Cada tipo va en una sola ranura de un par."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "The 32 pouch positions the loadout fills, with the counts it takes from the box."
+msgstr "Las 32 posiciones de la bolsa que llena el set, con las cantidades que toma de la caja."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+msgid "Hunted counts kills only; the game's monster list shows hunted plus captured. Every edit also rebuilds the Guild Card's monster log."
+msgstr "Cazados cuenta solo las muertes; la lista de monstruos del juego muestra cazados más capturados. Cada edición también reconstruye el registro de monstruos de la tarjeta del gremio."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Open.kt
 msgid "Pick the save of Monster Hunter Generations Ultimate. Nothing is written until you press Write."
@@ -8439,6 +8078,10 @@ msgid "Open the system file"
 msgstr "Abrir el archivo system"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
+msgid "Each goal adds its changes to Review. Nothing is written until you press Write."
+msgstr "Cada objetivo añade sus cambios a Revisión. No se escribe nada hasta que pulses Escribir."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 msgid "Show less"
 msgstr "Mostrar menos"
 
@@ -8450,6 +8093,10 @@ msgstr "Mostrar todos ({})"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 msgid "Preview"
 msgstr "Vista previa"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
+msgid "Innate entries come with the forte; taught slots are the ones the Palico Dojo fills. The game draws the rest when the Palico is born."
+msgstr "Las entradas innatas vienen con la especialidad; los espacios enseñados son los que llena el dojo de Palicos. El resto lo sortea el juego cuando nace el Palico."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 msgid "Select"
@@ -8468,6 +8115,14 @@ msgid "Mark cleared"
 msgstr "Marcar completadas"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "A red line means the quest is not on the board yet and says what unlocks it. Clearing a quest also marks it seen and completes its quest sets, as the game does."
+msgstr "Una línea roja indica que la misión aún no está en el tablón y dice qué la desbloquea. Completar una misión también la marca como vista y completa sus grupos de misiones, como hace el juego."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "Your best time per Arena quest, as a solo clear with the set picked. The rank follows the time; the Arena Counter's best time follows yours."
+msgstr "Tu mejor tiempo por misión de la arena, en solitario con el equipo elegido. El rango sigue al tiempo; el mejor tiempo del mostrador de la arena sigue al tuyo."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 msgid "Minutes"
 msgstr "Minutos"
 
@@ -8479,6 +8134,66 @@ msgstr "Segundos"
 msgid "Hundredths"
 msgstr "Centésimas"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "The last ten records of your Guild Card, newest first, as the game wrote them. Read only."
+msgstr "Los diez últimos registros de tu tarjeta del gremio, del más reciente al más antiguo, tal como los escribió el juego. Solo lectura."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
+msgid "Accepted posts the request's quest on the board, as talking to the villager does."
+msgstr "Aceptada publica la misión de la petición en el tablón, como al hablar con el aldeano."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
+msgid "Reported: the cleared quest was reported back to the villager. Unticked, the game asks you to report it. The game hands out the reward only when you report yourself, so ticking it here loses that reward."
+msgstr "Informada: la misión completada se informó al aldeano. Sin marcar, el juego te pide que informes. El juego solo entrega la recompensa cuando informas tú mismo al aldeano, así que marcarla aquí hace perder esa recompensa."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "A copy of the whole save folder, taken before each write and before each restore."
+msgstr "Una copia de toda la carpeta de la partida, creada antes de cada escritura y de cada restauración."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "No snapshots of this save yet. Write takes one first unless you untick it."
+msgstr "Aún no hay instantáneas de esta partida. Escribir crea una antes, salvo que lo desmarques."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "Copy, swap, delete, export or import whole characters. Each change is staged: it shows in Review and goes into the save with Write."
+msgstr "Copia, intercambia, elimina, exporta o importa personajes enteros. Cada cambio queda pendiente: aparece en Revisión y pasa a la partida con Escribir."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character."
+msgstr "Importar… también acepta un personaje de una partida de MHXX: el archivo system de una copia de JKSM o Checkpoint (3DS), o de JKSV o Checkpoint (Switch). Quita el equipo que el otro juego no tenga antes de pasar un personaje."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
+msgstr "Un personaje de MHXX es deducido: aún no se ha comprobado en el juego. Eliminar deja la ranura como nunca usada; el nuevo personaje se crea allí en el juego."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "An unused set. Save what you have on into it, as the game's Register does, then change it here."
+msgstr "Un set sin usar. Guarda en él lo que llevas, como hace el registro del juego, y luego cámbialo aquí."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "Pieces of the Palico box."
+msgstr "Piezas de la caja de camarada."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "Pieces of the hunter box, with the decorations they hold. A piece a set uses can't be replaced or removed from the box."
+msgstr "Piezas de la caja del cazador, con sus adornos. Una pieza que usa un set no se puede sustituir ni quitar de la caja."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "The colours the hunter wears with this set, applied when it is loaded."
+msgstr "Los colores que se llevan con este set, aplicados al cargarlo."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "The page shown when a save opens"
+msgstr "La página que se muestra al abrir una partida"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Page switches, cards moving to their new place, slides and fades."
+msgstr "Cambios de página, tarjetas que se deslizan a su nuevo sitio, deslizamientos y fundidos."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Changes tagged Derived (worked out from the game's code, not yet checked in game) are refused. Changes already in Review stay."
+msgstr "Se rechazan los cambios marcados como Deducido (obtenidos del código del juego, aún sin comprobar en el juego). Los cambios que ya están en Revisión se mantienen."
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Take a snapshot before writing"
 msgstr "Hacer una instantánea antes de escribir"
@@ -8488,8 +8203,20 @@ msgid "Write starts with this ticked."
 msgstr "Escribir empieza con esto marcado."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Once per save and day: the save as it was before the day's changes is always kept."
+msgstr "Una vez por partida y día: siempre se guarda la partida tal como estaba antes de los cambios del día."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Updates"
 msgstr "Actualizaciones"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Asks GitHub for the latest release. Nothing is downloaded until you choose to update."
+msgstr "Consulta en GitHub la última versión publicada. No se descarga nada hasta que decidas actualizar."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Once, on the first start of a new version: the changes since the version before, from GitHub."
+msgstr "Una vez, al primer inicio de una nueva versión: los cambios desde la versión anterior, desde GitHub."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Every published release, with what changed. Android installs only newer versions over the app."
@@ -8524,8 +8251,25 @@ msgid "Write or undo the staged changes first: installing closes the editor."
 msgstr "Primero escribe o deshaz los cambios pendientes: instalar cierra el editor."
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "A pet is adopted from its village's pet menu the first time it is used; that gives its first costume. A pet wears costumes of its own kind: Moofy's or the Poogies'."
+msgstr "Una mascota se adopta la primera vez que se usa el menú de mascotas de su aldea, que le da su primer disfraz. Una mascota lleva disfraces de su especie: los de Moofy o los de los Poogie."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "Petting a Moofah raises it by one, up to 10, and each quest lowers it by 2. At 6 the game unlocks the title word Moofah, which an edit to 6 or more also does."
+msgstr "Acariciar a un Moofah lo sube en 1, hasta 10, y cada misión lo baja en 2. Con 6 el juego desbloquea la palabra de título Moofah; un cambio a 6 o más también lo hace."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "A Bherna Moofah gives a Moofah Fleeceball the first time it is petted after a quest, counted up to 10. At 10 the game grants the award Ball of Moofah Wool after the next petting; an edit to 10 grants it now."
+msgstr "Un Moofah de Bherna da una Bola lana Moofah la primera vez que se le acaricia tras una misión, contada hasta 10. A 10 el juego concede el premio Ovillo de Moofah tras la siguiente caricia; un cambio a 10 lo concede ya."
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 msgid "Costume"
 msgstr "Disfraz"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
+msgid "Arts for the {}"
+msgstr "Técnicas para: {}"
 
 #: app/core/src/character.rs
 msgid "Village · Low rank"

@@ -1,13 +1,15 @@
 import { LineEdit, CheckBox, ListView, Button, Palette } from "std-widgets.slint";
 import {
     Api, Tok, Card, Asset, Muted, MonsterRow, PageHeader, Chip, ColHead, InfoTip, NumberBox, WasLine,
-    Hairline, EmptyState, PreviewPopup, Pill, ListRow, SearchField, TextLink,
+    Hairline, EmptyState, PreviewPopup, Pill, ListRow, SearchField, RowLink,
 } from "../common.slint";
 
 global Cols {
-    out property <length> hunted: 130px;
-    out property <length> size: 170px;
-    out property <length> db: 64px;
+    out property <length> hunted: 104px;
+    out property <length> size: 142px;
+    // the headers' longest translations ("Compendium", "Base de données")
+    out property <length> notes: 80px;
+    out property <length> db: 98px;
 }
 
 // A count or size cell: a plain number until clicked (H4.4), "was … Undo" when staged.
@@ -22,14 +24,17 @@ component Cell inherits VerticalLayout {
     in property <color> crown-tint;
     in property <string> thresholds; // shown while the cell has focus (H4.2)
     callback edited(int);
+    // where the number ends in the cell, as its header does
+    in property <length> num-end;
     alignment: center;
-    spacing: 1px;
     HorizontalLayout {
-        spacing: 6px;
+        padding-left: root.num-end + 10px - 68px;
+        spacing: 8px;
         alignment: start;
         nb := NumberBox {
-            width: 84px;
+            width: 68px;
             height: 30px;
+            align: right;
             flat: true;
             spin: false;
             value: root.value;
@@ -39,10 +44,10 @@ component Cell inherits VerticalLayout {
             font-weight: root.was != "" ? 600 : 400;
             edited(v) => { root.edited(v); }
         }
-        if root.crown != "": Pill { y: 4px; text: root.crown; tint: root.crown-tint; }
+        if root.crown != "": Pill { y: (parent.height - self.height) / 2; text: root.crown; tint: root.crown-tint; }
     }
     if (nb.has-focus && root.thresholds != "") || (!nb.has-focus && root.was != ""): HorizontalLayout {
-        padding-left: 10px;
+        padding-left: 12px;
         if nb.has-focus: Text { text: root.thresholds; color: Tok.muted; font-size: Tok.small; }
         if !nb.has-focus: WasLine { was: root.was; key: root.key; }
     }
@@ -55,7 +60,7 @@ component MonsterLine inherits ListRow {
     staged: m.changed;
     flash: Api.highlight != "" && Api.highlight == "mon:" + m.index;
     HorizontalLayout {
-        padding-left: 12px;
+        padding-left: 14px;
         padding-right: 12px;
         spacing: 10px;
         Rectangle {
@@ -76,6 +81,7 @@ component MonsterLine inherits ListRow {
             value: m.hunts;
             was: m.was-hunts;
             key: root.k + "hunts";
+            num-end: Cols.hunted - 22px;
             label: @tr("Hunted {}", m.name);
             edited(v) => { Api.set-monster(m.index, "hunts", v); }
         }
@@ -84,6 +90,7 @@ component MonsterLine inherits ListRow {
             value: m.captures;
             was: m.was-captures;
             key: root.k + "captures";
+            num-end: Cols.hunted - 10px;
             label: @tr("Captured {}", m.name);
             edited(v) => { Api.set-monster(m.index, "captures", v); }
         }
@@ -95,6 +102,7 @@ component MonsterLine inherits ListRow {
             suffix: " %";
             was: m.was-min;
             key: root.k + "min";
+            num-end: 70px;
             label: @tr("Smallest size of {}", m.name);
             crown: m.mini ? @tr("Mini") : "";
             crown-tint: Tok.accent-text;
@@ -108,17 +116,22 @@ component MonsterLine inherits ListRow {
             suffix: " %";
             was: m.was-max;
             key: root.k + "max";
+            num-end: 70px;
             label: @tr("Largest size of {}", m.name);
             crown: m.crown == 2 ? @tr("Gold") : m.crown == 1 ? @tr("Silver") : "";
             crown-tint: m.crown == 2 ? (Tok.dark ? #e2b93b : #8a6100) : (Tok.dark ? #c3ccd4 : #4f5b66);
             thresholds: m.thresholds;
             edited(v) => { Api.set-monster(m.index, "max", v); }
         }
-        if !m.has-size: Text { width: 2 * Cols.size + 10px; text: @tr("No size record"); color: Tok.faint; vertical-alignment: center; font-size: Tok.small; }
-        Rectangle {
-            width: 52px;
+        if !m.has-size: HorizontalLayout {
+            width: 2 * Cols.size + 10px;
+            padding-left: 22px;
+            Text { text: @tr("No size record"); color: Tok.faint; vertical-alignment: center; font-size: Tok.small; }
+        }
+        HorizontalLayout {
+            width: Cols.notes;
+            alignment: center;
             if m.has-notes: CheckBox {
-                x: 0;
                 checked: m.notes;
                 accessible-label: @tr("Hunter's Notes page of {}", m.name);
                 toggled => { Api.set-monster(m.index, "notes", self.checked ? 1 : 0); }
@@ -126,12 +139,7 @@ component MonsterLine inherits ListRow {
         }
         Rectangle {
             width: Cols.db;
-            if m.large: TextLink {
-                x: 0;
-                y: (parent.height - self.height) / 2;
-                text: @tr("Database");
-                clicked => { Api.open-db("monster", m.index); }
-            }
+            if m.large: RowLink { clicked => { Api.open-db("monster", m.index); } }
         }
     }
 }
@@ -193,7 +201,7 @@ export component MonstersPage inherits Rectangle {
                     Rectangle {
                         height: 34px;
                         HorizontalLayout {
-                            padding-left: 12px;
+                            padding-left: 14px;
                             padding-right: 12px;
                             spacing: 10px;
                             Rectangle { width: Api.assets-ok ? 44px : 0px; }
@@ -201,30 +209,24 @@ export component MonstersPage inherits Rectangle {
                             HorizontalLayout {
                                 width: Cols.hunted;
                                 spacing: 6px;
-                                padding-left: 10px;
-                                alignment: start;
-                                ColHead { text: @tr("Hunted"); }
-                                InfoTip { y: 9px; text: @tr("Hunted counts kills only; the game's monster list shows hunted plus captured. Every edit also rebuilds the Guild Card's monster log."); }
+                                ColHead { text: @tr("Hunted"); horizontal-stretch: 1; horizontal-alignment: right; }
+                                InfoTip { y: 9px; text: @tr("Hunted counts kills only; the game's monster list shows hunted plus captured."); }
                             }
                             HorizontalLayout {
                                 width: Cols.hunted;
-                                padding-left: 10px;
-                                ColHead { text: @tr("Captured"); }
+                                padding-right: 10px;
+                                ColHead { text: @tr("Captured"); horizontal-alignment: right; }
                             }
                             HorizontalLayout {
                                 width: 2 * Cols.size + 10px;
                                 spacing: 6px;
-                                padding-left: 10px;
                                 alignment: start;
-                                ColHead { text: @tr("Smallest"); width: Cols.size - 10px; }
-                                ColHead { text: @tr("Largest"); }
-                                InfoTip {
-                                    y: 9px;
-                                    text: @tr("Sizes are % of the monster's base size. At or below its mini size it has the mini crown; at or above its silver or gold size, that crown. Click a size to see the monster's own sizes. The crown awards read the Guild Card's monster log, which every edit rebuilds.");
-                                }
+                                ColHead { text: @tr("Smallest"); width: 70px; horizontal-alignment: right; }
+                                Rectangle { width: Cols.size + 10px - 70px - 2 * 6px; }
+                                ColHead { text: @tr("Largest"); width: 70px; horizontal-alignment: right; }
                             }
-                            ColHead { text: @tr("Notes"); width: 52px; }
-                            Rectangle { width: Cols.db; }
+                            ColHead { text: @tr("Notes"); width: Cols.notes; horizontal-alignment: center; }
+                            ColHead { text: @tr("Database"); width: Cols.db; horizontal-alignment: center; }
                         }
                         Hairline { y: parent.height - 1px; width: parent.width; }
                     }

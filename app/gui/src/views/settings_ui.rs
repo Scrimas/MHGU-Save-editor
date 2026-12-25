@@ -173,13 +173,10 @@ fn matugen(ui: &AppWindow, force: bool) {
     let (loaded, hint) = match (on, &path, mtime) {
         (false, ..) => (None, String::new()),
         (true, Some(p), Some(_)) => match theme::load(p) {
-            Ok(t) => (Some(t), trf("Following {}, read again each time matugen writes it.", &[&theme::tilde(p)])),
+            Ok(t) => (Some(t), String::new()),
             Err(e) => (None, trf("{} could not be read ({}); the built-in colours are shown.", &[&theme::tilde(p), &e])),
         },
-        _ => (
-            None,
-            tr("No colours from matugen yet. Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):").into(),
-        ),
+        _ => (None, tr("No colours from matugen yet.").into()),
     };
     let ok = loaded.is_some();
     let was = MATUGEN.with(|m| m.borrow().applied);

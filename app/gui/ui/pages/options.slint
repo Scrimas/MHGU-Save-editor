@@ -17,7 +17,7 @@ component OptionLine inherits VerticalLayout {
         height: 38px;
         Text { text: r.name; width: 240px; vertical-alignment: center; overflow: elide; }
         if !r.number: Picker { y: 3px; width: 220px; height: 32px; model: r.choices; value: r.value; picked(i) => { Api.set-option(r.id, i); } }
-        if r.number: NumberBox { y: 3px; width: 120px; height: 32px; minimum: 0; maximum: r.max; value: r.value; label: r.name; edited(v) => { Api.set-option(r.id, v); } }
+        if r.number: NumberBox { y: 3px; width: 220px; height: 32px; minimum: 0; maximum: r.max; value: r.value; label: r.name; edited(v) => { Api.set-option(r.id, v); } }
     }
     if r.was != "": HorizontalLayout {
         padding-left: 250px;
@@ -75,6 +75,7 @@ export component OptionsPage inherits Rectangle {
         PageHeader {
             title: @tr("Options");
             subtitle: Api.options-summary;
+            keep-line: true;
             staged: Api.page-counts[11];
         }
         TabBar { tabs: Api.option-tabs; current: Api.option-tab; select(i) => { Tabs.select("options", i); } }

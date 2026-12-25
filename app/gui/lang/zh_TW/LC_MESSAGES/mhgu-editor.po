@@ -49,15 +49,9 @@ msgstr "審閱"
 msgid "Close"
 msgstr "關閉"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."
-msgstr "尚無暫存的變更。每項變更都會在此顯示其取代的值，並可逐一復原。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."
-msgstr "推導：根據遊戲程式碼推算得出，尚未在遊戲中驗證。未標記的變更均已在遊戲中確認。"
+msgid "Nothing staged yet."
+msgstr "尚無暫存的變更。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -68,16 +62,6 @@ msgstr "全部復原"
 #: app/gui/ui/app.slint
 msgid "Write…"
 msgstr "寫入…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "What changes"
-msgstr "變更內容"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "Back to Review"
-msgstr "返回審閱"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -107,10 +91,6 @@ msgstr "重新檢查"
 msgid "Take a snapshot first (recommended)"
 msgstr "先建立快照（建議）"
 
-#: app/gui/ui/app.slint
-msgid "You can restore it any time from Snapshots in the sidebar."
-msgstr "可隨時透過側邊欄中的「快照」還原。"
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
@@ -134,23 +114,6 @@ msgstr[0] "{n} 個遊戲無法產生的值將按原樣寫入。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "Files"
-msgstr "檔案"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "The data goes into the save file."
-msgstr "資料將寫入該存檔檔案。"
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
-msgid "The same data goes into all {n} save file."
-msgid_plural "The same data goes into all {n} save files."
-msgstr[0] "相同的資料將寫入全部 {n} 個存檔檔案。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
-#: app/gui/ui/app.slint
 msgid "Hide paths"
 msgstr "隱藏路徑"
 
@@ -159,9 +122,10 @@ msgstr "隱藏路徑"
 msgid "Show paths"
 msgstr "顯示路徑"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/gui/ui/app.slint
-msgid "The emulator keeps two copies of the save, each with a backup; every one gets the same bytes and keeps its own header."
-msgstr "模擬器會保存兩份存檔，各附一份備份；每份都寫入相同的位元組，並保留各自的檔頭。"
+msgid "Back to Review"
+msgstr "返回審閱"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Sheets.kt
@@ -190,15 +154,9 @@ msgstr "不建立快照直接寫入"
 msgid "Snapshots"
 msgstr "快照"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
-msgid "A copy of the whole save folder, taken before each write and before each restore."
-msgstr "整個存檔資料夾的副本，在每次寫入與每次還原前建立。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "No snapshots of this save yet. Write takes one first unless you untick it."
-msgstr "此存檔尚無快照。寫入時會先建立快照，除非取消勾選。"
+msgid "No snapshots of this save yet."
+msgstr "此存檔尚無快照。"
 
 #: app/gui/ui/app.slint
 msgid "Compare"
@@ -245,8 +203,8 @@ msgid "Talismans as text"
 msgstr "護石文字"
 
 #: app/gui/ui/app.slint
-msgid "One talisman a line: slots, skill, points, second skill, points, with the game's English skill names. The charm list of Athena's Armor Set Search reads it as it is. Paste talismans here to add them to the box."
-msgstr "每行一個護石：插槽、技能、點數、第二技能、點數，使用遊戲的英文技能名稱。Athena's Armor Set Search 的護石清單可直接讀取。將護石貼上至此處即可加入裝備箱。"
+msgid "One talisman a line: slots, skill, points, second skill, points, with the game's English skill names."
+msgstr "每行一個護石：插槽、技能、點數、第二技能、點數，使用遊戲的英文技能名稱。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
@@ -278,14 +236,6 @@ msgstr "放到此處…"
 msgid "Import"
 msgstr "匯入"
 
-#: app/gui/ui/app.slint
-msgid "The MHXX save you picked stays as it is: the result is saved as a new file."
-msgstr "所選的 MHXX 存檔保持不變：結果將另存為新檔案。"
-
-#: app/gui/ui/app.slint
-msgid "The character is staged like any import: it shows in Review and goes into the save with Write."
-msgstr "該角色會像其他匯入一樣暫存：它會顯示在審閱中，並透過寫入儲存到存檔。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/src/views/characters.rs app/gui/ui/app.slint
@@ -296,11 +246,6 @@ msgstr "{} · 空"
 #: app/gui/src/views/characters.rs app/gui/ui/app.slint
 msgid "Characters"
 msgstr "角色"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "Copy, swap, delete, export or import whole characters. Each change is staged: it shows in Review and goes into the save with Write."
-msgstr "複製、交換、刪除、匯出或匯入整個角色。每項變更都會暫存：顯示在審閱中，並透過寫入儲存到存檔。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
@@ -351,20 +296,14 @@ msgstr "複製將取代 {}（存檔位 {}）。"
 msgid "MHXX"
 msgstr "MHXX"
 
+#: app/gui/ui/app.slint
+msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character. Derived: not checked in game yet."
+msgstr "匯入…也可從 MHXX 存檔讀取角色：JKSM 或 Checkpoint 備份（3DS）中的 system 檔案，或 JKSV、Checkpoint（Switch）中的 system 檔案。移動角色前，請先卸下另一款遊戲沒有的裝備。推導：尚未在遊戲中驗證。"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
 #: app/gui/ui/app.slint
 msgid "Export to an MHXX save…"
 msgstr "匯出至 MHXX 存檔…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character."
-msgstr "匯入…也可從 MHXX 存檔讀取角色：JKSM 或 Checkpoint 備份（3DS）中的 system 檔案，或 JKSV、Checkpoint（Switch）中的 system 檔案。移動角色前，請先卸下另一款遊戲沒有的裝備。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
-#: app/gui/ui/app.slint
-msgid "An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
-msgstr "MHXX 角色為推導：尚未在遊戲中確認。刪除會將存檔位還原為從未使用的狀態；新角色需在遊戲中建立。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Cards.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -395,10 +334,6 @@ msgstr "安裝 {}…"
 #: app/gui/ui/app.slint
 msgid "Update to {}…"
 msgstr "更新至 {}…"
-
-#: app/gui/ui/app.slint
-msgid "This is the version you are running."
-msgstr "這是目前使用的版本。"
 
 #: app/gui/ui/app.slint
 msgid "Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
@@ -498,6 +433,10 @@ msgid "Show setup…"
 msgstr "顯示設定方式…"
 
 #: app/gui/ui/app.slint
+msgid "Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):"
+msgstr "請儲存範本，將以下幾行加入 matugen 的 config.toml，然後執行 matugen（或更換桌布）："
+
+#: app/gui/ui/app.slint
 msgid "Copy lines"
 msgstr "複製這幾行"
 
@@ -518,11 +457,6 @@ msgstr "介面大小"
 msgid "Start on"
 msgstr "開啟於"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "The page shown when a save opens"
-msgstr "開啟存檔時顯示的頁面"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Nav.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/src/targets.rs app/gui/ui/app.slint app/gui/ui/pages/overview.slint
@@ -538,11 +472,6 @@ msgstr "上次使用的頁面"
 #: app/gui/ui/app.slint
 msgid "Animations"
 msgstr "動畫"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Page switches, cards moving to their new place, slides and fades."
-msgstr "切換頁面、卡片移到新位置、滑動與淡入淡出。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -578,10 +507,6 @@ msgstr "清除"
 #: app/gui/ui/app.slint
 msgid "Save folders"
 msgstr "存檔資料夾"
-
-#: app/gui/ui/app.slint
-msgid "Searched for saves besides the folders found on their own (Ryujinx, the yuzu family): portable installs or any other folder."
-msgstr "除自動找到的資料夾（Ryujinx、yuzu 系列）外，也會在這些資料夾中搜尋存檔：免安裝版或任何其他資料夾。"
 
 #: app/gui/ui/app.slint
 msgid "Add folder…"
@@ -633,15 +558,10 @@ msgstr "在寫入對話方塊中勾選「先建立快照」"
 msgid "Take a snapshot when a save opens"
 msgstr "開啟存檔時建立快照"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Once per save and day: the save as it was before the day's changes is always kept."
-msgstr "每個存檔每天一次：一定會保留當天修改前的存檔。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/app.slint
-msgid "Write and Restore wait while an emulator runs, since it overwrites the save when it exits. Always checked: {}."
-msgstr "模擬器執行時，寫入與還原會等待，因為它結束時會覆寫存檔。一律偵測：{}。"
+msgid "Always checked: {}."
+msgstr "一律偵測：{}。"
 
 #: app/gui/ui/app.slint
 msgid "Another process name"
@@ -655,11 +575,6 @@ msgstr "新增"
 #: app/gui/ui/app.slint
 msgid "Confirmed changes only"
 msgstr "僅限已確認的變更"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
-msgid "Changes tagged Derived (worked out from the game's code, not yet checked in game) are refused. Changes already in Review stay."
-msgstr "標記為推導（根據遊戲程式碼推算得出，尚未在遊戲中驗證）的變更將被拒絕。已在審閱中的變更保留不變。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -687,27 +602,13 @@ msgstr "啟動時檢查新版本"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
-msgid "Asks GitHub for the latest release. Nothing is downloaded until you choose to update."
-msgstr "向 GitHub 查詢最新版本。在你選擇更新之前不會下載任何內容。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
 msgid "Show what changed after an update"
 msgstr "更新後顯示變更內容"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
-msgid "Once, on the first start of a new version: the changes since the version before, from GitHub."
-msgstr "新版本第一次啟動時顯示一次：自上一個版本以來的變更，取自 GitHub。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
-#: app/gui/ui/app.slint
 msgid "Other versions"
 msgstr "其他版本"
-
-#: app/gui/ui/app.slint
-msgid "Go back to an older release, or forward again. Downloaded from GitHub and checked like an update."
-msgstr "回到較舊的發行版，或再往前更新。從 GitHub 下載，並像更新一樣驗證。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 #: app/gui/ui/app.slint
@@ -739,20 +640,12 @@ msgid "System info"
 msgstr "系統資訊"
 
 #: app/gui/ui/app.slint
-msgid "For a bug report: version, system, drawing, size and language."
-msgstr "回報錯誤用：版本、系統、繪製方式、大小和語言。"
-
-#: app/gui/ui/app.slint
 msgid "Reset settings"
 msgstr "重設設定"
 
 #: app/gui/ui/app.slint
 msgid "Every setting goes back to its default, recent saves, save folders and emulators included."
 msgstr "所有設定都會恢復預設值，包括最近的存檔、存檔資料夾和模擬器。"
-
-#: app/gui/ui/app.slint
-msgid "Every setting back to its default"
-msgstr "所有設定恢復預設值"
 
 #: app/gui/ui/app.slint
 msgid "Reset…"
@@ -890,11 +783,9 @@ msgstr "關於"
 msgid "Save file"
 msgstr "存檔檔案"
 
-#. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/ui/app.slint
-msgid "{} value not written yet"
-msgid_plural "{} values not written yet"
-msgstr[0] "{} 個值尚未寫入"
+msgid "Not written yet"
+msgstr "尚未寫入"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/app.slint
@@ -926,11 +817,6 @@ msgstr "版本 {} 已推出"
 #: app/gui/ui/app.slint
 msgid "Stop offering newer versions on start"
 msgstr "啟動時不再提示較新版本"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/app.slint
-msgid "Turns off “Check for a new version on start”, so {} does not ask to update right away."
-msgstr "關閉「啟動時檢查新版本」，讓 {} 不會馬上要求更新。"
 
 #: app/gui/ui/app.slint
 msgid "Write or undo the staged changes before restarting."
@@ -1080,6 +966,10 @@ msgid "was {}"
 msgstr "原為 {}"
 
 #: app/gui/ui/common.slint
+msgid "Show in the Database"
+msgstr "在資料庫中檢視"
+
+#: app/gui/ui/common.slint
 msgid "No match"
 msgstr "沒有符合的項目"
 
@@ -1087,8 +977,7 @@ msgstr "沒有符合的項目"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/common.slint app/gui/ui/pages/collections.slint
-#: app/gui/ui/pages/equipment.slint app/gui/ui/pages/unlocks.slint
+#: app/gui/ui/common.slint app/gui/ui/pages/equipment.slint
 msgid "Search"
 msgstr "搜尋"
 
@@ -1101,6 +990,11 @@ msgstr "{}：{}，完成"
 msgid "Complete"
 msgstr "完成"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
+#: app/gui/src/views/options_ui.rs app/gui/ui/common.slint
+msgid "Max"
+msgstr "最大"
+
 #: app/gui/ui/common.slint
 msgid "Technical details"
 msgstr "技術細節"
@@ -1108,11 +1002,6 @@ msgstr "技術細節"
 #: app/gui/ui/common.slint
 msgid "More…"
 msgstr "更多…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "in the box"
-msgstr "已在道具箱"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
 #: app/gui/ui/fill.slint
@@ -1127,26 +1016,9 @@ msgstr "展開檢視"
 msgid "Compact view"
 msgstr "精簡檢視"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
 #: app/gui/ui/fill.slint
-msgid "Puts the items you pick into empty slots, one stack each: whole categories, or single items. Items already in the box are left out."
-msgstr "將選擇的道具放入空格，每種一組：整個分類或單一道具。道具箱中已有的道具會略過。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "Tick a whole category, or open it to pick single items."
-msgstr "勾選整個分類，或展開後選擇單一道具。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/fill.slint app/gui/ui/pages/items.slint
-msgid "Count"
-msgstr "數量"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
-#: app/gui/ui/fill.slint
-msgid "Staged: undo it in Review until you write."
-msgstr "已暫存：寫入之前可以在審閱中復原。"
+msgid "Count of each"
+msgstr "每種數量"
 
 #: app/gui/ui/fix.slint
 msgid "Open its page"
@@ -1159,11 +1031,6 @@ msgstr "修復存檔"
 #: app/gui/ui/fix.slint
 msgid "Nothing is broken, and the save's copies agree."
 msgstr "沒有損壞，存檔的各個副本也一致。"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/advanced.slint
-msgid "Every byte range of the save, named from the game's own loader · read-only, character {}"
-msgstr "存檔的每個位元組範圍，名稱取自遊戲本身的載入器 · 唯讀，角色 {}"
 
 #: app/gui/ui/pages/advanced.slint
 msgid "Filter by name, manager or offset"
@@ -1195,8 +1062,8 @@ msgid "Confidence"
 msgstr "可信度"
 
 #: app/gui/ui/pages/advanced.slint
-msgid "Pick a row to see its bytes. A * marks bytes changed by edits that are not written yet."
-msgstr "選擇一列以檢視其位元組。* 表示被尚未寫入的變更修改過的位元組。"
+msgid "Pick a row to see its bytes."
+msgstr "選擇一列以檢視其位元組。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Cards.kt
 #: app/gui/ui/pages/cards.slint
@@ -1239,22 +1106,11 @@ msgstr "取消拒收"
 msgid "The game cannot make this: {}."
 msgstr "遊戲無法產生此項：{}。"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/character.slint
-msgid "Confirmed in game except where marked"
-msgstr "除標記處外均已在遊戲中確認"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Nav.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint app/gui/ui/pages/equipment.slint
 msgid "Hunter"
 msgstr "獵人"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Written to the save, the player record and the Guild Card."
-msgstr "寫入存檔、玩家紀錄和公會名片。"
 
 #: app/gui/ui/pages/character.slint
 msgid "Hunter name"
@@ -1267,25 +1123,9 @@ msgid "Hunter Rank"
 msgstr "獵人等級"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Follows HR points"
-msgstr "跟隨 HR 點數"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "HR points"
 msgstr "HR 點數"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/targets.rs app/gui/src/views/overview.rs
-#: app/gui/ui/pages/character.slint
-msgid "Zenny"
-msgstr "ZENY"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/goals.rs app/gui/src/targets.rs app/gui/ui/pages/character.slint
-msgid "Wycademy points"
-msgstr "龍歷院點數"
 
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Play time"
@@ -1300,6 +1140,17 @@ msgstr "遊玩小時數"
 #: app/gui/ui/pages/character.slint
 msgid "Minutes played"
 msgstr "遊玩分鐘數"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs app/gui/src/views/overview.rs
+#: app/gui/ui/pages/character.slint
+msgid "Zenny"
+msgstr "ZENY"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs app/gui/ui/pages/character.slint
+msgid "Wycademy points"
+msgstr "龍歷院點數"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1325,11 +1176,6 @@ msgid "Hub star level"
 msgstr "集會所星級"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "The game raises star levels when every urgent quest of a level is cleared."
-msgstr "當某一等級的所有緊急任務完成後，遊戲會提升星級。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Quest counter"
 msgstr "任務計數"
@@ -1340,31 +1186,13 @@ msgid "Courier points"
 msgstr "郵差點數"
 
 #: app/gui/ui/pages/character.slint
-msgid "Quests completed as the Courier counts them, not shown in game; past 210 the count stays between 210 and 419. Each 1,000 Courier points become 10 Special Permits for a deviant, up to 10,000 points."
-msgstr "郵差統計的已完成任務數，遊戲中不顯示；超過 210 後，該數值保持在 210 到 419 之間。每 1,000 郵差點數可換成某一別名魔物的 10 張特殊許可券，最多 10,000 點。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/src/targets.rs app/gui/ui/pages/character.slint
-msgid "Start in"
-msgstr "起始地點"
-
-#: app/gui/ui/pages/character.slint
-msgid "Where the next load starts"
-msgstr "下次讀取時的起始地點"
+msgid "Next load starts in"
+msgstr "下次讀檔的起始地點"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Housekeeper"
 msgstr "管家"
-
-#: app/gui/ui/pages/character.slint
-msgid "Room Service, Change Housekeeper"
-msgstr "管家、更改管家"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "As character creation sets it, numbered as the game shows it."
-msgstr "與創造角色時的設定相同，編號與遊戲中顯示的一致。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/src/views/database.rs
@@ -1386,10 +1214,6 @@ msgstr "TYPE 1（男性）"
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Type 2 (female)"
 msgstr "TYPE 2（女性）"
-
-#: app/gui/ui/pages/character.slint
-msgid "Face, hairstyle, voice"
-msgstr "臉、髮型、語音"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1428,13 +1252,16 @@ msgstr "公會名片"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
-msgid "As the card editor in game sets them. Locked entries can be picked too: the card then says so."
-msgstr "與遊戲中的名片編輯器設定方式相同。也可以選擇未解鎖的項目：名片上會註明。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
 msgid "Title"
 msgstr "稱號"
+
+#: app/gui/ui/pages/character.slint
+msgid "Link"
+msgstr "連接詞"
+
+#: app/gui/ui/pages/character.slint
+msgid "Second word"
+msgstr "第二個詞"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
@@ -1466,19 +1293,9 @@ msgid "Style and Hunter Arts"
 msgstr "狩獵風格與狩技"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "What you have on now. Loading a My Set in game replaces them with the set's."
-msgstr "目前裝備的內容。在遊戲中裝備個人組合裝備時，會替換為該組合的內容。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/character.slint
 msgid "Armor pigment"
 msgstr "防具著色"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "The colours of the armor you have on now. Each My Set keeps its own (Equipment, My Sets)."
-msgstr "目前所穿防具的顏色。每個個人組合裝備各自保存顏色（裝備、個人組合裝備）。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/gui/ui/pages/character.slint
@@ -1548,11 +1365,6 @@ msgid "Hunting styles"
 msgstr "狩獵風格"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Quests done with each style. Your Palico's lines name the most and least used."
-msgstr "使用各風格完成的任務數。隨從的台詞會提到最常用和最少用的風格。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
 #: app/core/src/character.rs app/gui/ui/pages/character.slint
 #: app/gui/ui/pages/sets.slint
@@ -1599,11 +1411,6 @@ msgstr "英勇風格"
 msgid "Weapon usage"
 msgstr "武器使用次數"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
-#: app/gui/ui/pages/character.slint
-msgid "Quests completed with each weapon, as the Guild Card counts them. The largest total is the main weapon."
-msgstr "使用各武器完成的任務數，按公會名片的統計方式計算。總數最高者即為主武器。"
-
 #: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
 #: app/gui/ui/pages/character.slint
 msgid "Weapon"
@@ -1645,6 +1452,26 @@ msgstr "全部等級…"
 #: app/gui/ui/pages/collections.slint
 msgid "Max permits…"
 msgstr "許可券設為上限…"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search Hunter Arts"
+msgstr "搜尋狩技"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search dishes"
+msgstr "搜尋料理"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search ingredients"
+msgstr "搜尋食材"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search awards"
+msgstr "搜尋勛章"
+
+#: app/gui/ui/pages/collections.slint
+msgid "Search deviants"
+msgstr "搜尋別名魔物"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
@@ -1690,8 +1517,12 @@ msgid "Special Permits"
 msgstr "特殊許可任務券"
 
 #: app/gui/ui/pages/collections.slint
-msgid "Permit points · at the Courier"
-msgstr "許可點數 · 郵差處"
+msgid "Permit points"
+msgstr "許可點數"
+
+#: app/gui/ui/pages/collections.slint
+msgid "At the Courier"
+msgstr "郵差處"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Collections.kt
 #: app/gui/ui/pages/collections.slint
@@ -1731,15 +1562,6 @@ msgid "Levels cleared of {}"
 msgstr "{}的已通關等級"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-msgid "Your record: {}–{} %"
-msgstr "你的紀錄：{}–{} %"
-
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-msgid "No record yet"
-msgstr "尚無紀錄"
-
-#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/database.slint
 msgid "mini ≤ {} %"
 msgstr "迷你皇冠 ≤ {} %"
@@ -1767,60 +1589,31 @@ msgid "Carves"
 msgstr "剝取"
 
 #: app/gui/ui/pages/database.slint
-msgid "Edit on the Monsters page"
+msgid "Edit in Monsters"
 msgstr "在魔物頁面編輯"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Mini"
-msgstr "迷你皇冠"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Silver"
-msgstr "銀皇冠"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
-#: app/gui/src/views/database.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/monsters.slint
-msgid "Gold"
-msgstr "金皇冠"
 
 #: app/gui/ui/pages/database.slint
 msgid "Crown chances"
 msgstr "皇冠機率"
 
-#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/database.slint
-msgid "Chance that a quest's {} is crown size, from the size the quest gives it and the game's size variation tables. The size rolled is assumed to be rounded down."
-msgstr "任務中的{}達到皇冠尺寸的機率，根據任務設定的尺寸與遊戲的尺寸浮動表計算。假定隨機得到的尺寸無條件捨去。"
+msgid "Derived: worked out from the game's code, not yet checked in game. The chance that a quest's monster is crown size, from the size the quest gives it and the game's size variation tables; the size rolled is assumed to be rounded down."
+msgstr "推導：根據遊戲程式碼推算得出，尚未在遊戲中驗證。任務中的魔物達到皇冠尺寸的機率，根據任務設定的尺寸與遊戲的尺寸浮動表計算；假定隨機得到的尺寸無條件捨去。"
 
 #: app/gui/ui/pages/database.slint
 msgid "Gold crown"
 msgstr "金皇冠"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/database.slint
-msgid "Size {} % or larger, best quests first."
-msgstr "尺寸 {} % 或以上，最佳任務優先。"
-
 #: app/gui/ui/pages/database.slint
 msgid "Mini crown"
 msgstr "迷你皇冠"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/database.slint
-msgid "Size {} % or smaller, best quests first."
-msgstr "尺寸 {} % 或以下，最佳任務優先。"
 
 #: app/gui/ui/pages/database.slint
 msgid "The game has no carve table for it."
 msgstr "遊戲中沒有它的剝取表。"
 
 #: app/gui/ui/pages/database.slint
-msgid "Edit on the Quests page"
+msgid "Edit in Quests"
 msgstr "在任務頁面編輯"
 
 #: app/gui/ui/pages/database.slint
@@ -1838,10 +1631,6 @@ msgstr "魔物"
 #: app/gui/ui/pages/database.slint
 msgid "Can be"
 msgstr "可能為"
-
-#: app/gui/ui/pages/database.slint
-msgid "Details"
-msgstr "詳情"
 
 #: app/gui/ui/pages/database.slint
 msgid "Rewards"
@@ -1907,7 +1696,7 @@ msgstr "等級"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/database.slint
-#: app/gui/ui/pages/palicoes.slint
+#: app/gui/ui/pages/equipment.slint app/gui/ui/pages/palicoes.slint
 msgid "Skills"
 msgstr "技能"
 
@@ -2027,10 +1816,6 @@ msgstr "沒有符合的裝備。"
 msgid "Pick a piece of equipment."
 msgstr "請選擇一件裝備。"
 
-#: app/gui/ui/pages/database.slint
-msgid "The game's own data, next to this save. Nothing on this page is edited."
-msgstr "遊戲本身的資料，與此存檔對照。此頁面上的內容均不會被編輯。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/equipment.slint
 msgid "Box slot {}: {}"
@@ -2111,12 +1896,6 @@ msgstr "‹ 返回裝備箱"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "{} · box slot {} · ID {}"
-msgstr "{} · 裝備箱第 {} 格 · ID {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/src/views/sets_ui.rs app/gui/ui/pages/equipment.slint
 msgid "{} · box slot {}"
 msgstr "{} · 裝備箱第 {} 格"
@@ -2125,6 +1904,10 @@ msgstr "{} · 裝備箱第 {} 格"
 #: app/gui/ui/pages/equipment.slint
 msgid "Add equipment here"
 msgstr "在此新增裝備"
+
+#: app/gui/ui/pages/equipment.slint
+msgid "Share as text…"
+msgstr "以文字分享…"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2139,6 +1922,27 @@ msgstr "被{}使用。取代或移除此裝備前，請先在遊戲中變更。"
 msgid "Level"
 msgstr "等級"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Skill {}"
+msgstr "技能 {}"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Points of skill {}"
+msgstr "技能 {} 的點數"
+
+#: app/gui/ui/pages/equipment.slint
+msgid "Slots"
+msgstr "插槽"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+#: app/gui/ui/pages/equipment.slint
+msgid "Decoration slots"
+msgstr "裝飾品插槽"
+
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
@@ -2146,11 +1950,9 @@ msgid "{} of {n} slot used"
 msgid_plural "{} of {n} slots used"
 msgstr[0] "已使用 {}/{n} 個插槽"
 
-#: app/core/src/palico.rs app/gui/src/targets.rs
-#: app/gui/src/views/character_page.rs app/gui/src/views/palicoes.rs
-#: app/gui/src/views/sets_ui.rs app/gui/ui/pages/equipment.slint
-msgid "None"
-msgstr "無"
+#: app/gui/ui/pages/equipment.slint
+msgid "Add decoration…"
+msgstr "新增裝飾品…"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2158,10 +1960,6 @@ msgstr "無"
 msgid "{n} slot"
 msgid_plural "{n} slots"
 msgstr[0] "{n} 個插槽"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Add decoration…"
-msgstr "新增裝飾品…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
@@ -2188,44 +1986,10 @@ msgstr "變更外觀…"
 msgid "Restore own look"
 msgstr "恢復原本外觀"
 
-#: app/gui/ui/pages/equipment.slint
-msgid "Looks of the same part that this piece's class and your body type can wear. Skills, slots and defense stay."
-msgstr "同一部位中，該裝備的類別和你的體型可穿戴的外觀。技能、插槽和防禦力保持不變。"
-
-#: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
-#: app/gui/ui/pages/equipment.slint
-msgid "Talisman"
-msgstr "護石"
-
 #. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 #: app/gui/ui/pages/equipment.slint
-msgid "Skill {}"
-msgstr "技能 {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "Points of skill {}"
-msgstr "技能 {} 的點數"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Slots"
-msgstr "插槽"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "Decoration slots"
-msgstr "裝飾品插槽"
-
-#: app/gui/ui/pages/equipment.slint
-msgid "Share as text…"
-msgstr "以文字分享…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "The 36 bytes of this box entry. Select to copy."
-msgstr "此箱內項目的 36 個位元組。選取即可複製。"
+msgid "ID {}"
+msgstr "ID {}"
 
 #: app/gui/ui/pages/equipment.slint
 msgid "Show in Save map"
@@ -2248,16 +2012,6 @@ msgstr "取代裝備箱第 {} 格"
 #: app/gui/ui/pages/equipment.slint
 msgid "Add to box slot {}"
 msgstr "新增至裝備箱第 {} 格"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "The piece keeps its skills, slots and defense; only its look changes."
-msgstr "該裝備保留其技能、插槽和防禦力，僅改變外觀。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
-#: app/gui/ui/pages/equipment.slint
-msgid "New pieces start at level 1 with no decorations; edit them afterwards."
-msgstr "新裝備從等級 1 開始，且沒有裝飾品；之後可再編輯。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -2289,19 +2043,25 @@ msgstr "第{}格：空"
 msgid "Slot {}: {} ×{}"
 msgstr "第{}格：{} ×{}"
 
+#. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
-msgid "Item loadouts · confirmed in game except where marked"
-msgstr "個人組合道具 · 除標註處外皆已在遊戲中確認"
+msgid "{} of {} loadouts used"
+msgstr "已使用 {}/{} 個個人組合道具"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
-msgid "{} / {} slots used · confirmed in game except where marked"
-msgstr "已使用 {} / {} 格 · 除標註處外皆已在遊戲中確認"
+msgid "{} of {} slots used"
+msgstr "已使用 {} / {} 格"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
 msgid "Add item"
 msgstr "新增道具"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+#: app/gui/ui/pages/items.slint
+msgid "Fill box…"
+msgstr "填滿道具箱…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
@@ -2312,11 +2072,6 @@ msgstr "整理並合併…"
 #: app/gui/ui/pages/items.slint
 msgid "Max counts…"
 msgstr "數量最大化…"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "Fill box…"
-msgstr "填滿道具箱…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/App.kt
 #: app/gui/ui/pages/items.slint
@@ -2348,11 +2103,6 @@ msgstr "個人組合道具"
 #: app/gui/src/targets.rs app/gui/ui/pages/items.slint
 msgid "Wystones"
 msgstr "抗龍石"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
-msgstr "Definitive Edition：出發狩獵時攜帶的抗龍石，與「管理抗龍石」所選相同：獵人的在道具箱，獵喵的在隨從看板。同一種類在一組中只能放在一個欄位。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
@@ -2397,11 +2147,6 @@ msgstr "個人組合道具{}"
 msgid "Loadout name"
 msgstr "組合名稱"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
-#: app/gui/ui/pages/items.slint
-msgid "The 32 pouch positions the loadout fills, with the counts it takes from the box."
-msgstr "該個人組合填入的 32 個道具包包位置，以及每格從道具箱取出的數量。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 #: app/gui/ui/pages/items.slint
@@ -2419,6 +2164,12 @@ msgstr "道具箱第{}格"
 #: app/gui/src/targets.rs app/gui/ui/pages/items.slint
 msgid "Pouch slot {}"
 msgstr "道具包包第{}格"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+#: app/gui/ui/pages/items.slint
+msgid "Count"
+msgstr "數量"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/items.slint
@@ -2468,10 +2219,25 @@ msgstr "{}的捕獲數"
 msgid "Smallest size of {}"
 msgstr "{}的最小紀錄"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Mini"
+msgstr "迷你皇冠"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/ui/pages/monsters.slint
 msgid "Largest size of {}"
 msgstr "{}的最大紀錄"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Gold"
+msgstr "金皇冠"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+#: app/gui/src/views/database.rs app/gui/ui/pages/monsters.slint
+msgid "Silver"
+msgstr "銀皇冠"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/ui/pages/monsters.slint
@@ -2504,10 +2270,9 @@ msgstr "僅限大型"
 msgid "Hunted"
 msgstr "狩獵數"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/ui/pages/monsters.slint
-msgid "Hunted counts kills only; the game's monster list shows hunted plus captured. Every edit also rebuilds the Guild Card's monster log."
-msgstr "狩獵數只計討伐；遊戲的魔物列表顯示的是狩獵數加捕獲數。每次變更也會重建公會名片的魔物狩獵紀錄。"
+msgid "Hunted counts kills only; the game's monster list shows hunted plus captured."
+msgstr "狩獵數只計討伐；遊戲的魔物列表顯示的是狩獵數加捕獲數。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/monsters.slint
@@ -2523,10 +2288,6 @@ msgstr "最小紀錄"
 #: app/gui/src/targets.rs app/gui/ui/pages/monsters.slint
 msgid "Largest"
 msgstr "最大紀錄"
-
-#: app/gui/ui/pages/monsters.slint
-msgid "Sizes are % of the monster's base size. At or below its mini size it has the mini crown; at or above its silver or gold size, that crown. Click a size to see the monster's own sizes. The crown awards read the Guild Card's monster log, which every edit rebuilds."
-msgstr "尺寸為魔物基準尺寸的百分比。小於等於其迷你尺寸時獲得迷你皇冠；大於等於其銀皇冠或金皇冠尺寸時獲得相應皇冠。點擊尺寸可查看該魔物自身的尺寸。皇冠勛章讀取公會名片的魔物狩獵紀錄，每次變更都會重建該紀錄。"
 
 #: app/gui/ui/pages/monsters.slint
 msgid "Notes"
@@ -2591,20 +2352,10 @@ msgstr "已在審閱中"
 msgid "Preview…"
 msgstr "預覽…"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/ui/pages/overview.slint
-msgid "Character {}, {} · confirmed in game except where marked"
-msgstr "角色{}，{} · 除標註處外皆已在遊戲中確認"
-
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 #: app/gui/ui/pages/overview.slint
 msgid "Quick goals"
 msgstr "快速目標"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
-#: app/gui/ui/pages/overview.slint
-msgid "Each goal adds its changes to Review. Nothing is written until you press Write."
-msgstr "每個目標都會把其變更加入審閱。在按下寫入之前不會寫入任何內容。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 #: app/gui/ui/pages/overview.slint
@@ -2642,6 +2393,11 @@ msgstr "裝備{}"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/ui/pages/palicoes.slint
+msgid "Import Palico…"
+msgstr "匯入隨從…"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
+#: app/gui/ui/pages/palicoes.slint
 msgid "No StreetPass Palicoes."
 msgstr "沒有擦身而過得到的隨從。"
 
@@ -2659,11 +2415,6 @@ msgstr "此存檔中沒有隨從。"
 #: app/gui/ui/pages/palicoes.slint
 msgid "No Palico matches the search."
 msgstr "沒有符合搜尋的隨從。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
-#: app/gui/ui/pages/palicoes.slint
-msgid "Import Palico…"
-msgstr "匯入隨從…"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
 #: app/gui/ui/pages/palicoes.slint
@@ -2708,11 +2459,6 @@ msgstr "原主人"
 msgid "Support moves"
 msgstr "支援行動"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
-#: app/gui/ui/pages/palicoes.slint
-msgid "Innate entries come with the forte; taught slots are the ones the Palico Dojo fills. The game draws the rest when the Palico is born."
-msgstr "固有項目隨支援傾向而定；傳授欄位由隨從道場填入。其餘部分在隨從誕生時由遊戲隨機決定。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/ui/pages/quests.slint
@@ -2735,11 +2481,6 @@ msgstr "已見過：{}"
 msgid "Failed: {}"
 msgstr "已失敗：{}"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
-#: app/gui/ui/pages/quests.slint
-msgid "The last ten records of your Guild Card, newest first, as the game wrote them. Read only."
-msgstr "公會名片的最近十筆紀錄，最新的在前，與遊戲寫入的一致。唯讀。"
-
 #: app/gui/ui/pages/quests.slint
 msgid "Date"
 msgstr "日期"
@@ -2760,11 +2501,6 @@ msgstr "隊伍"
 #: app/gui/ui/pages/quests.slint
 msgid "No record yet."
 msgstr "尚無紀錄。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
-#: app/gui/ui/pages/quests.slint
-msgid "Your best time per Arena quest, as a solo clear with the set picked. The rank follows the time; the Arena Counter's best time follows yours."
-msgstr "每個鬥技大會任務的最快時間，以所選裝備單人完成計。評級隨時間而定；鬥技大會窗口的最快時間也隨之更新。"
 
 #: app/gui/ui/pages/quests.slint
 msgid "Best time"
@@ -2805,10 +2541,9 @@ msgstr "依名稱或編號搜尋任務"
 msgid "Cleared"
 msgstr "已完成"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/ui/pages/quests.slint
-msgid "A red line means the quest is not on the board yet and says what unlocks it. Clearing a quest also marks it seen and completes its quest sets, as the game does."
-msgstr "紅線表示該任務尚未出現在任務看板上，並說明解鎖條件。完成任務也會將其標記為已見過，並完成其所屬的任務組，與遊戲一致。"
+msgid "No."
+msgstr "編號"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/quests.slint
@@ -2864,16 +2599,6 @@ msgstr "已接受"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
 #: app/gui/ui/pages/requests.slint
-msgid "Accepted posts the request's quest on the board, as talking to the villager does."
-msgstr "「已接受」會將該委託的任務發布到任務看板上，與和村民對話的效果相同。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
-#: app/gui/ui/pages/requests.slint
-msgid "Reported: the cleared quest was reported back to the villager. Unticked, the game asks you to report it. The game hands out the reward only when you report yourself, so ticking it here loses that reward."
-msgstr "已報告：已完成的任務已向村民報告。不勾選時，遊戲會要求你去報告。只有親自報告時遊戲才會發放報酬，因此在此勾選會失去該報酬。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
-#: app/gui/ui/pages/requests.slint
 msgid "No request matches the search."
 msgstr "沒有符合搜尋的委託。"
 
@@ -2906,12 +2631,6 @@ msgstr "已報告：{}"
 #: app/gui/ui/pages/sets.slint
 msgid "Style"
 msgstr "風格"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Arts for the {}"
-msgstr "{}的狩技"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
@@ -2956,10 +2675,9 @@ msgstr "組合名稱"
 msgid "Clear set"
 msgstr "清除組合"
 
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
-msgid "An unused set. Save what you have on into it, as the game's Register does, then change it here."
-msgstr "未使用的組合。像遊戲的「登錄」那樣把目前裝備存入此處，然後在這裡修改。"
+msgid "An unused set."
+msgstr "未使用的組合。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
@@ -2972,24 +2690,9 @@ msgid "Gear"
 msgstr "裝備"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Pieces of the Palico box."
-msgstr "隨從裝備箱中的裝備。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "Pieces of the hunter box, with the decorations they hold. A piece a set uses can't be replaced or removed from the box."
-msgstr "獵人裝備箱中的裝備，以及其中鑲嵌的裝飾品。組合所用的裝備無法替換，也無法從裝備箱中移除。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/src/targets.rs app/gui/ui/pages/sets.slint
 msgid "Pigment"
 msgstr "著色"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
-#: app/gui/ui/pages/sets.slint
-msgid "The colours the hunter wears with this set, applied when it is loaded."
-msgstr "此組合中獵人所穿防具的顏色，在讀取組合時套用。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
 #: app/gui/ui/pages/sets.slint
@@ -3000,11 +2703,6 @@ msgstr "替換為目前裝備"
 #: app/gui/ui/pages/unlocks.slint
 msgid "NEW"
 msgstr "NEW"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
-msgid "A pet is adopted from its village's pet menu the first time it is used; that gives its first costume. A pet wears costumes of its own kind: Moofy's or the Poogies'."
-msgstr "寵物在首次使用其所在村莊的寵物選單時被收養，並獲得第一套服裝。寵物只能穿自己種類的服裝：菲妮的或噗吱豬的。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
@@ -3021,11 +2719,6 @@ msgstr "已收養"
 #: app/gui/src/targets.rs app/gui/ui/pages/unlocks.slint
 msgid "Moofah affection"
 msgstr "雲羊鹿好感度"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
-msgid "Petting a Moofah raises it by one, up to 10, and each quest lowers it by 2. At 6 the game unlocks the title word Moofah, which an edit to 6 or more also does."
-msgstr "每撫摸一次雲羊鹿，好感度加 1，最高 10；每次任務減 2。達到 6 時遊戲會解鎖稱號詞「雲羊鹿」，將其變更為 6 或以上也會解鎖。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 #: app/gui/ui/pages/unlocks.slint
@@ -3054,11 +2747,6 @@ msgstr "雲羊鹿的毛球"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 #: app/gui/ui/pages/unlocks.slint
-msgid "A Bherna Moofah gives a Moofah Fleeceball the first time it is petted after a quest, counted up to 10. At 10 the game grants the award Ball of Moofah Wool after the next petting; an edit to 10 grants it now."
-msgstr "貝魯納村的雲羊鹿在每次任務後首次被撫摸時會給一個雲羊鹿的毛球，最多計數到 10。達到 10 後，遊戲會在下次撫摸後授予勛章「雲羊鹿的毛線球」；將其變更為 10 會立即授予。"
-
-#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
-#: app/gui/ui/pages/unlocks.slint
 msgid "Fleeceballs received"
 msgstr "已獲得的毛球"
 
@@ -3071,6 +2759,10 @@ msgstr "全部解鎖…"
 #: app/gui/ui/pages/unlocks.slint
 msgid "Lock all…"
 msgstr "全部鎖定…"
+
+#: app/gui/ui/pages/unlocks.slint
+msgid "Search this list"
+msgstr "在此清單中搜尋"
 
 #: app/core/src/character.rs app/gui/src/assets.rs
 msgid "Special Permit"
@@ -3336,8 +3028,8 @@ msgid_plural "{} requests"
 msgstr[0] "{}個委託"
 
 #: app/gui/src/goals.rs
-msgid "Star levels and story events stay to the game: they follow after your next quest. Completed quest sets are recorded too."
-msgstr "星級和劇情事件交由遊戲處理：它們會在你的下一個任務後跟進。已完成的任務組也會被記錄。"
+msgid "Star levels and story events follow after your next quest."
+msgstr "星級和劇情事件會在你的下一個任務後跟進。"
 
 #: app/gui/src/goals.rs
 msgid "Unlock all Hunter Arts"
@@ -3410,10 +3102,6 @@ msgstr[0] "{}個勛章"
 msgid "Your Guild Card has every award an edit can give."
 msgstr "你的公會名片已擁有變更所能給予的全部勛章。"
 
-#: app/gui/src/goals.rs
-msgid "Veteran Hunter's Prize comes only from a save transfer and stays as it is. Both of the game's award lists are written, as the game does."
-msgstr "「老練獵人之證」只能透過存檔繼承獲得，保持原樣。遊戲的兩份勛章列表都會寫入，與遊戲一致。"
-
 #: app/gui/src/goals.rs app/gui/src/targets.rs
 msgid "Hunter's Notes"
 msgstr "獵人筆記"
@@ -3434,10 +3122,6 @@ msgid "{} page"
 msgid_plural "{} pages"
 msgstr[0] "{}個頁面"
 
-#: app/gui/src/goals.rs
-msgid "Each page gets its NEW mark, as the game's own unlock does."
-msgstr "每個頁面都會獲得 NEW 標記，與遊戲自身的解鎖一致。"
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
 msgid "{} monster"
@@ -3454,18 +3138,18 @@ msgstr "每個大型魔物都已擁有迷你皇冠和金皇冠。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Gold crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "為尚無金皇冠紀錄的{}寫入金皇冠紀錄。同時重建公會名片的魔物狩獵紀錄。"
+msgid "Gold crown records for the {} without one."
+msgstr "為尚無金皇冠紀錄的{}寫入金皇冠紀錄。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Mini crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "為尚無迷你皇冠紀錄的{}寫入迷你皇冠紀錄。同時重建公會名片的魔物狩獵紀錄。"
+msgid "Mini crown records for the {} without one."
+msgstr "為尚無迷你皇冠紀錄的{}寫入迷你皇冠紀錄。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Gold crown records for the {} without one, and mini crown records for the {} without one. Also rebuilds the Guild Card monster log."
-msgstr "為尚無金皇冠紀錄的{}寫入金皇冠紀錄，並為尚無迷你皇冠紀錄的{}寫入迷你皇冠紀錄。同時重建公會名片的魔物狩獵紀錄。"
+msgid "Gold crown records for the {} without one, and mini crown records for the {} without one."
+msgstr "為尚無金皇冠紀錄的{}寫入金皇冠紀錄，並為尚無迷你皇冠紀錄的{}寫入迷你皇冠紀錄。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3474,12 +3158,12 @@ msgid_plural "{} records"
 msgstr[0] "{}筆紀錄"
 
 #: app/gui/src/goals.rs
-msgid "The crown awards follow after your next quest in game."
-msgstr "皇冠勛章會在你於遊戲中完成下一個任務後跟進。"
-
-#: app/gui/src/goals.rs
 msgid "Quick goal · also rebuilds the Guild Card monster log"
 msgstr "快速目標 · 同時重建公會名片的魔物狩獵紀錄"
+
+#: app/gui/src/goals.rs
+msgid "The crown awards follow after your next quest in game."
+msgstr "皇冠勛章會在你於遊戲中完成下一個任務後跟進。"
 
 #: app/gui/src/goals.rs
 msgid "HR 999"
@@ -3499,8 +3183,8 @@ msgstr "HR 已經是 999。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Raises HR {} to 999 and releases the HR limit, as the game does at 4,246,430 HR points."
-msgstr "將 HR {} 提升到 999 並解除 HR 上限，與遊戲在 HR 點數達到 4,246,430 時的處理一致。"
+msgid "Raises HR {} to 999 and releases the HR limit."
+msgstr "將 HR {} 提升到 999 並解除 HR 上限。"
 
 #: app/gui/src/goals.rs
 msgid "Max zenny and points"
@@ -3511,16 +3195,8 @@ msgid "zenny to 9,999,999"
 msgstr "ZENY設為 9,999,999"
 
 #: app/gui/src/goals.rs
-msgid "zenny"
-msgstr "ZENY"
-
-#: app/gui/src/goals.rs
 msgid "Wycademy points to 9,999,999"
 msgstr "龍歷院點數設為 9,999,999"
-
-#: app/gui/src/goals.rs
-msgid "G rank points"
-msgstr "G級村莊貢獻度點數"
 
 #: app/gui/src/goals.rs
 msgid "G rank village points to 20,000 in all four villages"
@@ -3532,10 +3208,6 @@ msgid "G rank points to 20,000 in {}"
 msgstr "{}的 G級貢獻度點數設為 20,000"
 
 #: app/gui/src/goals.rs
-msgid "Low rank points"
-msgstr "初階村莊貢獻度點數"
-
-#: app/gui/src/goals.rs
 msgid "Low rank village points to 20,000 in all four villages"
 msgstr "四個村莊的初階村莊貢獻度點數全部設為 20,000"
 
@@ -3543,16 +3215,6 @@ msgstr "四個村莊的初階村莊貢獻度點數全部設為 20,000"
 #: app/gui/src/goals.rs
 msgid "Low rank points to 20,000 in {}"
 msgstr "{}的初階貢獻度點數設為 20,000"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{} is already at the max"
-msgstr "{}已達到上限"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{} are already at the max"
-msgstr "{}已達到上限"
 
 #: app/gui/src/goals.rs
 msgid "Zenny and every point total are at the max."
@@ -3563,21 +3225,12 @@ msgstr "ZENY和所有點數皆已達到上限。"
 msgid "{}."
 msgstr "{}。"
 
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/goals.rs
-msgid "{}. {}."
-msgstr "{}。{}。"
-
-#: app/gui/src/goals.rs
-msgid "Totals already at the max stay as they are."
-msgstr "已達到上限的數值保持不變。"
-
 #: app/gui/src/goals.rs
 msgid "Every item obtained"
 msgstr "獲得全部道具"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/goals.rs app/gui/src/targets.rs app/gui/src/views/fill_ui.rs
+#: app/gui/src/goals.rs app/gui/src/targets.rs
 msgid "{} item"
 msgid_plural "{} items"
 msgstr[0] "{}個道具"
@@ -3596,12 +3249,12 @@ msgstr "遊戲中的所有道具皆已標記為已獲得。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Marks the {} you never had as obtained, as picking one up does. The Smithy then shows every material's name and the equipment those materials make."
-msgstr "將你從未擁有過的{}標記為已獲得，效果與拾取相同。加工店隨後會顯示每種素材的名稱以及這些素材可製作的裝備。"
+msgid "Marks the {} you never had as obtained."
+msgstr "將你從未擁有過的{}標記為已獲得。"
 
 #: app/gui/src/goals.rs
-msgid "A Smithy entry also needs the game's progress to allow it. Items obtained are read by the shop, the Trader and some villagers' requests too."
-msgstr "加工店的項目還需要遊戲進度允許才會出現。已獲得的道具也會被商店、交易窗口和部分村民的委託讀取。"
+msgid "A Smithy entry also needs the game's progress to allow it."
+msgstr "加工店的項目還需要遊戲進度允許才會出現。"
 
 #: app/gui/src/goals.rs
 msgid "List every Smithy entry"
@@ -3613,18 +3266,8 @@ msgstr "加工店已列出所有武器、防具、裝飾品和隨從裝備。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Lists the {} the Smithy does not show yet, in {}, each with its NEW mark, as the game does when it first lists one."
-msgstr "列出加工店尚未顯示的{}，分布於{}，每個都帶有 NEW 標記，與遊戲首次列出時一致。"
-
-#. placeholders: {} in order, {0} {1} by position, {n} the count
-#: app/gui/src/goals.rs
-msgid "{} list"
-msgid_plural "{} lists"
-msgstr[0] "{}個列表"
-
-#: app/gui/src/goals.rs
-msgid "Making them still takes their materials. Armor for the other body type stays unlisted, as in game."
-msgstr "製作時仍需消耗素材。另一體型的防具保持不列出，與遊戲一致。"
+msgid "Lists the {} the Smithy does not show yet."
+msgstr "列出加工店尚未顯示的{}。"
 
 #: app/gui/src/goals.rs
 msgid "Every Guild Card title word, scene and pose"
@@ -3640,12 +3283,8 @@ msgstr "所有稱號詞、背景和姿勢皆已解鎖。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} still locked for the Guild Card editor: title words, linking words, scenes and poses, each with its NEW mark."
-msgstr "為公會名片編輯器解鎖仍處於鎖定狀態的{}：稱號詞、連接詞、背景和姿勢，每個都帶有 NEW 標記。"
-
-#: app/gui/src/goals.rs
-msgid "Some come from downloads, the Trader or collaborations in game."
-msgstr "其中一些在遊戲中來自下載內容、交易窗口或合作。"
+msgid "Unlocks the {} still locked for the Guild Card editor."
+msgstr "為公會名片編輯器解鎖仍處於鎖定狀態的{}。"
 
 #: app/gui/src/goals.rs
 msgid "Max hunts"
@@ -3657,8 +3296,8 @@ msgstr "每個魔物的狩獵數皆為 9,999。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Sets Hunted to 9,999 for the {} below it. Also rebuilds the Guild Card monster log."
-msgstr "將低於 9,999 的{}的狩獵數設為 9,999。同時重建公會名片的魔物狩獵紀錄。"
+msgid "Sets Hunted to 9,999 for the {} below it."
+msgstr "將低於 9,999 的{}的狩獵數設為 9,999。"
 
 #: app/gui/src/goals.rs
 msgid "Every monster hunted 9,999 times"
@@ -3762,13 +3401,13 @@ msgstr "道具箱已經是空的。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Removes all {} from the pouch. You can undo it in Review until you write."
-msgstr "從道具包包中移除全部{}。寫入之前可以在審閱中復原。"
+msgid "Removes all {} from the pouch."
+msgstr "從道具包包中移除全部{}。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Removes all {} from the item box. You can undo it in Review until you write."
-msgstr "從道具箱中移除全部{}。寫入之前可以在審閱中復原。"
+msgid "Removes all {} from the item box."
+msgstr "從道具箱中移除全部{}。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
@@ -3798,8 +3437,8 @@ msgstr "研究室的所有擴充皆已安裝。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Installs the {} not installed yet, without spending Wycademy points or materials: the Item Box grows to its largest size and the Provision Division gets every supply drop set."
-msgstr "安裝尚未安裝的{}，不消耗龍歷院點數或素材：道具箱擴充到最大容量，道具補給隊獲得全部補給道具包。"
+msgid "Installs the {} not installed yet."
+msgstr "安裝尚未安裝的{}。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3808,8 +3447,8 @@ msgid_plural "{} Lab upgrades"
 msgstr[0] "{}項研究室擴充"
 
 #: app/gui/src/goals.rs
-msgid "Each upgrade is offered too, as the game installs only offered ones. Box expansions can't be removed again here."
-msgstr "每項擴充也會被設為可選，因為遊戲只安裝可選的擴充。道具箱擴充在此無法再移除。"
+msgid "Box expansions can't be removed again here."
+msgstr "道具箱擴充在此無法再移除。"
 
 #: app/gui/src/goals.rs
 msgid "Every Poogie and Moofy costume"
@@ -3821,8 +3460,8 @@ msgstr "你的寵物已擁有全部服裝。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} your pets don't have yet, each with its NEW mark."
-msgstr "解鎖你的寵物尚未擁有的{}，每個都帶有 NEW 標記。"
+msgid "Unlocks the {} your pets don't have yet."
+msgstr "解鎖你的寵物尚未擁有的{}。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3831,8 +3470,8 @@ msgid_plural "{} costumes"
 msgstr[0] "{}套服裝"
 
 #: app/gui/src/goals.rs
-msgid "The Poogie Ball and Moofy Ball awards follow after your next quest. Some costumes come from downloads in game."
-msgstr "「噗吱豬球」和「菲妮球」勛章會在你的下一個任務後跟進。部分服裝在遊戲中來自下載內容。"
+msgid "The Poogie Ball and Moofy Ball awards follow after your next quest."
+msgstr "「噗吱豬球」和「菲妮球」勛章會在你的下一個任務後跟進。"
 
 #: app/gui/src/goals.rs
 msgid "Every Jukebox song"
@@ -3863,8 +3502,8 @@ msgstr "所有調合配方都已調合過。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Marks the {} never combined as combined. The award for 130 recipes follows after your next quest."
-msgstr "將從未調合過的{}標記為已調合。達成 130 個配方的勛章會在你的下一個任務後跟進。"
+msgid "Marks the {} never combined as combined."
+msgstr "將從未調合過的{}標記為已調合。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3873,8 +3512,8 @@ msgid_plural "{} recipes"
 msgstr[0] "{}個配方"
 
 #: app/gui/src/goals.rs
-msgid "A recipe never combined always succeeds the first time; these lose that bonus."
-msgstr "從未調合過的配方首次調合必定成功；這些配方將失去該加成。"
+msgid "A recipe never combined always succeeds the first time; these lose that bonus. The award for 130 recipes follows after your next quest."
+msgstr "從未調合過的配方首次調合必定成功；這些配方將失去該加成。達成 130 個配方的勛章會在你的下一個任務後跟進。"
 
 #: app/gui/src/goals.rs
 msgid "Every Gallery movie"
@@ -3886,8 +3525,8 @@ msgstr "管家的畫廊已擁有全部影片。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Adds the {} missing to the Housekeeper's Gallery, each with its NEW mark."
-msgstr "將缺少的{}加入管家的畫廊，每個都帶有 NEW 標記。"
+msgid "Adds the {} missing to the Housekeeper's Gallery."
+msgstr "將缺少的{}加入管家的畫廊。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/goals.rs
@@ -3906,8 +3545,8 @@ msgstr "所有項目皆已解鎖。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "Unlocks the {} not unlocked yet, each with its NEW mark where the game keeps one."
-msgstr "解鎖尚未解鎖的{}，在遊戲保留 NEW 標記的地方加上該標記。"
+msgid "Unlocks the {} not unlocked yet."
+msgstr "解鎖尚未解鎖的{}。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
@@ -3960,14 +3599,15 @@ msgid "Marks every level of the {} cleared: {}."
 msgstr "將{}的每個等級標記為已完成：{}。"
 
 #: app/gui/src/goals.rs
-msgid "G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which."
-msgstr "G級等級只有在完成針對原種魔物的 G級任務後才會在遊戲中出現；每一行都會註明是哪個任務。"
-
-#: app/gui/src/goals.rs
 msgid "Every deviant level cleared"
 msgstr "全部別名魔物等級已完成"
 
-#: app/gui/src/goals.rs app/gui/src/views/overview.rs
+#: app/gui/src/goals.rs
+msgid "G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which."
+msgstr "G級等級只有在完成針對原種魔物的 G級任務後才會在遊戲中出現；每一行都會註明是哪個任務。"
+
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
+#: app/gui/src/views/overview.rs
 msgid "Hunter Arts"
 msgstr "狩技"
 
@@ -3979,7 +3619,8 @@ msgstr "勾選全部狩技"
 msgid "Uncheck every Hunter Art"
 msgstr "取消勾選全部狩技"
 
-#: app/gui/src/goals.rs app/gui/src/views/overview.rs
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
+#: app/gui/src/views/overview.rs
 msgid "Canteen dishes"
 msgstr "艾路小酒館料理"
 
@@ -3991,7 +3632,7 @@ msgstr "勾選全部艾路小酒館料理"
 msgid "Uncheck every Canteen dish"
 msgstr "取消勾選全部艾路小酒館料理"
 
-#: app/gui/src/goals.rs
+#: app/gui/src/goals.rs app/gui/src/views/collections.rs
 msgid "Canteen ingredients"
 msgstr "艾路小酒館食材"
 
@@ -4035,10 +3676,6 @@ msgstr "解鎖你缺少的{}。"
 msgid "Locks all {} that are checked now."
 msgstr "鎖定目前已勾選的全部{}。"
 
-#: app/gui/src/goals.rs
-msgid "Both of the game's award lists are written, as the game does."
-msgstr "遊戲的兩份勛章列表都會寫入，與遊戲一致。"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
 msgid "{}: all checked"
@@ -4063,8 +3700,8 @@ msgstr[0] "{} 位元組"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/goals.rs
-msgid "{} at {}{}. The Save map names every range."
-msgstr "{}，位於 {}{}。存檔結構列出了每個範圍。"
+msgid "{} at {}{}."
+msgstr "{}，位於 {}{}。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/android/picker.rs app/gui/src/android/source.rs
@@ -4081,6 +3718,12 @@ msgstr "無法寫入 {}：{}"
 #: app/gui/src/system.rs
 msgid "The emulator"
 msgstr "模擬器"
+
+#: app/core/src/palico.rs app/gui/src/targets.rs
+#: app/gui/src/views/character_page.rs app/gui/src/views/palicoes.rs
+#: app/gui/src/views/sets_ui.rs
+msgid "None"
+msgstr "無"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/targets.rs
@@ -4246,6 +3889,11 @@ msgstr "狩獵風格與狩技"
 msgid "{} pet"
 msgstr "{}的寵物"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/gui/src/targets.rs
+msgid "Start in"
+msgstr "起始地點"
+
 #: app/gui/src/targets.rs
 msgid "Guild Card Inbox"
 msgstr "公會名片收取箱"
@@ -4344,7 +3992,7 @@ msgid "{} of {} listed"
 msgstr "已列出 {} / {}"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/targets.rs
+#: app/gui/src/targets.rs app/gui/src/views/collections.rs
 msgid "{} of {} unlocked"
 msgstr "已解鎖 {} / {}"
 
@@ -4997,27 +4645,19 @@ msgstr "造訪獵人"
 msgid "Blocked-user List {}"
 msgstr "拒收設定 {}"
 
-#: app/gui/src/views/cards_ui.rs
-msgid "Cards received from other hunters. The game keeps them at the front of the list: removing one moves the later ones up, as its Delete does."
-msgstr "從其他獵人處收到的名片。遊戲將它們放在清單前端：移除一張後，其後的名片會依序上移，與遊戲中的刪除操作相同。"
-
-#: app/gui/src/views/cards_ui.rs
-msgid "Cards received by StreetPass on the 3DS. Move one to the Card List, as the Post Office does, or remove it. MHGU on Switch has no StreetPass and no way to open this list, so removing a card can't be checked in game: it stays Derived."
-msgstr "在 3DS 上透過擦身而過收到的名片。可以像在郵差處那樣將其移至名片清單，或將其移除。Switch 版 MHGU 沒有擦身而過，也無法開啟此清單，因此移除名片無法在遊戲中確認：仍為推導。"
-
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/cards_ui.rs
-msgid "The party is hired for {n} more quest. The game picks new offers after every quest, so this list is read-only."
-msgid_plural "The party is hired for {n} more quests. The game picks new offers after every quest, so this list is read-only."
-msgstr[0] "該隊伍還會受委託 {n} 個任務。遊戲在每個任務後都會挑選新的人選，因此此清單為唯讀。"
+msgid "The party is hired for {n} more quest."
+msgid_plural "The party is hired for {n} more quests."
+msgstr[0] "該隊伍還會受委託 {n} 個任務。"
 
 #: app/gui/src/views/cards_ui.rs
-msgid "No one is hired. The game picks new offers after every quest, so this list is read-only."
-msgstr "目前沒有委託任何人。遊戲在每個任務後都會挑選新的人選，因此此清單為唯讀。"
+msgid "No one is hired."
+msgstr "目前沒有委託任何人。"
 
 #: app/gui/src/views/cards_ui.rs
-msgid "Hunters you blocked online, shared by the three characters. The game shows this list only online, so unblocking can't be checked offline: it stays Derived."
-msgstr "你在連線時拒收的獵人，三個角色共用。遊戲只在連線時顯示此清單，因此解除拒收無法在離線時確認：仍為推導。"
+msgid "Hunters you blocked online, shared by the three characters."
+msgstr "你在連線時拒收的獵人，三個角色共用。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/cards_ui.rs
@@ -5193,64 +4833,27 @@ msgstr "儲存 MHXX 存檔"
 msgid "Exported {} to slot {} of the MHXX save"
 msgstr "已將 {} 匯出至 MHXX 存檔的存檔位 {}"
 
-#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/collections.rs app/gui/src/views/overview.rs
+msgid "Awards"
+msgstr "勛章"
+
 #: app/gui/src/views/collections.rs
-msgid "Hunter Arts {} / {}"
-msgstr "狩技 {} / {}"
+msgid "Deviants"
+msgstr "別名魔物"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
-msgid "Canteen dishes {} / {}"
-msgstr "艾路小酒館料理 {} / {}"
+msgid "{} of {} earned"
+msgstr "已獲得 {} / {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
-msgid "Canteen ingredients {} / {}"
-msgstr "艾路小酒館食材 {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Awards {} / {}"
-msgstr "勛章 {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Deviants {} / {}"
-msgstr "別名魔物 {} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Hunter Arts: {} / {}"
-msgstr "狩技：{} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Canteen dishes: {} / {}"
-msgstr "艾路小酒館料理：{} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Canteen ingredients: {} / {}"
-msgstr "艾路小酒館食材：{} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Awards: {} / {}"
-msgstr "勛章：{} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "Deviants with every level cleared: {} / {}"
-msgstr "所有等級皆已完成的別名魔物：{} / {}"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/collections.rs
-msgid "{} · confirmed in game except where marked"
-msgstr "{} · 除標註處外皆已在遊戲中確認"
+msgid "{} of {} deviants with every level cleared"
+msgstr "{} / {} 種別名魔物已完成所有等級"
 
 #: app/gui/src/views/collections.rs
-msgid "G-rank levels appear in game only once the game releases them (event flag 1226)."
-msgstr "G級等級只有在遊戲解禁後才會在遊戲中出現（事件旗標 1226）。"
+msgid "G-rank levels appear in game only once the game releases them."
+msgstr "G級等級只有在遊戲解禁後才會在遊戲中出現。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/collections.rs
@@ -5427,7 +5030,7 @@ msgid "none in the box"
 msgstr "道具箱中沒有"
 
 #. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/database.rs app/gui/src/views/fill_ui.rs
+#: app/gui/src/views/database.rs
 msgid "{} in the box"
 msgstr "道具箱中有 {}"
 
@@ -5496,10 +5099,6 @@ msgid "This quest is not in the game's files: it comes as a download."
 msgstr "此任務不在遊戲檔案中：需透過下載取得。"
 
 #: app/gui/src/views/database.rs
-msgid "The chance of each item per reward drawn; how many are drawn is not in these files."
-msgstr "每次抽取報酬時各道具的機率；抽取次數不在這些檔案中。"
-
-#: app/gui/src/views/database.rs
 msgid "Rewards A"
 msgstr "報酬 A"
 
@@ -5531,6 +5130,15 @@ msgstr "遊戲不記錄其尺寸。"
 #: app/gui/src/views/database.rs
 msgid "Always the same size: any record shows the gold crown."
 msgstr "尺寸始終相同：任何紀錄都顯示金皇冠。"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/database.rs
+msgid "Your record: {}–{} %"
+msgstr "你的紀錄：{}–{} %"
+
+#: app/gui/src/views/database.rs
+msgid "No record yet"
+msgstr "尚無紀錄"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/database.rs
@@ -5600,18 +5208,13 @@ msgstr "{} · 不適用"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
-msgid "Hunter box: {} / {} slots used · confirmed in game except where marked"
-msgstr "獵人裝備箱：已使用 {} / {} 格 · 除標註處外皆已在遊戲中確認"
+msgid "{} of {} slots used in the hunter box"
+msgstr "獵人裝備箱已使用 {} / {} 格"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
-msgid "Palico box: {} / {} slots used · confirmed in game"
-msgstr "隨從裝備箱：已使用 {} / {} 格 · 已在遊戲中確認"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/equipment_page.rs
-msgid "{} · Talisman"
-msgstr "{} · 護石"
+msgid "{} of {} slots used in the Palico box"
+msgstr "隨從裝備箱已使用 {} / {} 格"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/equipment_page.rs
@@ -6060,13 +5663,13 @@ msgstr "需要 {}，道具箱已滿"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
-msgid "{} to add"
-msgstr "可加入 {}"
+msgid "{} of {} in the box"
+msgstr "道具箱中已有 {} / {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
-msgid "{} already in the box"
-msgstr "道具箱中已有 {}"
+msgid "{} to add"
+msgstr "可加入 {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/fill_ui.rs
@@ -6318,8 +5921,8 @@ msgstr "迷你皇冠 ≤ {} % · 銀皇冠 ≥ {} % · 金皇冠 ≥ {} %"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/monsters_page.rs
-msgid "{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked"
-msgstr "{} 種大型魔物，其中 {} 種在公會名片清單中 · 顯示 {} 種 · 除標註處外皆已在遊戲中確認"
+msgid "{} monsters · {} large, {} of them on the Guild Card"
+msgstr "{} 種魔物 · {} 種大型，其中 {} 種在公會名片上"
 
 #: app/gui/src/views/monsters_page.rs
 msgid "no crowns"
@@ -6408,6 +6011,10 @@ msgstr "腰部裝備"
 #: app/core/src/sets.rs app/gui/src/views/names.rs
 msgid "Legs"
 msgstr "足部裝備"
+
+#: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
+msgid "Talisman"
+msgstr "護石"
 
 #: app/gui/src/views/names.rs app/gui/src/views/sets_ui.rs
 msgid "Palico weapon"
@@ -6567,10 +6174,6 @@ msgstr "隨從聊天"
 msgid "Off"
 msgstr "關"
 
-#: app/gui/src/views/options_ui.rs app/gui/src/views/overview.rs
-msgid "Max"
-msgstr "最大"
-
 #: app/gui/src/views/options_ui.rs
 msgid "Normal"
 msgstr "普通"
@@ -6699,14 +6302,6 @@ msgid "Auto-Shoutouts"
 msgstr "自動發言"
 
 #: app/gui/src/views/options_ui.rs
-msgid "The Start Menu's Options and Multiplayer Settings of this character."
-msgstr "此角色在開始選單中的選項與通訊選項。"
-
-#: app/gui/src/views/options_ui.rs
-msgid "Each chat group holds 24 shoutouts and 9 auto-shoutouts, said when their event happens while they are on. A phrase holds up to 26 characters."
-msgstr "每個聊天組合包含 24 條常用句和 9 條自動發言；自動發言開啟時，會在對應事件發生時說出。每句最多 26 個字元。"
-
-#: app/gui/src/views/options_ui.rs
 msgid "The title screen's settings, shared by the three characters."
 msgstr "標題畫面的設定，三個角色共用。"
 
@@ -6730,10 +6325,6 @@ msgid "Village ★{} · Hub ★{}"
 msgstr "村莊★{} · 集會所★{}"
 
 #: app/gui/src/views/overview.rs
-msgid "Awards"
-msgstr "勛章"
-
-#: app/gui/src/views/overview.rs
 msgid "Large monsters met"
 msgstr "已遭遇的大型魔物"
 
@@ -6753,17 +6344,12 @@ msgstr[0] "{} 個迷你皇冠"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/overview.rs
-msgid "Max · {} HR points"
-msgstr "最大 · {} HR 點數"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/overview.rs
 msgid "{} HR points"
 msgstr "{} HR 點數"
 
 #: app/gui/src/views/overview.rs
-msgid "Its changes are in Review. Nothing is written until you press Write."
-msgstr "其變更已列入審閱。按下「寫入」前不會寫入任何內容。"
+msgid "Its changes are in Review."
+msgstr "其變更已列入審閱。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/overview.rs
@@ -6772,15 +6358,15 @@ msgstr "無需變更。{}"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/overview.rs
-msgid "{n} value changes. Nothing is written until you press Write."
-msgid_plural "{n} values change. Nothing is written until you press Write."
-msgstr[0] "{n} 個值將變更。按下「寫入」前不會寫入任何內容。"
+msgid "{n} value changes."
+msgid_plural "{n} values change."
+msgstr[0] "{n} 個值將變更。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/overview.rs
-msgid "{} {n} value changes. Nothing is written until you press Write."
-msgid_plural "{} {n} values change. Nothing is written until you press Write."
-msgstr[0] "{} {n} 個值將變更。按下「寫入」前不會寫入任何內容。"
+msgid "{} {n} value changes."
+msgid_plural "{} {n} values change."
+msgstr[0] "{} {n} 個值將變更。"
 
 #: app/gui/src/views/palicoes.rs
 msgid "Palico played as Prowler"
@@ -6934,20 +6520,12 @@ msgid "Ears"
 msgstr "耳朵"
 
 #: app/gui/src/views/palicoes.rs
-msgid "The Palicoes the game offers for hire: an edited one joins as edited when hired. The game draws a new list from time to time."
-msgstr "遊戲提供雇用的隨從：經過編輯的隨從在雇用後會保持編輯後的樣子。遊戲會不時刷新這份清單。"
+msgid "The game draws a new list from time to time."
+msgstr "遊戲會不時刷新這份清單。"
 
 #: app/gui/src/views/palicoes.rs
-msgid "A Prowler fights with its Palico's support moves and skills (My Palicoes). Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check. The Dojo and the teams are read-only."
-msgstr "獵喵使用其隨從的支援行動和隨從技能戰鬥（見「我的隨從」）。道場修行滿 50 次時一併獲得勛章 53。雇用滿 10、30、50、80 次可獲得稱號詞語，於遊戲下次檢查時發放。道場和隊伍為唯讀。"
-
-#: app/gui/src/views/palicoes.rs
-msgid "Palicoes received by StreetPass wait in the inbox until hired or let go; the one to send goes out with the Guild Card. MHGU on Switch has no StreetPass: only a save carried over from the 3DS holds such Palicoes, so removing one can't be checked in game and stays Derived."
-msgstr "透過擦身而過收到的隨從會在收取箱中等待，直到被雇用或放走；待發送的隨從會隨公會名片一同送出。Switch 版 MHGU 沒有擦身而過：只有從 3DS 轉移過來的存檔才會有這類隨從，因此移除無法在遊戲中確認，仍為推導。"
-
-#: app/gui/src/views/palicoes.rs
-msgid "What the Palico Scout looks for when scouting a Palico: by ability (forte, target) or by looks. The colours asked for are left as they are."
-msgstr "隨從招募在招募隨從時的搜尋條件：依能力（支援傾向、目標）或依外觀。所指定的顏色保持不變。"
+msgid "Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check."
+msgstr "道場修行滿 50 次時一併獲得勛章 53。雇用滿 10、30、50、80 次可獲得稱號詞語，於遊戲下次檢查時發放。"
 
 #: app/gui/src/views/palicoes.rs
 msgid "Innate"
@@ -7122,18 +6700,10 @@ msgstr "鬥技大會紀錄"
 msgid "History"
 msgstr "歷史紀錄"
 
-#: app/gui/src/views/quests.rs
-msgid "Your Guild Card's last ten records"
-msgstr "公會名片上最近的十筆紀錄"
-
-#: app/gui/src/views/quests.rs
-msgid "Best times and sets of the Arena quests"
-msgstr "鬥技大會任務的最佳時間及所用裝備"
-
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/quests.rs
-msgid "{}: {} / {} cleared · confirmed in game except where marked"
-msgstr "{}：已過關 {} / {} · 除標註處外皆已在遊戲中確認"
+msgid "{} of {} cleared"
+msgstr "已過關 {} / {}"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/quests.rs
@@ -7311,17 +6881,12 @@ msgstr "系統（{}）"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/settings_ui.rs
-msgid "Following {}, read again each time matugen writes it."
-msgstr "跟隨 {}，每次 matugen 寫入時重新讀取。"
-
-#. placeholders: {} in order, {0} {1} by position
-#: app/gui/src/views/settings_ui.rs
 msgid "{} could not be read ({}); the built-in colours are shown."
 msgstr "無法讀取 {}（{}）；顯示內建顏色。"
 
 #: app/gui/src/views/settings_ui.rs
-msgid "No colours from matugen yet. Save the template, add these lines to matugen's config.toml and run matugen (or change the wallpaper):"
-msgstr "尚無來自 matugen 的顏色。請儲存範本，將以下幾行加入 matugen 的 config.toml，然後執行 matugen（或更換桌布）："
+msgid "No colours from matugen yet."
+msgstr "尚無來自 matugen 的顏色。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/settings_ui.rs
@@ -7591,68 +7156,32 @@ msgid "Armory"
 msgstr "武具店"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Names, costumes worn and adoption of Moofy and the three Poogies."
-msgstr "菲妮和三隻噗吱豬的名字、所穿服裝及領養狀態。"
+msgid "The three Item Box expansions stay once installed: a smaller box could lose what is stored past it."
+msgstr "三項道具箱擴充一旦安裝便會保留：箱子變小可能會遺失超出部分存放的物品。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Upgrades installed at the Soaratorium Lab. Installing one here also offers it, as the game installs only offered ones, and unlocks the supply drop set it gives. The three Item Box expansions stay once installed: a smaller box could lose what is stored past it."
-msgstr "已在龍識船研究室安裝的擴充。在此安裝某項擴充時也會將其設為已提供（遊戲只會安裝已提供的擴充），並解鎖該擴充帶來的補給道具包。三項道具箱擴充一旦安裝便會保留：箱子變小可能會遺失超出部分存放的物品。"
+msgid "Credits 2 and 3 come back at the next load once the ending is in the Gallery."
+msgstr "結尾動畫進入畫廊後，工作人員名單2和3會在下次讀取時恢復。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Songs the Hunters' Pub Jukebox plays. The Mewstress unlocks the others when you talk to her."
-msgstr "集會酒吧的店內歌曲。與酒吧看板娘交談時，她會解鎖其餘曲目。"
+msgid "A recipe never combined always succeeds the first time; 130 earn an award after your next quest."
+msgstr "從未調合過的配方第一次必定成功；達到 130 個後，會在下一次任務後獲得勛章。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Provision Division lists a set once its Lab upgrade or progress allows, whatever the save holds; the save only keeps which sets got their NEW mark."
-msgstr "唯讀：只要研究室擴充或進度允許，道具補給隊就會列出該道具包，與存檔內容無關；存檔只記錄哪些道具包已顯示過 NEW 標記。"
+msgid "Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."
+msgstr "擁有十、二十、二十八套及全部噗吱豬服裝後，會在下一次任務後獲得噗吱豬球勛章。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Mewstress lists a Horns Coin trade once its star level allows, whatever the save holds; the save only keeps which trades got their NEW mark."
-msgstr "唯讀：只要星級允許，酒吧看板娘就會列出該堅角硬幣兌換，與存檔內容無關；存檔只記錄哪些兌換已顯示過 NEW 標記。"
+msgid "Clearing one plays it again the next time its place loads."
+msgstr "清除後，下次讀取其所在地點時會再次播放。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Costumes for the village pets: Moofy's (the first six) and the Poogies'. Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."
-msgstr "村莊寵物的服裝：菲妮的（前六套）和噗吱豬的。擁有十、二十、二十八套及全部噗吱豬服裝後，會在下一次任務後獲得噗吱豬球勛章。"
+msgid "Each award follows after your next quest once all its milestones are set."
+msgstr "某個勛章的所有進度都設定後，會在下一次任務後獲得該勛章。"
 
 #: app/gui/src/views/unlocks_ui.rs
-msgid "Movies the Housekeeper's Gallery plays. Credits 2 and 3 come back at the next load once the ending is in the Gallery."
-msgstr "管家畫廊播放的影片。結尾動畫進入畫廊後，工作人員名單2和3會在下次讀取時恢復。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader puts an entry up for sale once its condition holds, whatever the save holds; the save only keeps which entries got their NEW mark."
-msgstr "唯讀：只要條件達成，交易窗口就會上架該條目，與存檔內容無關；存檔只記錄哪些條目已顯示過 NEW 標記。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader lists an item once its star level allows, whatever the save holds; the save only keeps which items got their NEW mark."
-msgstr "唯讀：只要星級允許，交易窗口就會列出該道具，與存檔內容無關；存檔只記錄哪些道具已顯示過 NEW 標記。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the Trader offers a delivery request once its villager's request is raised, whatever the save holds; the save only keeps which requests got their NEW mark."
-msgstr "唯讀：村民的委託提出後，交易窗口就會提供對應的繳納委託，與存檔內容無關；存檔只記錄哪些委託已顯示過 NEW 標記。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the game sets these during a talk. Clearing one left the monster's Notes page shown, so what they change is not known."
-msgstr "唯讀：遊戲會在對話時設定這些位元。清除其中一個後，該魔物的筆記頁面仍然顯示，因此不清楚它們的作用。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Hunter's Notes tips read. A tip not read shows NEW once the game offers it."
-msgstr "已讀的獵人筆記提示。未讀的提示在遊戲提供後會顯示 NEW。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Recipes combined at least once. A recipe never combined always succeeds the first time; 130 earn an award after your next quest."
-msgstr "至少調合過一次的配方。從未調合過的配方第一次必定成功；達到 130 個後，會在下一次任務後獲得勛章。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Scenes that play once. Clearing one plays it again the next time its place loads."
-msgstr "只播放一次的場景。清除後，下次讀取其所在地點時會再次播放。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "What the award checks read. Each award follows after your next quest once all its milestones are set."
-msgstr "勛章檢查所讀取的進度。某個勛章的所有進度都設定後，會在下一次任務後獲得該勛章。"
-
-#: app/gui/src/views/unlocks_ui.rs
-msgid "Read only: the shop sells an entry once its star level allows, whatever the save holds; the save only keeps which entries got their NEW mark."
-msgstr "唯讀：只要星級允許，商店就會販售該條目，與存檔內容無關；存檔只記錄哪些條目已顯示過 NEW 標記。"
+msgid "Read only: the game decides these from your progress."
+msgstr "唯讀：由遊戲根據你的進度決定。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/unlocks_ui.rs
@@ -8178,10 +7707,22 @@ msgstr "上移"
 msgid "Move down"
 msgstr "下移"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Nothing staged yet. Every edit appears here with the value it replaces, and you can undo each one."
+msgstr "尚無暫存的變更。每項變更都會在此顯示其取代的值，並可逐一復原。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Derived: worked out from the game's code, not yet checked in game. Untagged changes are confirmed in game."
+msgstr "推導：根據遊戲程式碼推算得出，尚未在遊戲中驗證。未標記的變更均已在遊戲中確認。"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "Undo {}"
 msgstr "復原 {}"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "What changes"
+msgstr "變更內容"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "MHGU Recomp is closed"
@@ -8194,6 +7735,20 @@ msgstr "請先使用其選單中的 Exit game：它結束時會覆寫存檔。An
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
 msgid "You can restore it any time from Snapshots in More."
 msgstr "可隨時透過「更多」中的「快照」還原。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "Files"
+msgstr "檔案"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "The data goes into the save file."
+msgstr "資料將寫入該存檔檔案。"
+
+#. placeholders: {} in order, {0} {1} by position, {n} the count
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Review.kt
+msgid "The same data goes into all {n} save file."
+msgid_plural "The same data goes into all {n} save files."
+msgstr[0] "相同的資料將寫入全部 {n} 個存檔檔案。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/Sheets.kt
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
@@ -8208,6 +7763,47 @@ msgstr "返回"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 msgid "Nothing found"
 msgstr "找不到結果"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "The game raises star levels when every urgent quest of a level is cleared."
+msgstr "當某一等級的所有緊急任務完成後，遊戲會提升星級。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "As character creation sets it, numbered as the game shows it."
+msgstr "與創造角色時的設定相同，編號與遊戲中顯示的一致。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "As the card editor in game sets them. Locked entries can be picked too: the card then says so."
+msgstr "與遊戲中的名片編輯器設定方式相同。也可以選擇未解鎖的項目：名片上會註明。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "What you have on now. Loading a My Set in game replaces them with the set's."
+msgstr "目前裝備的內容。在遊戲中裝備個人組合裝備時，會替換為該組合的內容。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "The colours of the armor you have on now. Each My Set keeps its own (Equipment, My Sets)."
+msgstr "目前所穿防具的顏色。每個個人組合裝備各自保存顏色（裝備、個人組合裝備）。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Quests done with each style. Your Palico's lines name the most and least used."
+msgstr "使用各風格完成的任務數。隨從的台詞會提到最常用和最少用的風格。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Quests completed with each weapon, as the Guild Card counts them. The largest total is the main weapon."
+msgstr "使用各武器完成的任務數，按公會名片的統計方式計算。總數最高者即為主武器。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "Confirmed in game except where marked"
+msgstr "除標記處外均已在遊戲中確認"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Written to the save, the player record and the Guild Card."
+msgstr "寫入存檔、玩家紀錄和公會名片。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
+msgid "Follows HR points"
+msgstr "跟隨 HR 點數"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Character.kt
@@ -8238,6 +7834,11 @@ msgstr "獵人裝備箱"
 msgid "Palico box"
 msgstr "隨從裝備箱"
 
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "{} · box slot {} · ID {}"
+msgstr "{} · 裝備箱第 {} 格 · ID {}"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
 msgid "Add decoration"
 msgstr "新增裝飾品"
@@ -8251,9 +7852,49 @@ msgstr "移除{}"
 msgid "Decorations that do not fit come after: the game never allows them."
 msgstr "放不下的裝飾品排在後面：遊戲永遠不允許使用它們。"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "The piece keeps its skills, slots and defense; only its look changes."
+msgstr "該裝備保留其技能、插槽和防禦力，僅改變外觀。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "The 36 bytes of this box entry. Select to copy."
+msgstr "此箱內項目的 36 個位元組。選取即可複製。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Equipment.kt
+msgid "New pieces start at level 1 with no decorations; edit them afterwards."
+msgstr "新裝備從等級 1 開始，且沒有裝飾品；之後可再編輯。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Puts the items you pick into empty slots, one stack each: whole categories, or single items. Items already in the box are left out."
+msgstr "將選擇的道具放入空格，每種一組：整個分類或單一道具。道具箱中已有的道具會略過。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Tick a whole category, or open it to pick single items."
+msgstr "勾選整個分類，或展開後選擇單一道具。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "Staged: undo it in Review until you write."
+msgstr "已暫存：寫入之前可以在審閱中復原。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Fill.kt
+msgid "in the box"
+msgstr "已在道具箱"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
 msgid "Change item"
 msgstr "更換道具"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."
+msgstr "Definitive Edition：出發狩獵時攜帶的抗龍石，與「管理抗龍石」所選相同：獵人的在道具箱，獵喵的在隨從看板。同一種類在一組中只能放在一個欄位。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Items.kt
+msgid "The 32 pouch positions the loadout fills, with the counts it takes from the box."
+msgstr "該個人組合填入的 32 個道具包包位置，以及每格從道具箱取出的數量。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Monsters.kt
+msgid "Hunted counts kills only; the game's monster list shows hunted plus captured. Every edit also rebuilds the Guild Card's monster log."
+msgstr "狩獵數只計討伐；遊戲的魔物列表顯示的是狩獵數加捕獲數。每次變更也會重建公會名片的魔物狩獵紀錄。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Open.kt
 msgid "Pick the save of Monster Hunter Generations Ultimate. Nothing is written until you press Write."
@@ -8356,6 +7997,10 @@ msgid "Open the system file"
 msgstr "開啟 system 檔案"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
+msgid "Each goal adds its changes to Review. Nothing is written until you press Write."
+msgstr "每個目標都會把其變更加入審閱。在按下寫入之前不會寫入任何內容。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 msgid "Show less"
 msgstr "顯示較少"
 
@@ -8367,6 +8012,10 @@ msgstr "顯示全部（{}）"
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Overview.kt
 msgid "Preview"
 msgstr "預覽"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Palicoes.kt
+msgid "Innate entries come with the forte; taught slots are the ones the Palico Dojo fills. The game draws the rest when the Palico is born."
+msgstr "固有項目隨支援傾向而定；傳授欄位由隨從道場填入。其餘部分在隨從誕生時由遊戲隨機決定。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 msgid "Select"
@@ -8385,6 +8034,14 @@ msgid "Mark cleared"
 msgstr "標記為已過關"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "A red line means the quest is not on the board yet and says what unlocks it. Clearing a quest also marks it seen and completes its quest sets, as the game does."
+msgstr "紅線表示該任務尚未出現在任務看板上，並說明解鎖條件。完成任務也會將其標記為已見過，並完成其所屬的任務組，與遊戲一致。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "Your best time per Arena quest, as a solo clear with the set picked. The rank follows the time; the Arena Counter's best time follows yours."
+msgstr "每個鬥技大會任務的最快時間，以所選裝備單人完成計。評級隨時間而定；鬥技大會窗口的最快時間也隨之更新。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
 msgid "Minutes"
 msgstr "分"
 
@@ -8396,6 +8053,66 @@ msgstr "秒"
 msgid "Hundredths"
 msgstr "百分之一秒"
 
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Quests.kt
+msgid "The last ten records of your Guild Card, newest first, as the game wrote them. Read only."
+msgstr "公會名片的最近十筆紀錄，最新的在前，與遊戲寫入的一致。唯讀。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
+msgid "Accepted posts the request's quest on the board, as talking to the villager does."
+msgstr "「已接受」會將該委託的任務發布到任務看板上，與和村民對話的效果相同。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Requests.kt
+msgid "Reported: the cleared quest was reported back to the villager. Unticked, the game asks you to report it. The game hands out the reward only when you report yourself, so ticking it here loses that reward."
+msgstr "已報告：已完成的任務已向村民報告。不勾選時，遊戲會要求你去報告。只有親自報告時遊戲才會發放報酬，因此在此勾選會失去該報酬。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "A copy of the whole save folder, taken before each write and before each restore."
+msgstr "整個存檔資料夾的副本，在每次寫入與每次還原前建立。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "No snapshots of this save yet. Write takes one first unless you untick it."
+msgstr "此存檔尚無快照。寫入時會先建立快照，除非取消勾選。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "Copy, swap, delete, export or import whole characters. Each change is staged: it shows in Review and goes into the save with Write."
+msgstr "複製、交換、刪除、匯出或匯入整個角色。每項變更都會暫存：顯示在審閱中，並透過寫入儲存到存檔。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "Import… also takes a character from an MHXX save: the system file of a JKSM or Checkpoint backup (3DS), or of JKSV or Checkpoint (Switch). Unequip gear the other game lacks before moving a character."
+msgstr "匯入…也可從 MHXX 存檔讀取角色：JKSM 或 Checkpoint 備份（3DS）中的 system 檔案，或 JKSV、Checkpoint（Switch）中的 system 檔案。移動角色前，請先卸下另一款遊戲沒有的裝備。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Saves.kt
+msgid "An MHXX character is Derived: not checked in game yet. Delete leaves the slot as one never used; a new character is made there in game."
+msgstr "MHXX 角色為推導：尚未在遊戲中確認。刪除會將存檔位還原為從未使用的狀態；新角色需在遊戲中建立。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "An unused set. Save what you have on into it, as the game's Register does, then change it here."
+msgstr "未使用的組合。像遊戲的「登錄」那樣把目前裝備存入此處，然後在這裡修改。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "Pieces of the Palico box."
+msgstr "隨從裝備箱中的裝備。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "Pieces of the hunter box, with the decorations they hold. A piece a set uses can't be replaced or removed from the box."
+msgstr "獵人裝備箱中的裝備，以及其中鑲嵌的裝飾品。組合所用的裝備無法替換，也無法從裝備箱中移除。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Sets.kt
+msgid "The colours the hunter wears with this set, applied when it is loaded."
+msgstr "此組合中獵人所穿防具的顏色，在讀取組合時套用。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "The page shown when a save opens"
+msgstr "開啟存檔時顯示的頁面"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Page switches, cards moving to their new place, slides and fades."
+msgstr "切換頁面、卡片移到新位置、滑動與淡入淡出。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Changes tagged Derived (worked out from the game's code, not yet checked in game) are refused. Changes already in Review stay."
+msgstr "標記為推導（根據遊戲程式碼推算得出，尚未在遊戲中驗證）的變更將被拒絕。已在審閱中的變更保留不變。"
+
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Take a snapshot before writing"
 msgstr "寫入前先建立快照"
@@ -8405,8 +8122,20 @@ msgid "Write starts with this ticked."
 msgstr "寫入時預設勾選此項。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Once per save and day: the save as it was before the day's changes is always kept."
+msgstr "每個存檔每天一次：一定會保留當天修改前的存檔。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Updates"
 msgstr "更新"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Asks GitHub for the latest release. Nothing is downloaded until you choose to update."
+msgstr "向 GitHub 查詢最新版本。在你選擇更新之前不會下載任何內容。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
+msgid "Once, on the first start of a new version: the changes since the version before, from GitHub."
+msgstr "新版本第一次啟動時顯示一次：自上一個版本以來的變更，取自 GitHub。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Settings.kt
 msgid "Every published release, with what changed. Android installs only newer versions over the app."
@@ -8441,8 +8170,25 @@ msgid "Write or undo the staged changes first: installing closes the editor."
 msgstr "請先寫入或復原暫存的變更：安裝會關閉編輯器。"
 
 #: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "A pet is adopted from its village's pet menu the first time it is used; that gives its first costume. A pet wears costumes of its own kind: Moofy's or the Poogies'."
+msgstr "寵物在首次使用其所在村莊的寵物選單時被收養，並獲得第一套服裝。寵物只能穿自己種類的服裝：菲妮的或噗吱豬的。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "Petting a Moofah raises it by one, up to 10, and each quest lowers it by 2. At 6 the game unlocks the title word Moofah, which an edit to 6 or more also does."
+msgstr "每撫摸一次雲羊鹿，好感度加 1，最高 10；每次任務減 2。達到 6 時遊戲會解鎖稱號詞「雲羊鹿」，將其變更為 6 或以上也會解鎖。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
+msgid "A Bherna Moofah gives a Moofah Fleeceball the first time it is petted after a quest, counted up to 10. At 10 the game grants the award Ball of Moofah Wool after the next petting; an edit to 10 grants it now."
+msgstr "貝魯納村的雲羊鹿在每次任務後首次被撫摸時會給一個雲羊鹿的毛球，最多計數到 10。達到 10 後，遊戲會在下次撫摸後授予勛章「雲羊鹿的毛線球」；將其變更為 10 會立即授予。"
+
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Unlocks.kt
 msgid "Costume"
 msgstr "服裝"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/android/app/src/main/kotlin/io/github/scrimas/mhgusaveeditor/ui/pages/Worn.kt
+msgid "Arts for the {}"
+msgstr "{}的狩技"
 
 #: app/core/src/character.rs
 msgid "Village · Low rank"

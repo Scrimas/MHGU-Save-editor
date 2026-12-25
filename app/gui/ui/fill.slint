@@ -5,7 +5,7 @@
 // out while the card resizes. Models and rules: views/fill_ui.rs.
 
 import { Button, ListView, Palette } from "std-widgets.slint";
-import { Api, Tok, Win, Modal, Muted, SectionTitle, Hairline, KeyActivate, FocusRing, ConfidenceTag, Confidence, FillTab, FillCat, FillItem } from "common.slint";
+import { Api, Tok, Win, Modal, DialogTitle, Chevron, Muted, SectionTitle, Hairline, KeyActivate, FocusRing, FillTab, FillCat, FillItem } from "common.slint";
 
 // A checkbox with a third state: some of a category's items picked.
 export component TriBox inherits Rectangle {
@@ -16,7 +16,7 @@ export component TriBox inherits Rectangle {
     width: 18px;
     height: 18px;
     border-radius: 4px;
-    background: root.filled ? (root.enabled ? Tok.accent : Tok.faint) : Tok.input;
+    background: root.filled ? (root.enabled ? Tok.accent : Tok.track) : Tok.input;
     border-width: root.filled ? 0px : 1px;
     border-color: root.enabled ? Tok.input-edge : Tok.faint;
     if root.checked: Path {
@@ -24,7 +24,7 @@ export component TriBox inherits Rectangle {
         height: 12px;
         viewbox-width: 12;
         viewbox-height: 12;
-        stroke: Palette.accent-foreground;
+        stroke: root.enabled ? Palette.accent-foreground : Tok.faint;
         stroke-width: 1.8px;
         commands: "M 2.5 6.2 L 5 8.7 L 9.8 3.5";
     }
@@ -32,7 +32,7 @@ export component TriBox inherits Rectangle {
         width: 8px;
         height: 2px;
         border-radius: 1px;
-        background: Palette.accent-foreground;
+        background: root.enabled ? Palette.accent-foreground : Tok.faint;
     }
 }
 
@@ -41,7 +41,7 @@ component Badge inherits Rectangle {
     in property <string> text;
     in property <bool> on;
     height: 20px;
-    width: t.preferred-width + 14px;
+    width: t.preferred-width + (root.on ? 14px : 0px);
     border-radius: 10px;
     background: root.on ? Tok.accent-soft : transparent;
     t := Text { text: root.text; font-size: Tok.small; color: root.on ? Tok.accent-text : Tok.faint; font-weight: root.on ? 600 : 400; }
@@ -87,6 +87,8 @@ component TabStrip inherits Rectangle {
     callback select(int);
     height: 40px;
     HorizontalLayout {
+        // the first name at the dialog's edge, its hover outside it
+        x: -12px;
         alignment: start;
         spacing: 4px;
         for t[i] in root.tabs: Rectangle {
@@ -102,7 +104,7 @@ component TabStrip inherits Rectangle {
             row := HorizontalLayout {
                 padding-left: 12px;
                 padding-right: 12px;
-                spacing: 6px;
+                spacing: 8px;
                 Text {
                     text: t.name;
                     vertical-alignment: center;
@@ -171,21 +173,13 @@ component CatRow inherits Rectangle {
         }
         if root.chevron: Rectangle {
             width: 16px;
-            Path {
-                width: 10px;
-                height: 6px;
-                stroke: Tok.muted;
-                stroke-width: 1.4px;
-                viewbox-width: 10;
-                viewbox-height: 6;
-                commands: root.cat.open ? "M 1 5.5 L 5 1.5 L 9 5.5" : "M 1 0.5 L 5 4.5 L 9 0.5";
-            }
+            Chevron { dir: root.cat.open ? "up" : "down"; }
         }
     }
     FocusRing { shown: fk.has-focus && !fk.by-mouse; border-radius: 4px; }
 }
 
-// One item: its box, its name; "in the box" for those the box holds already.
+// One item: its box, its name; greyed when the box holds it already.
 component ItemCell inherits Rectangle {
     in property <FillItem> it;
     in property <int> count;
@@ -214,38 +208,37 @@ component ItemCell inherits Rectangle {
             overflow: elide;
             color: root.it.have || !root.it.enabled ? Tok.faint : Palette.foreground;
         }
-        Text {
-            text: root.it.have ? @tr("in the box") : root.it.on ? "×" + root.count : "";
-            font-size: Tok.small;
-            vertical-alignment: center;
-            color: root.it.have ? Tok.faint : Tok.muted;
-        }
+        if root.it.on && !root.it.have: Text { text: "×" + root.count; font-size: Tok.small; vertical-alignment: center; color: Tok.muted; }
     }
     FocusRing { shown: fk.has-focus && !fk.by-mouse; border-radius: 4px; }
 }
 
 // ×1, ×10, ×99
-component CountPicker inherits HorizontalLayout {
-    spacing: 0px;
-    for v[i] in [1, 10, 99]: Rectangle {
-        width: t.preferred-width + 20px;
-        height: 28px;
-        border-radius: 4px;
-        border-width: 1px;
-        border-color: Tok.line;
-        background: Api.fill-count == v ? Tok.accent-soft : ta.has-hover ? Tok.hover : transparent;
-        accessible-role: button;
-        accessible-label: "×" + v;
-        accessible-checked: Api.fill-count == v;
-        accessible-action-default => { Api.fill-set-count(v); }
-        t := Text {
-            text: "×" + v;
-            color: Api.fill-count == v ? Tok.accent-text : Palette.foreground;
-            font-weight: Api.fill-count == v ? 600 : 400;
+component CountPicker inherits Rectangle {
+    height: 32px;
+    width: row.preferred-width;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Tok.line;
+    clip: true;
+    row := HorizontalLayout {
+        for v[i] in [1, 10, 99]: Rectangle {
+            width: t.preferred-width + 24px;
+            background: Api.fill-count == v ? Tok.accent-soft : ta.has-hover ? Tok.hover : transparent;
+            accessible-role: button;
+            accessible-label: "×" + v;
+            accessible-checked: Api.fill-count == v;
+            accessible-action-default => { Api.fill-set-count(v); }
+            if i > 0: Rectangle { x: 0; width: 1px; background: Tok.line; }
+            t := Text {
+                text: "×" + v;
+                color: Api.fill-count == v ? Tok.accent-text : Palette.foreground;
+                font-weight: Api.fill-count == v ? 600 : 400;
+            }
+            fk := KeyActivate { activated => { Api.fill-set-count(v); } }
+            ta := TouchArea { clicked => { Api.fill-set-count(v); } }
+            FocusRing { shown: fk.has-focus && !fk.by-mouse; border-radius: 4px; }
         }
-        fk := KeyActivate { activated => { Api.fill-set-count(v); } }
-        ta := TouchArea { clicked => { Api.fill-set-count(v); } }
-        FocusRing { shown: fk.has-focus && !fk.by-mouse; border-radius: 4px; }
     }
 }
 
@@ -261,10 +254,10 @@ export component FillDialog inherits Modal {
     property <length> card-w: min(root.card-width, Win.width - 32px);
     // compact: the rail; expanded: the categories' column and the items' columns
     property <length> rail-w: Win.width < 1000px ? 170px : 210px;
-    property <length> list-w: min(380px, root.card-w * 0.4);
-    property <length> items-w: root.card-w - 40px - root.list-w - 1px - Tok.pad;
-    property <int> cols: max(1, floor(root.items-w / 230px));
-    property <length> pane-w: root.card-w - 40px - root.rail-w - 1px - 2 * Tok.pad;
+    property <length> list-w: min(320px, root.card-w * 0.4);
+    property <length> items-w: root.card-w - 48px - root.list-w - 1px - 2 * Tok.pad;
+    property <int> cols: max(1, floor(root.items-w / 195px));
+    property <length> pane-w: root.card-w - 48px - root.rail-w - 1px - 2 * Tok.pad;
     property <int> chip-cols: max(1, floor((root.pane-w - 50px) / 200px));
     dismiss => { Api.fill-open = false; }
     init => { root.compact = Api.fill-compact; }
@@ -289,7 +282,10 @@ export component FillDialog inherits Modal {
     }
     HorizontalLayout {
         spacing: Tok.tight;
-        Text { text: @tr("Fill the item box"); font-size: 20px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+        DialogTitle {
+            horizontal-stretch: 1;
+            title: @tr("Fill the item box");
+        }
         Rectangle {
             width: 32px;
             height: 32px;
@@ -313,13 +309,6 @@ export component FillDialog inherits Modal {
             }
             FocusRing { shown: fk.has-focus && !fk.by-mouse; border-radius: 4px; }
         }
-    }
-    // wrapped text stretches in a layout: none of the spare height goes here
-    Muted {
-        text: @tr("Puts the items you pick into empty slots, one stack each: whole categories, or single items. Items already in the box are left out.");
-        wrap: word-wrap;
-        vertical-stretch: 0;
-        opacity: root.o;
     }
     // compact: the Settings layout, a category's items opening below it
     if root.compact: Rectangle {
@@ -345,11 +334,6 @@ export component FillDialog inherits Modal {
                 padding-right: 12px;
                 spacing: 2px;
                 SectionTitle { text: Api.fill-tabs.length > Api.fill-tab ? Api.fill-tabs[Api.fill-tab].name : ""; }
-                Muted {
-                    text: @tr("Tick a whole category, or open it to pick single items.");
-                    font-size: Tok.small;
-                    wrap: word-wrap;
-                }
                 Rectangle { height: 6px; }
                 for c in Api.fill-cats: VerticalLayout {
                     CatRow {
@@ -409,10 +393,16 @@ export component FillDialog inherits Modal {
             }
             Rectangle { width: 1px; background: Tok.line; }
             VerticalLayout {
-                spacing: 2px;
-                SectionTitle { vertical-stretch: 0; text: Api.fill-cat-name; }
-                Muted { text: Api.fill-cat-sub; font-size: Tok.small; wrap: word-wrap; vertical-stretch: 0; }
-                Rectangle { height: 6px; }
+                spacing: Tok.tight;
+                // wrapped text stretches in a layout: none of the spare height goes here
+                HorizontalLayout {
+                    // over the items' boxes, whose hover starts before them
+                    padding-left: 8px;
+                    spacing: Tok.gap;
+                    vertical-stretch: 0;
+                    SectionTitle { text: Api.fill-cat-name; vertical-alignment: center; }
+                    Muted { text: Api.fill-cat-sub; vertical-alignment: center; horizontal-stretch: 1; }
+                }
                 list := ListView {
                     vertical-stretch: 1;
                     for r in (Api.fill-items.length + root.cols - 1) / root.cols: HorizontalLayout {
@@ -464,11 +454,9 @@ export component FillDialog inherits Modal {
     }
     HorizontalLayout {
         spacing: Tok.tight;
-        Muted { text: @tr("Count"); vertical-alignment: center; }
+        Text { text: @tr("Count of each"); color: Tok.muted; font-size: Tok.small; vertical-alignment: center; }
         CountPicker { }
-        Rectangle { width: 4px; }
-        ConfidenceTag { level: Confidence.confirmed; }
-        Muted { text: @tr("Staged: undo it in Review until you write."); font-size: Tok.small; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Rectangle { horizontal-stretch: 1; }
         Button { text: @tr("Clear"); enabled: Api.fill-picked > 0; clicked => { Api.fill-clear(); } }
         Button { text: @tr("Cancel"); clicked => { Api.fill-open = false; } }
         Button { text: Api.fill-action; primary: true; enabled: Api.fill-picked > 0; clicked => { Api.fill-apply(); } }

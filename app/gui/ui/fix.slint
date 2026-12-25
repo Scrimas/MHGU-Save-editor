@@ -3,7 +3,7 @@
 // Models and rules: views/fix_ui.rs, fix.rs.
 
 import { Button, ListView, Palette } from "std-widgets.slint";
-import { Api, Tok, Win, Modal, Muted, Hairline, KeyActivate, FocusRing, ConfidenceTag, Confidence, EmptyState, FixRow, Picker, Reveal, SectionTitle, TextLink } from "common.slint";
+import { Api, Tok, Win, Modal, DialogTitle, Muted, Hairline, KeyActivate, FocusRing, ConfidenceTag, Confidence, EmptyState, FixRow, Picker, Reveal, SectionTitle, TextLink } from "common.slint";
 import { TriBox } from "fill.slint";
 
 component FixLine inherits Rectangle {
@@ -60,8 +60,7 @@ export component FixDialog inherits Modal {
     card-width: root.any ? min(1000px, Win.width * 0.94) : 520px;
     card-height: root.any ? min(760px, Win.height * 0.88) : 0px;
     dismiss => { Api.fix-open = false; }
-    Text { text: @tr("Fix save"); font-size: 20px; font-weight: 600; vertical-stretch: 0; }
-    if root.any: Muted { text: Api.fix-sub; vertical-stretch: 0; }
+    DialogTitle { title: @tr("Fix save"); subtitle: root.any ? Api.fix-sub : ""; }
     if !root.any: EmptyState { text: @tr("Nothing is broken, and the save's copies agree."); }
     if root.any: Rectangle {
         vertical-stretch: 1;

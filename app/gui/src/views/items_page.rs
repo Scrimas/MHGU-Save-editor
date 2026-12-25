@@ -30,7 +30,7 @@ pub(super) fn items_page(ui: &AppWindow, st: &State) {
     api.set_item_free(all.iter().position(|x| x.is_empty()).map_or(-1, |i| i as i32));
     api.set_item_slots(keep(api.get_item_slots(), rows));
     // runs of empty loadouts fold into one row (C8, reorder.rs)
-    let slots = (0..items::LOADOUT_N)
+    let slots: Vec<reorder::Slot> = (0..items::LOADOUT_N)
         .map(|k| {
             let l = items::loadout(s, base, k);
             let used: Vec<String> = l.items.iter().filter(|x| x.0 != 0).map(|x| format!("{} ×{}", assets::item_name(x.0), x.1)).collect();
@@ -38,6 +38,11 @@ pub(super) fn items_page(ui: &AppWindow, st: &State) {
             reorder::Slot { name: l.name, sub: used.join(", "), used: !used.is_empty(), changed }
         })
         .collect();
+    // the header counts the loadouts on their tab
+    if api.get_item_store() == 2 {
+        api.set_item_used(slots.iter().filter(|l| l.used).count() as i32);
+        api.set_item_total(slots.len() as i32);
+    }
     reorder::show(ui, reorder::List::Loadouts, slots);
     // the Definitive Edition's Wystones (the Pouch tab), on its saves only
     api.set_wystones_on(assets::de_on());

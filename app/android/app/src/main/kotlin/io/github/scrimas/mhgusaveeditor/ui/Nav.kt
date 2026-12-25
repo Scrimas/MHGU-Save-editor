@@ -117,7 +117,7 @@ enum class Page(val id: String, private val count: Int, @DrawableRes val icon: I
             Equipment -> listOf(tr("Hunter"), tr("Palico"), tr("My Sets"), tr("Palico sets"))
             Quests -> questTabs
             Palicoes -> palicoTabs
-            Collections -> collectionTabs
+            Collections -> collectionTabs.zip(collectionCounts) { tab, n -> "$tab $n" }
             Cards -> cardTabs
             Options -> optionTabs
             else -> emptyList()

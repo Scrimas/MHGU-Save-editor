@@ -151,7 +151,6 @@ pub(super) fn list_snapshots(ui: &AppWindow, st: &State) {
         .collect();
     let api = ui.global::<Api>();
     api.set_snapshots(model(rows));
-    api.set_snapshot_dir(fmt::elide_path(&root.display().to_string(), 56).into());
 }
 
 /// Compare snapshot `dir` with the save as open (`other` < 0) or with snapshot `other` of

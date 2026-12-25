@@ -1,6 +1,6 @@
 import { Button, ScrollView, LineEdit, CheckBox, Palette } from "std-widgets.slint";
 import {
-    Api, Tok, Card, Muted, SectionTitle, WasLine, ListRow, Picker, ArtsInfo, PigmentRow, ConfidenceTag, Confidence,
+    Api, Tok, Card, Muted, SectionTitle, WasLine, ListRow, Picker, ArtsInfo, PigmentRow,
 } from "../common.slint";
 import { ColourField } from "../colour.slint";
 import { SlotList } from "../slots.slint";
@@ -23,7 +23,6 @@ export component ArtsEditor inherits VerticalLayout {
             value: root.info.style;
             picked(i) => { Api.set-arts(root.where, "style", 0, i); }
         }
-        if root.info.weapon != "": Muted { text: @tr("Arts for the {}", root.info.weapon); vertical-alignment: center; }
     }
     for k in root.info.slots: HorizontalLayout {
         spacing: 10px;
@@ -86,7 +85,8 @@ export component SetsView inherits HorizontalLayout {
         horizontal-stretch: 1;
         ScrollView {
             VerticalLayout {
-                padding: Tok.pad;
+                padding: 20px;
+                padding-top: Tok.pad;
                 spacing: 14px;
                 alignment: start;
                 HorizontalLayout {
@@ -119,7 +119,7 @@ export component SetsView inherits HorizontalLayout {
                 if !root.palico && !Api.set-detail.used: VerticalLayout {
                     spacing: 10px;
                     alignment: start;
-                    Muted { text: @tr("An unused set. Save what you have on into it, as the game's Register does, then change it here."); wrap: word-wrap; }
+                    Muted { text: @tr("An unused set."); wrap: word-wrap; }
                     HorizontalLayout {
                         alignment: start;
                         Button { text: @tr("Save what you have on"); clicked => { Api.set-from-current(); } }
@@ -127,21 +127,12 @@ export component SetsView inherits HorizontalLayout {
                 }
                 if root.palico || Api.set-detail.used: VerticalLayout {
                     spacing: 8px;
-                    HorizontalLayout {
-                        spacing: Tok.tight;
-                        alignment: start;
-                        SectionTitle { text: @tr("Gear"); }
-                    }
-                    Muted {
-                        text: root.palico ? @tr("Pieces of the Palico box.") : @tr("Pieces of the hunter box, with the decorations they hold. A piece a set uses can't be replaced or removed from the box.");
-                        wrap: word-wrap;
-                    }
+                    SectionTitle { text: @tr("Gear"); }
                     for p[j] in Api.set-detail.pieces: HorizontalLayout {
                         spacing: 10px;
-                        alignment: start;
                         height: 32px;
                         Text { text: p.part; width: 110px; vertical-alignment: center; overflow: elide; }
-                        Picker { width: 480px; model: p.choices; value: p.pick; picked(i) => { Api.set-set-piece(j, i); } }
+                        Picker { max-width: 480px; model: p.choices; value: p.pick; picked(i) => { Api.set-set-piece(j, i); } }
                     }
                     if Api.set-detail.was-gear != "": WasLine { was: Api.set-detail.was-gear; key: root.set-key + ":gear"; }
                     if Api.set-detail.warn-gear != "": Text { text: @tr("The game cannot make this: {}.", Api.set-detail.warn-gear); color: Tok.bad; font-size: Tok.small; wrap: word-wrap; }
@@ -158,7 +149,6 @@ export component SetsView inherits HorizontalLayout {
                 if !root.palico && Api.set-detail.used: VerticalLayout {
                     spacing: 8px;
                     SectionTitle { text: @tr("Pigment"); }
-                    Muted { text: @tr("The colours the hunter wears with this set, applied when it is loaded."); wrap: word-wrap; }
                     PigmentEditor { rows: Api.set-detail.pigment; where: 0; was: Api.set-detail.was-pigment; key: root.set-key + ":pigment"; }
                 }
                 if !root.palico && Api.set-detail.used: HorizontalLayout {

@@ -378,7 +378,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             let k = q.max(r);
             p.count =
                 if q > 0 { trn("{} quest", "{} quests", k as i64, &[&num(k as i64)]) } else { trn("{} request", "{} requests", k as i64, &[&num(k as i64)]) };
-            p.note = tr("Star levels and story events stay to the game: they follow after your next quest. Completed quest sets are recorded too.").into();
+            p.note = tr("Star levels and story events follow after your next quest.").into();
         }
         ["arts"] => {
             p.title = tr("Unlock all Hunter Arts").into();
@@ -412,9 +412,6 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 trf("Unlocks the {} you're missing: {}.", &[&awards, &list(&names(&|_| true), 3)])
             };
             p.count = awards;
-            p.note =
-                tr("Veteran Hunter's Prize comes only from a save transfer and stays as it is. Both of the game's award lists are written, as the game does.")
-                    .into();
         }
         ["notes"] => {
             p.title = tr("Hunter's Notes").into();
@@ -429,7 +426,6 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 )
             };
             p.count = trn("{} page", "{} pages", n as i64, &[&num(n as i64)]);
-            p.note = tr("Each page gets its NEW mark, as the game's own unlock does.").into();
         }
         ["crowns"] => {
             let gold = p.targets.iter().filter(|t| matches!(t, Target::Monster(_, Mon::Max))).count();
@@ -438,16 +434,13 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             p.title = tr("Every crown").into();
             p.summary = match (gold, mini) {
                 (0, 0) => tr("Every large monster has its mini and gold crown.").into(),
-                (_, 0) => trf("Gold crown records for the {} without one. Also rebuilds the Guild Card monster log.", &[&mons(gold)]),
-                (0, _) => trf("Mini crown records for the {} without one. Also rebuilds the Guild Card monster log.", &[&mons(mini)]),
-                _ => trf(
-                    "Gold crown records for the {} without one, and mini crown records for the {} without one. Also rebuilds the Guild Card monster log.",
-                    &[&mons(gold), &mons(mini)],
-                ),
+                (_, 0) => trf("Gold crown records for the {} without one.", &[&mons(gold)]),
+                (0, _) => trf("Mini crown records for the {} without one.", &[&mons(mini)]),
+                _ => trf("Gold crown records for the {} without one, and mini crown records for the {} without one.", &[&mons(gold), &mons(mini)]),
             };
             p.count = trn("{} record", "{} records", n as i64, &[&num(n as i64)]);
-            p.note = tr("The crown awards follow after your next quest in game.").into();
             p.detail = tr("Quick goal · also rebuilds the Guild Card monster log").into();
+            p.note = tr("The crown awards follow after your next quest in game.").into();
         }
         ["hr999"] => {
             p.title = tr("HR 999").into();
@@ -459,7 +452,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             } else if n == 0 {
                 p.summary = tr("HR is already 999.").into();
             } else {
-                p.summary = trf("Raises HR {} to 999 and releases the HR limit, as the game does at 4,246,430 HR points.", &[&num(st.hr)]);
+                p.summary = trf("Raises HR {} to 999 and releases the HR limit.", &[&num(st.hr)]);
                 p.count = tr("HR 999").into();
             }
         }
@@ -469,43 +462,23 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             let vills = |g: bool| -> Vec<String> { (0..4).filter(|&v| has(Target::Points(v, g))).map(|v| tr(VILLAGES[v]).to_string()).collect() };
             let (lr, g) = (vills(false), vills(true));
             let mut doing = vec![];
-            let mut done = vec![];
             if has(Target::Funds) {
                 doing.push(tr("zenny to 9,999,999").to_string())
-            } else {
-                done.push(tr("zenny").to_string())
             }
             if has(Target::Wycademy) {
                 doing.push(tr("Wycademy points to 9,999,999").to_string())
-            } else {
-                done.push(tr("Wycademy points").to_string())
             }
             match g.len() {
-                0 => done.push(tr("G rank points").into()),
+                0 => {}
                 4 => doing.push(tr("G rank village points to 20,000 in all four villages").into()),
                 _ => doing.push(trf("G rank points to 20,000 in {}", &[&list(&g, 4)])),
             }
             match lr.len() {
-                0 => done.push(tr("Low rank points").into()),
+                0 => {}
                 4 => doing.push(tr("Low rank village points to 20,000 in all four villages").into()),
                 _ => doing.push(trf("Low rank points to 20,000 in {}", &[&list(&lr, 4)])),
             }
-            let first = cap(&list(&doing, 4));
-            let done_txt = match done.len() {
-                0 => String::new(),
-                1 => trf("{} is already at the max", &[&cap(&done[0])]),
-                _ => trf("{} are already at the max", &[&cap(&list(&done, 4))]),
-            };
-            p.summary = if doing.is_empty() {
-                tr("Zenny and every point total are at the max.").into()
-            } else if done.is_empty() {
-                trf("{}.", &[&first])
-            } else {
-                trf("{}. {}.", &[&first, &done_txt])
-            };
-            if !done_txt.is_empty() && !doing.is_empty() {
-                p.note = tr("Totals already at the max stay as they are.").into();
-            }
+            p.summary = if doing.is_empty() { tr("Zenny and every point total are at the max.").into() } else { trf("{}.", &[&cap(&list(&doing, 4))]) };
             p.count = trn("{} value", "{} values", n as i64, &[&num(n as i64)]);
         }
         ["obtained"] => {
@@ -519,16 +492,10 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             } else if k == 0 {
                 p.summary = tr("Every item of the game is marked obtained.").into();
             } else {
-                p.summary = trf(
-                    "Marks the {} you never had as obtained, as picking one up does. The Smithy then shows every material's name and the equipment those materials make.",
-                    &[&its],
-                );
+                p.summary = trf("Marks the {} you never had as obtained.", &[&its]);
                 p.count = its;
             }
-            p.note = tr(
-                "A Smithy entry also needs the game's progress to allow it. Items obtained are read by the shop, the Trader and some villagers' requests too.",
-            )
-            .into();
+            p.note = tr("A Smithy entry also needs the game's progress to allow it.").into();
         }
         ["smithy"] => {
             p.title = tr("List every Smithy entry").into();
@@ -544,13 +511,9 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             p.summary = if n == 0 {
                 tr("The Smithy lists every weapon, armor piece, decoration and Palico item.").into()
             } else {
-                trf(
-                    "Lists the {} the Smithy does not show yet, in {}, each with its NEW mark, as the game does when it first lists one.",
-                    &[&entries, &trn("{} list", "{} lists", n as i64, &[&num(n as i64)])],
-                )
+                trf("Lists the {} the Smithy does not show yet.", &[&entries])
             };
             p.count = entries;
-            p.note = tr("Making them still takes their materials. Armor for the other body type stays unlisted, as in game.").into();
         }
         ["card"] => {
             p.title = tr("Every Guild Card title word, scene and pose").into();
@@ -569,22 +532,14 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             } else if k == 0 {
                 p.summary = tr("Every title word, scene and pose is unlocked.").into();
             } else {
-                p.summary = trf(
-                    "Unlocks the {} still locked for the Guild Card editor: title words, linking words, scenes and poses, each with its NEW mark.",
-                    &[&entries],
-                );
+                p.summary = trf("Unlocks the {} still locked for the Guild Card editor.", &[&entries]);
                 p.count = entries;
             }
-            p.note = tr("Some come from downloads, the Trader or collaborations in game.").into();
         }
         ["monsters", "hunts"] => {
             let mons = trn("{} monster", "{} monsters", n as i64, &[&num(n as i64)]);
             p.title = tr("Max hunts").into();
-            p.summary = if n == 0 {
-                tr("Every monster is hunted 9,999 times.").into()
-            } else {
-                trf("Sets Hunted to 9,999 for the {} below it. Also rebuilds the Guild Card monster log.", &[&mons])
-            };
+            p.summary = if n == 0 { tr("Every monster is hunted 9,999 times.").into() } else { trf("Sets Hunted to 9,999 for the {} below it.", &[&mons]) };
             p.count = mons;
             p.review = tr("Every monster hunted 9,999 times").into();
             p.detail = tr("Monsters · also rebuilds the Guild Card monster log").into();
@@ -633,8 +588,8 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                     p.summary = match (stacks, pouch) {
                         (0, true) => tr("The pouch is already empty.").into(),
                         (0, false) => tr("The item box is already empty.").into(),
-                        (_, true) => trf("Removes all {} from the pouch. You can undo it in Review until you write.", &[&k]),
-                        (_, false) => trf("Removes all {} from the item box. You can undo it in Review until you write.", &[&k]),
+                        (_, true) => trf("Removes all {} from the pouch.", &[&k]),
+                        (_, false) => trf("Removes all {} from the item box.", &[&k]),
                     };
                     p.review = if pouch { trf("Pouch emptied: {}", &[&k]) } else { trf("Item box emptied: {}", &[&k]) };
                     p.action = if pouch { tr("Empty pouch") } else { tr("Empty box") }.into();
@@ -651,17 +606,14 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 "lab" => (
                     tr("Every Soaratorium Lab upgrade"),
                     tr("Every Lab upgrade is installed."),
-                    trf(
-                        "Installs the {} not installed yet, without spending Wycademy points or materials: the Item Box grows to its largest size and the Provision Division gets every supply drop set.",
-                        &[&trn("{} Lab upgrade", "{} Lab upgrades", ki, &[&num(ki)])],
-                    ),
-                    tr("Each upgrade is offered too, as the game installs only offered ones. Box expansions can't be removed again here."),
+                    trf("Installs the {} not installed yet.", &[&trn("{} Lab upgrade", "{} Lab upgrades", ki, &[&num(ki)])]),
+                    tr("Box expansions can't be removed again here."),
                 ),
                 "costumes" => (
                     tr("Every Poogie and Moofy costume"),
                     tr("Your pets have every costume."),
-                    trf("Unlocks the {} your pets don't have yet, each with its NEW mark.", &[&trn("{} costume", "{} costumes", ki, &[&num(ki)])]),
-                    tr("The Poogie Ball and Moofy Ball awards follow after your next quest. Some costumes come from downloads in game."),
+                    trf("Unlocks the {} your pets don't have yet.", &[&trn("{} costume", "{} costumes", ki, &[&num(ki)])]),
+                    tr("The Poogie Ball and Moofy Ball awards follow after your next quest."),
                 ),
                 "songs" => (
                     tr("Every Jukebox song"),
@@ -672,16 +624,15 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 "combos" => (
                     tr("Every combination recipe combined"),
                     tr("Every combination recipe has been combined."),
-                    trf(
-                        "Marks the {} never combined as combined. The award for 130 recipes follows after your next quest.",
-                        &[&trn("{} recipe", "{} recipes", ki, &[&num(ki)])],
+                    trf("Marks the {} never combined as combined.", &[&trn("{} recipe", "{} recipes", ki, &[&num(ki)])]),
+                    tr(
+                        "A recipe never combined always succeeds the first time; these lose that bonus. The award for 130 recipes follows after your next quest.",
                     ),
-                    tr("A recipe never combined always succeeds the first time; these lose that bonus."),
                 ),
                 _ => (
                     tr("Every Gallery movie"),
                     tr("The Housekeeper's Gallery has every movie."),
-                    trf("Adds the {} missing to the Housekeeper's Gallery, each with its NEW mark.", &[&trn("{} movie", "{} movies", ki, &[&num(ki)])]),
+                    trf("Adds the {} missing to the Housekeeper's Gallery.", &[&trn("{} movie", "{} movies", ki, &[&num(ki)])]),
                     "",
                 ),
             };
@@ -700,11 +651,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
             });
             if on == "all" {
                 p.title = trf("Unlock all · {}", &[&what]);
-                p.summary = if k == 0 {
-                    tr("Every entry is unlocked.").into()
-                } else {
-                    trf("Unlocks the {} not unlocked yet, each with its NEW mark where the game keeps one.", &[&entries])
-                };
+                p.summary = if k == 0 { tr("Every entry is unlocked.").into() } else { trf("Unlocks the {} not unlocked yet.", &[&entries]) };
             } else {
                 p.title = trf("Lock all · {}", &[&what]);
                 p.summary = if k == 0 { tr("No entry is unlocked.").into() } else { trf("Locks the {} unlocked now.", &[&entries]) };
@@ -734,8 +681,8 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 trf("Marks every level of the {} cleared: {}.", &[&devs, &list(&names(&|_| true), 3)])
             };
             p.count = devs;
-            p.note = tr("G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which.").into();
             p.review = tr("Every deviant level cleared").into();
+            p.note = tr("G-rank levels appear in game only once a G-rank quest against the base monster is cleared; each row says which.").into();
             p.detail = tr("Collections").into();
         }
         ["checks", on, tab] => {
@@ -755,9 +702,6 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
                 (true, _) => trf("Unlocks the {} you're missing.", &[&entries]),
                 (false, _) => trf("Locks all {} that are checked now.", &[&entries]),
             };
-            if tab == "3" {
-                p.note = tr("Both of the game's award lists are written, as the game does.").into();
-            }
             p.review = if all { trf("{}: all checked", &[&cap(what)]) } else { trf("{}: all unchecked", &[&cap(what)]) };
             p.count = entries;
             p.detail = tr("Collections").into();
@@ -773,7 +717,7 @@ pub fn plan(id: &str, s: &Save, slot: usize) -> Plan {
     p
 }
 
-fn cap(s: &str) -> String {
+pub(crate) fn cap(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
         Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
@@ -798,6 +742,6 @@ fn tech(changed: &[usize], base: usize) -> String {
         String::new()
     } else {
         let bytes = trn("{} byte", "{} bytes", changed.len() as i64, &[&num(changed.len() as i64)]);
-        trf("{} at {}{}. The Save map names every range.", &[&bytes, &shown.join(", "), &more])
+        trf("{} at {}{}.", &[&bytes, &shown.join(", "), &more])
     }
 }

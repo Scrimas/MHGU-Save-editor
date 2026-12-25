@@ -108,10 +108,7 @@ pub(super) fn monsters_page(ui: &AppWindow, st: &State) {
     if assets::de_on() {
         rows.extend(de_rows(st, &f, missing));
     }
-    api.set_monster_summary(
-        trf("{} large monsters, {} of them on the Guild Card list · {} shown · confirmed in game except where marked", &[&n_large, &listed, &rows.len()])
-            .into(),
-    );
+    api.set_monster_summary(trf("{} monsters · {} large, {} of them on the Guild Card", &[&rows.len(), &n_large, &listed]).into());
     api.set_monsters(keep(api.get_monsters(), rows));
 }
 

@@ -6,10 +6,7 @@ export component AdvancedPage inherits Rectangle {
         padding: Tok.margin;
         padding-top: 16px;
         spacing: Tok.gap;
-        PageHeader {
-            title: @tr("Save map");
-            subtitle: @tr("Every byte range of the save, named from the game's own loader · read-only, character {}", Api.slot + 1);
-        }
+        PageHeader { title: @tr("Save map"); }
         SearchField {
             placeholder-text: @tr("Filter by name, manager or offset");
             text <=> Api.field-filter;
@@ -24,7 +21,7 @@ export component AdvancedPage inherits Rectangle {
                     Rectangle {
                         height: 34px;
                         HorizontalLayout {
-                            padding-left: 12px;
+                            padding-left: 14px;
                             padding-right: 12px;
                             spacing: 10px;
                             ColHead { text: @tr("Offset"); width: 84px; }
@@ -50,7 +47,7 @@ export component AdvancedPage inherits Rectangle {
                             staged: f.changed;
                             clicked => { Api.select-field(f.index); }
                             HorizontalLayout {
-                                padding-left: 12px;
+                                padding-left: 14px;
                                 padding-right: 12px;
                                 spacing: 10px;
                                 Text { text: f.offset; width: 84px; vertical-alignment: center; font-family: "monospace"; font-size: Tok.small; }
@@ -69,9 +66,10 @@ export component AdvancedPage inherits Rectangle {
             }
             Card {
                 horizontal-stretch: 2;
-                if Api.field-sel < 0: EmptyState { text: @tr("Pick a row to see its bytes. A * marks bytes changed by edits that are not written yet."); }
+                if Api.field-sel < 0: EmptyState { text: @tr("Pick a row to see its bytes."); }
                 if Api.field-sel >= 0: VerticalLayout {
-                    padding: Tok.pad;
+                    padding: 20px;
+                    padding-top: Tok.pad;
                     spacing: 10px;
                     Text { text: Api.field-info; wrap: word-wrap; font-size: Tok.small; }
                     ScrollView {

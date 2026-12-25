@@ -233,8 +233,9 @@ export struct PalicoDetail {
 export struct QuestRow {
     index: int, id: int, name: string, sub: string, cleared: bool, seen: bool, failed: bool,
     locked: bool, prowler: bool, changed: bool, was: string,
-    // group header: label and the "Mark 1★ cleared" action (rank or deviant)
-    header: bool, group: string, action: string,
+    // group header: its quests cleared ("31 / 31") and the "Mark 1★ cleared" action (rank
+    // or deviant)
+    header: bool, count: string, group: string, action: string,
     // picked in the phone's selection mode
     selected: bool,
 }
@@ -279,7 +280,8 @@ export struct PhraseRow { auto: bool, index: int, head: string, label: string, t
 
 export struct FieldRow { index: int, offset: string, size: string, owner: string, label: string, confidence: Confidence, changed: bool }
 
-export struct StatCard { title: string, value: string, sub: string, progress: float, done: bool, bar: bool, page: string, tab: int }
+// max: a value at the game's limit
+export struct StatCard { title: string, value: string, sub: string, progress: float, done: bool, bar: bool, max: bool, page: string, tab: int }
 
 // state: 0 can change something, 1 staged (in Review), 2 already in the save
 export struct Goal { id: string, title: string, detail: string, count: string, confidence: Confidence, state: int, op: int }
@@ -453,7 +455,6 @@ export global Api {
     in property <string> warn-why;
     in property <bool> emulator-running;
     in property <string> emulator-name;
-    in property <string> snapshot-dir;
     in property <[string]> write-targets;
     callback check-emulator();
     callback write(bool /* snapshot */) -> bool;
@@ -786,6 +787,7 @@ export global Api {
     // collections
     in-out property <int> collection-tab;
     in property <[string]> collection-tabs;
+    in property <[string]> collection-counts;  // "178 / 178", per tab
     in property <[CheckRow]> checks;
     in property <[ArtRow]> arts;
     in property <string> checks-summary;
@@ -933,14 +935,14 @@ export global Tok {
     // text boxes (input…) as Fluent's
     property <Scheme> built-in-dark: {
         page: #1c1c1c, side: #262626, card: #2c2c2c, raised: #2f2f2f,
-        muted: #ffffffb0, faint: #ffffff5e,
+        muted: #ffffffb0, faint: #ffffff85,
         line: #ffffff17, track: #ffffff1f, hover: #ffffff0d,
         accent-text: #60cdff, bad: #ff99a4,
         input: #ffffff0f, input-active: #1e1e1e, input-border: #ffffff14, input-edge: #ffffff8a,
     };
     property <Scheme> built-in-light: {
         page: #f3f3f3, side: #ebebeb, card: #fdfdfd, raised: #ffffff,
-        muted: #0000009c, faint: #0000005e,
+        muted: #0000009c, faint: #0000008f,
         line: #00000014, track: #0000001a, hover: #0000000a,
         accent-text: #005fb8, bad: #c42b1c,
         input: #ffffffb3, input-active: #ffffff, input-border: #0000000f, input-edge: #00000073,
@@ -1230,8 +1232,8 @@ export component NavButton inherits Rectangle {
     }
     // focused by a click: no focus ring, as in other toolkits
     property <bool> by-mouse;
-    // the sidebar's 20 entries fit a window 730 px high
-    height: clamp((Win.height - 164px) / 20, 28px, 34px);
+    // the sidebar's 19 rows and 3 lines between them fit a window 720 px high
+    height: clamp((Win.height - 186px) / 19, 28px, 34px);
     border-radius: 5px;
     background: active ? Tok.accent-soft : ta.has-hover && enabled ? Tok.hover : transparent;
     accessible-role: button;
@@ -1252,6 +1254,7 @@ export component NavButton inherits Rectangle {
             text: root.text;
             vertical-alignment: center;
             horizontal-stretch: 1;
+            overflow: elide;
             color: enabled ? Palette.foreground : Tok.faint;
             font-weight: active ? 600 : 400;
         }
@@ -1366,9 +1369,12 @@ export global Tabs {
     }
 }
 
-// Sub-pages as a tab bar under the title (C3).
+// Sub-pages as a tab bar under the title (C3). The first label starts at the page's left
+// edge, the line under a tab is as wide as its text.
 export component TabBar inherits Rectangle {
     in property <[string]> tabs;
+    // a count after the tab's name ("178 / 178"), "" for none
+    in property <[string]> counts;
     in property <int> current;
     callback select(int);
     height: 40px;
@@ -1383,20 +1389,27 @@ export component TabBar inherits Rectangle {
         }
     }
     HorizontalLayout {
+        x: -12px;
         alignment: start;
         spacing: 4px;
         for t[i] in root.tabs: Rectangle {
-            width: label.preferred-width + 24px;
+            width: label.preferred-width;
             accessible-role: tab;
-            accessible-label: t;
+            accessible-label: root.counts[i] == "" ? t : t + " " + root.counts[i];
             accessible-item-selected: i == root.current;
             background: ta.has-hover && i != root.current ? Tok.hover : transparent;
             border-radius: 4px;
-            label := Text {
-                text: t;
-                font-weight: i == root.current ? 600 : 400;
-                color: i == root.current ? Palette.foreground : Tok.muted;
-                vertical-alignment: center;
+            label := HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                Text {
+                    text: t;
+                    font-weight: i == root.current ? 600 : 400;
+                    color: i == root.current ? Palette.foreground : Tok.muted;
+                    vertical-alignment: center;
+                }
+                if root.counts[i] != "": Text { text: root.counts[i]; color: Tok.muted; font-size: Tok.small; vertical-alignment: center; }
             }
             Rectangle {
                 y: parent.height - 3px;
@@ -1415,19 +1428,37 @@ export component TabBar inherits Rectangle {
     Hairline { y: parent.height - 1px; width: parent.width; }
 }
 
-// Title (same as the nav label), one subtitle line, page actions at the right (C1).
+// "· 5 values changed on this page"
+component StagedNote inherits Text {
+    in property <int> staged;
+    text: "· " + @tr("{n} value changed on this page" | "{n} values changed on this page" % root.staged);
+    color: Tok.accent-text;
+    font-size: Tok.small;
+    vertical-alignment: center;
+}
+
+// Title (same as the nav label), page actions at the right, and one line under them on the
+// pages that have something to say there (C1).
 export component PageHeader inherits VerticalLayout {
     in property <string> title;
     in property <string> subtitle;
-    // values staged on this page ("· 5 values changed on this page")
+    // more on the page or the tab shown, under an ⓘ after the subtitle
+    in property <string> info;
+    // values staged on this page
     in property <int> staged;
-    // page-wide confidence when it is not "Confirmed in game except where marked"
+    // the whole page is Derived
     in property <bool> derived;
+    // the line is there without a text too, where only some tabs have one: the tabs stay in place
+    in property <bool> keep-line;
+    property <bool> line: root.keep-line || root.subtitle != "" || root.info != "" || root.derived;
     spacing: 2px;
     HorizontalLayout {
         height: 40px;
         spacing: Tok.tight;
-        Text { text: root.title; font-size: Tok.title; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Text { text: root.title; font-size: Tok.title; font-weight: 600; vertical-alignment: center; overflow: elide; }
+        // beside the title without a line under it: the page does not move on its first edit
+        if root.subtitle == "" && root.staged > 0: StagedNote { staged: root.staged; }
+        Rectangle { horizontal-stretch: 1; }
         // page actions at the standard button height (C2)
         HorizontalLayout {
             padding-top: 4px;
@@ -1437,11 +1468,10 @@ export component PageHeader inherits VerticalLayout {
             @children
         }
     }
-    HorizontalLayout {
+    if root.line: HorizontalLayout {
         height: 20px;
         spacing: 6px;
         alignment: start;
-        if root.derived: ConfidenceTag { level: Confidence.derived; }
         Text {
             text: root.subtitle;
             color: Tok.muted;
@@ -1449,12 +1479,9 @@ export component PageHeader inherits VerticalLayout {
             vertical-alignment: center;
             overflow: elide;
         }
-        if root.staged > 0: Text {
-            text: "· " + @tr("{n} value changed on this page" | "{n} values changed on this page" % root.staged);
-            color: Tok.accent-text;
-            font-size: Tok.small;
-            vertical-alignment: center;
-        }
+        if root.info != "": InfoTip { y: (parent.height - self.height) / 2; text: root.info; }
+        if root.derived: ConfidenceTag { level: Confidence.derived; }
+        if root.subtitle != "" && root.staged > 0: StagedNote { staged: root.staged; }
     }
 }
 
@@ -1533,13 +1560,31 @@ export component WasLine inherits HorizontalLayout {
 // Small arrow drawn as a path: "up", "down" or "right".
 export component Chevron inherits Path {
     in property <string> dir: "down";
-    width: dir == "right" ? 6px : 10px;
-    height: dir == "right" ? 10px : 6px;
+    // the stroke on top: a Path shrinks its shape by it
+    width: (dir == "right" ? 6px : 10px) + self.stroke-width;
+    height: (dir == "right" ? 10px : 6px) + self.stroke-width;
     stroke: Tok.muted;
     stroke-width: 1.4px;
     viewbox-width: dir == "right" ? 6 : 10;
     viewbox-height: dir == "right" ? 10 : 6;
     commands: dir == "up" ? "M 1 5.5 L 5 1.5 L 9 5.5" : dir == "right" ? "M 0.5 1 L 4.5 5 L 0.5 9" : "M 1 0.5 L 5 4.5 L 9 0.5";
+}
+
+// A row's link to its Database entry: a right chevron.
+export component RowLink inherits Rectangle {
+    callback clicked;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: ta.has-hover ? Tok.hover : transparent;
+    accessible-role: button;
+    accessible-label: @tr("Show in the Database");
+    accessible-action-default => { root.clicked(); }
+    Chevron { dir: "right"; stroke: ta.has-hover ? Tok.accent-text : Tok.muted; }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
 }
 
 // A number field with thousands separators: shows "9,999,999", edits as plain digits.
@@ -1622,7 +1667,8 @@ export component NumberBox inherits Rectangle {
         clicked => { input.focus(); }
     }
     HorizontalLayout {
-        padding-left: 10px;
+        // as far in as the text fields', narrower in a table
+        padding-left: root.flat ? 10px : 12px;
         padding-right: root.spin ? 2px : 10px;
         input := TextInput {
             text: Fmt.num(root.value) + root.suffix;
@@ -1673,14 +1719,14 @@ export component NumberBox inherits Rectangle {
             }
         }
     }
-    // Fluent text box: darker bottom edge, accent when focused
-    if !root.flat || area.has-hover || input.has-focus: Rectangle {
+    // the focused edge of the text fields (LineEdit)
+    if input.has-focus: Rectangle {
         x: 4px;
         y: parent.height - self.height;
         width: parent.width - 8px;
-        height: input.has-focus ? 2px : 1px;
+        height: 2px;
         border-radius: 1px;
-        background: input.has-focus ? Tok.accent : Tok.input-edge;
+        background: Tok.accent;
     }
 }
 
@@ -1831,7 +1877,7 @@ export component Picker inherits Rectangle {
         }
     }
     HorizontalLayout {
-        padding-left: 11px;
+        padding-left: 12px;
         padding-right: 11px;
         spacing: 8px;
         Text {
@@ -1951,7 +1997,7 @@ export component Pill inherits Rectangle {
 export component StatTile inherits Card {
     in property <StatCard> card;
     callback open();
-    height: 108px;
+    height: 106px;
     accessible-role: button;
     accessible-label: card.done ? @tr("{}: {}, complete", card.title, card.value) : card.title + ": " + card.value;
     Rectangle { border-radius: Tok.radius; background: ta.has-hover ? Tok.hover : transparent; }
@@ -1974,8 +2020,8 @@ export component StatTile inherits Card {
         }
         HorizontalLayout {
             spacing: 4px;
-            if card.done: Text { text: @tr("Complete"); color: Tok.ok; font-size: Tok.small; }
-            if card.done && card.sub != "": Text { text: "·"; color: Tok.muted; font-size: Tok.small; }
+            if card.done || card.max: Text { text: card.done ? @tr("Complete") : @tr("Max"); color: Tok.ok; font-size: Tok.small; }
+            if (card.done || card.max) && card.sub != "": Text { text: "·"; color: Tok.muted; font-size: Tok.small; }
             Text { text: card.sub; color: Tok.muted; font-size: Tok.small; overflow: elide; horizontal-stretch: 1; }
         }
     }
@@ -2021,7 +2067,7 @@ export component Modal inherits Rectangle {
             drop-shadow-color: #0008;
             TouchArea { }
             lay := VerticalLayout {
-                padding: 20px;
+                padding: 24px;
                 spacing: Tok.gap;
                 @children
             }
@@ -2045,6 +2091,19 @@ export component Reveal inherits Rectangle {
         padding-top: root.gap;
         spacing: root.spacing;
         @children
+    }
+}
+
+// A dialog's title, and a line right below it.
+export component DialogTitle inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    vertical-stretch: 0;
+    Text { text: root.title; font-size: 20px; font-weight: 600; wrap: word-wrap; }
+    Reveal {
+        shown: root.subtitle != "";
+        gap: 2px;
+        Muted { text: root.subtitle; }
     }
 }
 
@@ -2087,17 +2146,15 @@ export component PreviewBody inherits VerticalLayout {
                         if i > 0: Hairline { y: 0; width: parent.width; }
                     }
                     if p.more > 0: Text { height: 32px; text: @tr("and {} more", Fmt.num(p.more)); color: Tok.muted; font-size: Tok.small; vertical-alignment: center; }
-                    Reveal {
-                        shown: p.note != "";
-                        gap: 8px;
-                        VerticalLayout {
-                            padding-bottom: 10px;
-                            Muted { text: p.note; }
-                        }
-                    }
                 }
             }
         }
+    }
+    // a warning: under the list, not at the end of what scrolls
+    Reveal {
+        shown: !p.empty && p.note != "";
+        gap: 10px;
+        Muted { text: p.note; }
     }
     Reveal {
         shown: p.tech != "";

@@ -4,23 +4,39 @@ import { Api, Tok, Card, Muted, StatTile, SectionTitle, Goal, PageHeader, Confid
 component GoalCard inherits Card {
     in property <Goal> goal;
     callback preview();
-    VerticalLayout {
-        padding: Tok.pad;
-        spacing: 8px;
-        HorizontalLayout {
-            spacing: Tok.tight;
-            Text { text: goal.title; font-weight: 600; wrap: word-wrap; horizontal-stretch: 1; }
-            if goal.confidence != Confidence.confirmed: ConfidenceTag { level: goal.confidence; info: false; }
-        }
-        Text { text: goal.detail; color: Tok.muted; wrap: word-wrap; vertical-stretch: 1; vertical-alignment: top; }
-        HorizontalLayout {
-            spacing: Tok.tight;
-            height: 32px;
-            if goal.state == 0: Text { text: goal.count; color: Tok.muted; font-size: Tok.small; vertical-alignment: center; horizontal-stretch: 1; }
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: Tok.pad;
+        padding-right: Tok.pad;
+        spacing: Tok.pad;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 4px;
+            HorizontalLayout {
+                spacing: Tok.tight;
+                Text { text: goal.title; font-weight: 600; wrap: word-wrap; horizontal-stretch: 1; }
+                if goal.confidence != Confidence.confirmed: ConfidenceTag { level: goal.confidence; info: false; }
+            }
             // a staged goal is not "Already done": it is in Review until written (01.5)
-            if goal.state == 1: Text { text: @tr("In Review"); color: Tok.accent-text; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
-            if goal.state == 0: Button { text: @tr("Preview…"); clicked => { root.preview(); } }
-            if goal.state == 1: Button { text: @tr("Undo"); clicked => { Api.undo(goal.op); } }
+            Muted {
+                text: goal.state == 1 ? @tr("In Review") : goal.detail;
+                color: goal.state == 1 ? Tok.accent-text : Tok.muted;
+                font-weight: goal.state == 1 ? 600 : 400;
+            }
+        }
+        if goal.state <= 1: VerticalLayout {
+            alignment: center;
+            Button {
+                text: goal.state == 0 ? @tr("Preview…") : @tr("Undo");
+                clicked => {
+                    if goal.state == 0 {
+                        root.preview();
+                    } else {
+                        Api.undo(goal.op);
+                    }
+                }
+            }
         }
     }
 }
@@ -31,8 +47,8 @@ export component OverviewPage inherits Rectangle {
     // stat tiles as many a row as fit at 200 px, the rows balanced (8 go 4 + 4, not 7 + 1)
     property <int> tile-fit: max(1, floor((cw + Tok.gap) / (200px + Tok.gap)));
     property <int> tile-cols: Api.stats.length == 0 ? 1 : ceil(Api.stats.length / ceil(Api.stats.length / tile-fit));
-    // from 1100 px, one more column each time a card of 355 px fits, never more than goals
-    property <int> cols: cw >= 1100px ? max(3, min(Api.goals.length, floor((cw + Tok.gap) / (355px + Tok.gap)))) : cw >= 560px ? 2 : 1;
+    // one more column each time a card of 440 px fits, never more than goals
+    property <int> cols: clamp(floor((cw + Tok.gap) / (440px + Tok.gap)), 1, max(1, Api.goals.length));
     property <length> goal-w: (cw - (cols - 1) * Tok.gap) / cols;
     // The column and row counts ease, so on a switch each card slides to its new place and
     // width; the width itself follows the window at once.
@@ -47,12 +63,12 @@ export component OverviewPage inherits Rectangle {
     property <length> tile-w-now: (cw - (tile-cols-f - 1) * Tok.gap) / tile-cols-f;
     property <length> goal-w-now: (cw - (cols-f - 1) * Tok.gap) / cols-f;
     // every goal card as tall as the tallest at the width it is going to
-    property <length> goal-h: max(168px, measure.preferred-height);
+    property <length> goal-h: max(84px, measure.preferred-height);
     property <string> popup-request: Api.snapshot-popup;
     changed popup-request => {
         if popup-request == "goal" && Api.goals.length > 0 {
             Api.snapshot-popup = "";
-            pv.open(Api.goals[0].id, Tok.margin + root.goal-w, 440px);
+            pv.open(Api.goals[0].id, Tok.margin + root.goal-w, 434px);
         }
     }
     ScrollView {
@@ -61,23 +77,20 @@ export component OverviewPage inherits Rectangle {
             padding-top: 16px;
             spacing: Tok.gap;
             alignment: start;
-            PageHeader {
-                title: @tr("Overview");
-                subtitle: Api.slots[Api.slot].used ? @tr("Character {}, {} · confirmed in game except where marked", Api.slot + 1, Api.slots[Api.slot].name) : "";
-            }
+            PageHeader { title: @tr("Overview"); }
             // stat tiles in equal columns, so the gutters line up (C1m); each opens its page
             // (H1.4)
             Rectangle {
-                height: max(0px, root.tile-rows-f * (108px + Tok.gap) - Tok.gap);
+                height: max(0px, root.tile-rows-f * (106px + Tok.gap) - Tok.gap);
                 for s[i] in Api.stats: StatTile {
                     property <float> at-col: Math.mod(i, root.tile-cols);
                     animate at-col { duration: 180ms; easing: ease-in-out; }
                     property <float> at-row: floor(i / root.tile-cols);
                     animate at-row { duration: 180ms; easing: ease-in-out; }
                     x: self.at-col * (root.tile-w-now + Tok.gap);
-                    y: self.at-row * (108px + Tok.gap);
+                    y: self.at-row * (106px + Tok.gap);
                     width: root.tile-w-now;
-                    height: 108px;
+                    height: 106px;
                     card: s;
                     open => {
                         if self.card.page == "collections" {
@@ -88,17 +101,8 @@ export component OverviewPage inherits Rectangle {
                 }
             }
             HorizontalLayout {
-                spacing: Tok.gap;
                 padding-top: 12px;
-                SectionTitle { text: @tr("Quick goals"); vertical-alignment: center; }
-                Text {
-                    text: @tr("Each goal adds its changes to Review. Nothing is written until you press Write.");
-                    color: Tok.muted;
-                    font-size: Tok.small;
-                    vertical-alignment: center;
-                    horizontal-stretch: 1;
-                    wrap: word-wrap;
-                }
+                SectionTitle { text: @tr("Quick goals"); }
             }
             // only goals that can still change something get a card, in equal columns
             // (C3m, K1)
@@ -128,21 +132,16 @@ export component OverviewPage inherits Rectangle {
                 spacing: Tok.tight;
                 padding-top: 4px;
                 Text { text: @tr("Already in your save"); font-size: Tok.small; font-weight: 600; color: Tok.muted; }
-                for r in (Api.goals-done.length + 2) / 3: HorizontalLayout {
+                FlexboxLayout {
                     spacing: Tok.tight;
                     alignment: start;
-                    for c in 3: Rectangle {
-                        visible: r * 3 + c < Api.goals-done.length;
-                        height: 30px;
-                        width: self.visible ? t.preferred-width + 28px : 0px;
-                        border-radius: 15px;
+                    for g in Api.goals-done: Rectangle {
+                        height: 28px;
+                        width: t.preferred-width + 26px;
+                        border-radius: 14px;
                         border-width: 1px;
                         border-color: Tok.line;
-                        t := Text {
-                            text: "✓  " + (r * 3 + c < Api.goals-done.length ? Api.goals-done[r * 3 + c].title : "");
-                            font-size: Tok.small;
-                            color: Tok.muted;
-                        }
+                        t := Text { text: "✓ " + g.title; font-size: Tok.small; color: Tok.muted; }
                     }
                 }
             }

@@ -154,15 +154,12 @@ pub(super) fn fill_refresh(ui: &AppWindow, st: &State) {
                 (trn("+{} slot", "+{} slots", a as i64, &[&num(a as i64)]), 0)
             };
             let is_open = compact && open.contains(k);
+            let in_box = trf("{} of {} in the box", &[&num(have as i64), &num(all.len() as i64)]);
             FillCat {
                 key: k.into(),
                 name: name.into(),
-                sub: format!(
-                    "{} · {} · {hint}",
-                    trn("{} item", "{} items", all.len() as i64, &[&num(all.len() as i64)]),
-                    trf("{} in the box", &[&num(have as i64)])
-                )
-                .into(),
+                // the expanded view says the hint beside the items
+                sub: if compact { format!("{in_box} · {hint}") } else { in_box }.into(),
                 status: status.into(),
                 tone,
                 done: a == 0,
@@ -182,9 +179,7 @@ pub(super) fn fill_refresh(ui: &AppWindow, st: &State) {
     api.set_fill_tab(view(|v| v.fill_tab) as i32);
     api.set_fill_cats(model(cats));
     api.set_fill_cat_name(name.into());
-    api.set_fill_cat_sub(
-        format!("{} · {} · {hint}", trf("{} to add", &[&num(add as i64)]), trf("{} already in the box", &[&num((all.len() - add) as i64)])).into(),
-    );
+    api.set_fill_cat_sub(format!("{} · {hint}", trf("{} to add", &[&num(add as i64)])).into());
     api.set_fill_items(model(if compact { vec![] } else { all.iter().map(|&i| item(i)).collect() }));
     api.set_fill_used(b.used as i32);
     api.set_fill_slots(b.len as i32);

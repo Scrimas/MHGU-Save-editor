@@ -37,9 +37,9 @@ component Cell inherits Rectangle {
 // The village pets and the Moofahs.
 component Pets inherits VerticalLayout {
     spacing: 14px;
-    padding: Tok.pad;
+    padding: 20px;
+    padding-top: Tok.pad;
     alignment: start;
-    Muted { text: @tr("A pet is adopted from its village's pet menu the first time it is used; that gives its first costume. A pet wears costumes of its own kind: Moofy's or the Poogies'."); wrap: word-wrap; }
     for p in Api.pets: VerticalLayout {
         spacing: 2px;
         HorizontalLayout {
@@ -69,7 +69,6 @@ component Pets inherits VerticalLayout {
         }
     }
     SectionTitle { text: @tr("Moofah affection"); }
-    Muted { text: @tr("Petting a Moofah raises it by one, up to 10, and each quest lowers it by 2. At 6 the game unlocks the title word Moofah, which an edit to 6 or more also does."); wrap: word-wrap; }
     for v[k] in Api.moofahs: HorizontalLayout {
         spacing: 10px;
         alignment: start;
@@ -85,7 +84,6 @@ component Pets inherits VerticalLayout {
     }
     if Api.was-moofahs != "": WasLine { was: Api.was-moofahs; key: "moofahs"; }
     SectionTitle { text: @tr("Moofah gifts"); }
-    Muted { text: @tr("A Bherna Moofah gives a Moofah Fleeceball the first time it is petted after a quest, counted up to 10. At 10 the game grants the award Ball of Moofah Wool after the next petting; an edit to 10 grants it now."); wrap: word-wrap; }
     HorizontalLayout {
         spacing: 10px;
         alignment: start;
@@ -98,7 +96,7 @@ component Pets inherits VerticalLayout {
 }
 
 export component UnlocksPage inherits Rectangle {
-    property <length> list-w: min(300px, root.width * 0.32);
+    property <length> list-w: Tok.list-w(root.width);
     property <length> grid-w: root.width - 2 * Tok.margin - root.list-w - Tok.pad;
     // cells of at least 300 px
     property <int> cols: max(1, floor((grid-w - 12px) / 300px));
@@ -168,7 +166,7 @@ export component UnlocksPage inherits Rectangle {
                 if !Api.unlock-pets: HorizontalLayout {
                     spacing: Tok.tight;
                     SearchField {
-                        placeholder-text: @tr("Search");
+                        placeholder-text: @tr("Search this list");
                         text <=> Api.unlock-search;
                         edited => { Api.filter-unlocks(); }
                     }

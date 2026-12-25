@@ -78,26 +78,18 @@ fn row_name(r: &URow) -> String {
     }
 }
 
-/// What a list shows, in game terms.
-fn row_note(r: &URow) -> String {
+/// What to know before editing a list, or why it cannot be edited.
+fn row_note(r: &URow) -> &'static str {
     let id = r.maps.first().map_or("", |&m| unlocks::maps()[m].id.as_str());
     match id {
-        "" => tr("Names, costumes worn and adoption of Moofy and the three Poogies.").into(),
-        "lab" => tr("Upgrades installed at the Soaratorium Lab. Installing one here also offers it, as the game installs only offered ones, and unlocks the supply drop set it gives. The three Item Box expansions stay once installed: a smaller box could lose what is stored past it.").into(),
-        "song" => tr("Songs the Hunters' Pub Jukebox plays. The Mewstress unlocks the others when you talk to her.").into(),
-        "supply" => tr("Read only: the Provision Division lists a set once its Lab upgrade or progress allows, whatever the save holds; the save only keeps which sets got their NEW mark.").into(),
-        "coin" => tr("Read only: the Mewstress lists a Horns Coin trade once its star level allows, whatever the save holds; the save only keeps which trades got their NEW mark.").into(),
-        "costume" => tr("Costumes for the village pets: Moofy's (the first six) and the Poogies'. Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest.").into(),
-        "gallery" => tr("Movies the Housekeeper's Gallery plays. Credits 2 and 3 come back at the next load once the ending is in the Gallery.").into(),
-        "trader:words" | "trader:scenes" | "trader:costumes" => tr("Read only: the Trader puts an entry up for sale once its condition holds, whatever the save holds; the save only keeps which entries got their NEW mark.").into(),
-        "trader:items0" | "trader:items1" => tr("Read only: the Trader lists an item once its star level allows, whatever the save holds; the save only keeps which items got their NEW mark.").into(),
-        "trader:delivery" => tr("Read only: the Trader offers a delivery request once its villager's request is raised, whatever the save holds; the save only keeps which requests got their NEW mark.").into(),
-        "notes2" => tr("Read only: the game sets these during a talk. Clearing one left the monster's Notes page shown, so what they change is not known.").into(),
-        "tips" => tr("Hunter's Notes tips read. A tip not read shows NEW once the game offers it.").into(),
-        "combos" => tr("Recipes combined at least once. A recipe never combined always succeeds the first time; 130 earn an award after your next quest.").into(),
-        "events" => tr("Scenes that play once. Clearing one plays it again the next time its place loads.").into(),
-        "milestones" => tr("What the award checks read. Each award follows after your next quest once all its milestones are set.").into(),
-        _ => tr("Read only: the shop sells an entry once its star level allows, whatever the save holds; the save only keeps which entries got their NEW mark.").into(),
+        "lab" => tr("The three Item Box expansions stay once installed: a smaller box could lose what is stored past it."),
+        "gallery" => tr("Credits 2 and 3 come back at the next load once the ending is in the Gallery."),
+        "combos" => tr("A recipe never combined always succeeds the first time; 130 earn an award after your next quest."),
+        "costume" => tr("Ten, twenty, twenty-eight and every Poogie costume earn the Poogie Ball awards after your next quest."),
+        "events" => tr("Clearing one plays it again the next time its place loads."),
+        "milestones" => tr("Each award follows after your next quest once all its milestones are set."),
+        "" | "song" | "tips" => "",
+        _ => tr("Read only: the game decides these from your progress."),
     }
 }
 
@@ -275,7 +267,13 @@ fn need_text(need: &str) -> String {
             _ => t.into(),
         }
     };
-    need.split('|').map(|alt| alt.split('&').map(one).collect::<Vec<_>>().join(tr(" and "))).collect::<Vec<_>>().join(tr(" or "))
+    // a flag's number says nothing beside a quest that does the same
+    let named = need.split('|').any(|alt| !alt.starts_with('f'));
+    need.split('|')
+        .filter(|alt| !named || !alt.starts_with('f'))
+        .map(|alt| alt.split('&').map(one).collect::<Vec<_>>().join(tr(" and ")))
+        .collect::<Vec<_>>()
+        .join(tr(" or "))
 }
 
 /// The second line of an entry: what unlocks it, or for a shop entry whether the shop
@@ -336,10 +334,12 @@ pub(super) fn unlocks_page(ui: &AppWindow, st: &State) {
             });
             let group = if r.group != last { group_name(r.group).to_string() } else { String::new() };
             last = r.group;
+            let name = row_name(r);
             UnlockRow {
                 index: i as i32,
                 group: group.into(),
-                name: row_name(r).into(),
+                // "Trader · items" is "Items" under the heading Trader
+                name: name.strip_prefix(group_name(r.group)).and_then(|n| n.strip_prefix(" · ")).map_or(name.clone(), crate::goals::cap).into(),
                 count: if r.maps.is_empty() { String::new() } else { format!("{} / {}", num(k as i64), num(n as i64)) }.into(),
                 changed: if r.maps.is_empty() { pets_changed } else { r.maps.iter().any(|&m| !st.was(Target::Unlock(m)).is_empty()) },
             }

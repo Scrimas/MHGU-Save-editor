@@ -8,7 +8,6 @@ import { SetsView } from "sets.slint";
 
 component EquipLine inherits ListRow {
     in property <EquipRow> e;
-    height: 50px;
     staged: e.changed;
     flash: Api.highlight != "" && Api.highlight == (Api.equip-owner == 0 ? "equip:hunter:" : "equip:palico:") + e.slot;
     accessible-role: list-item;
@@ -19,8 +18,8 @@ component EquipLine inherits ListRow {
         spacing: 10px;
         Text { text: e.slot + 1; width: 40px; color: Tok.muted; font-size: Tok.small; vertical-alignment: center; horizontal-alignment: right; }
         Rectangle {
-            width: Api.assets-ok ? 30px : 0px;
-            if e.kind-code != 0: Asset { y: 10px; width: 30px; height: 30px; source: e.icon; available: e.has-icon; }
+            width: Api.assets-ok ? 32px : 0px;
+            if e.kind-code != 0: Asset { y: 10px; width: 32px; height: 32px; source: e.icon; available: e.has-icon; }
         }
         VerticalLayout {
             alignment: center;
@@ -170,8 +169,8 @@ export component EquipmentPage inherits Rectangle {
                     // keep the selected or new row in view (10.1)
                     function go() {
                         if Api.page == "equipment" && Api.jump-row >= 0 {
-                            if Api.jump-row * 50px < -self.content-y || (Api.jump-row + 1) * 50px > -self.content-y + self.visible-height {
-                                self.content-y = -max(0px, Api.jump-row * 50px - self.visible-height / 3);
+                            if Api.jump-row * 52px < -self.content-y || (Api.jump-row + 1) * 52px > -self.content-y + self.visible-height {
+                                self.content-y = -max(0px, Api.jump-row * 52px - self.visible-height / 3);
                             }
                         }
                     }
@@ -206,7 +205,8 @@ export component EquipmentPage inherits Rectangle {
                 }
                 if Api.equip-detail.slot >= 0: ScrollView {
                     VerticalLayout {
-                        padding: Tok.pad;
+                        padding: 20px;
+                        padding-top: Tok.pad;
                         spacing: 14px;
                         alignment: start;
                         if !root.wide: HorizontalLayout {
@@ -216,7 +216,7 @@ export component EquipmentPage inherits Rectangle {
                         VerticalLayout {
                             spacing: 2px;
                             Text { text: Api.equip-detail.name; font-size: 18px; font-weight: 600; wrap: word-wrap; }
-                            Muted { text: Api.equip-detail.id > 0 ? @tr("{} · box slot {} · ID {}", Api.equip-detail.kind, Api.equip-detail.slot + 1, Api.equip-detail.id) : @tr("{} · box slot {}", Api.equip-detail.kind, Api.equip-detail.slot + 1); }
+                            Muted { text: @tr("{} · box slot {}", Api.equip-detail.is-talisman ? Api.equip-detail.tier : Api.equip-detail.kind, Api.equip-detail.slot + 1); }
                             if Api.equip-detail.was != "": WasLine { was: Api.equip-detail.was; key: (root.hunter ? "equip:hunter:" : "equip:palico:") + Api.equip-detail.slot; }
                             if Api.equip-detail.warning != "": Text {
                                 text: @tr("The game cannot make this: {}.", Api.equip-detail.warning);
@@ -243,6 +243,7 @@ export component EquipmentPage inherits Rectangle {
                                 enabled: Api.equip-detail.uses == "";
                                 clicked => { Api.put-equip(Api.equip-detail.slot, 0); }
                             }
+                            if Api.equip-detail.is-talisman: Button { text: @tr("Share as text…"); clicked => { Api.talisman-text-show(true); } }
                         }
                         // why the buttons are disabled, next to them (H3.2)
                         if root.hunter && Api.equip-detail.uses != "": Text {
@@ -254,41 +255,61 @@ export component EquipmentPage inherits Rectangle {
                         // Palico gear has neither levels nor decoration slots
                         if root.hunter && Api.equip-detail.kind-code != 0 && !Api.equip-detail.is-talisman: HorizontalLayout {
                             spacing: 10px;
-                            alignment: start;
-                            Text { text: @tr("Level"); vertical-alignment: center; width: 90px; }
+                            Text { text: @tr("Level"); vertical-alignment: center; horizontal-stretch: 1; }
+                            if Api.equip-detail.was-level != "": WasLine { y: 7px; was: Api.equip-detail.was-level; key: (root.hunter ? "equip:hunter:" : "equip:palico:") + Api.equip-detail.slot; }
                             Rectangle {
-                                width: 110px;
+                                width: 100px;
                                 height: 32px;
                                 if Api.equip-detail.was-level != "": StagedBar { x: -8px; height: 32px; }
                                 NumberBox { minimum: 1; maximum: 32; value: Api.equip-detail.level; label: @tr("Level"); edited(v) => { Api.set-equip("level", v); } }
                             }
-                            if Api.equip-detail.was-level != "": WasLine { y: 7px; was: Api.equip-detail.was-level; key: (root.hunter ? "equip:hunter:" : "equip:palico:") + Api.equip-detail.slot; }
+                        }
+                        if Api.equip-detail.is-talisman: VerticalLayout {
+                            spacing: 8px;
+                            SectionTitle { text: @tr("Skills"); }
+                            for k in 2: HorizontalLayout {
+                                spacing: Tok.tight;
+                                Text { text: @tr("Skill {}", k + 1); width: 60px; vertical-alignment: center; }
+                                Picker {
+                                    model: Api.skill-names;
+                                    value: k == 0 ? Api.equip-detail.skill1 : Api.equip-detail.skill2;
+                                    picked(i) => { Api.set-equip("skill" + k, i); }
+                                }
+                                NumberBox {
+                                    width: 100px;
+                                    minimum: -10;
+                                    maximum: 20;
+                                    value: k == 0 ? Api.equip-detail.points1 : Api.equip-detail.points2;
+                                    label: @tr("Points of skill {}", k + 1);
+                                    edited(v) => { Api.set-equip("points" + k, v); }
+                                }
+                            }
+                            // its number under the points
+                            HorizontalLayout {
+                                Text { text: @tr("Slots"); vertical-alignment: center; horizontal-stretch: 1; }
+                                NumberBox { width: 100px; maximum: 3; value: Api.equip-detail.slots; label: @tr("Decoration slots"); edited(v) => { Api.set-equip("slots", v); } }
+                            }
                         }
                         // the decorations and the slots they take of the piece's (10.3)
                         if root.hunter && Api.equip-detail.kind-code != 0 && (Api.equip-detail.decos.length > 0 || Api.equip-detail.deco-slots != 0): VerticalLayout {
                             spacing: 6px;
                             HorizontalLayout {
                                 spacing: Tok.tight;
-                                alignment: start;
-                                SectionTitle { text: @tr("Decorations"); }
+                                SectionTitle { text: @tr("Decorations"); vertical-alignment: center; }
                                 if Api.equip-detail.deco-slots >= 0: Muted { text: @tr("{} of {n} slot used" | "{} of {n} slots used" % Api.equip-detail.deco-slots, Api.equip-detail.deco-used); vertical-alignment: center; }
+                                Rectangle { horizontal-stretch: 1; }
+                                // past the free slots too, with a warning; three fields at most
+                                if Api.equip-detail.deco-slots >= 0 && Api.equip-detail.decos.length < 3: Button {
+                                    text: @tr("Add decoration…");
+                                    clicked => { root.open-decos(self.absolute-position.x - root.absolute-position.x + self.width, self.absolute-position.y - root.absolute-position.y + self.height + 4px); }
+                                }
                             }
-                            if Api.equip-detail.decos.length == 0: Muted { text: @tr("None"); }
                             for d in Api.equip-detail.decos: HorizontalLayout {
                                 spacing: Tok.tight;
                                 height: 32px;
                                 Text { text: d.name; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                                 Muted { text: @tr("{n} slot" | "{n} slots" % d.size); vertical-alignment: center; }
                                 Button { text: @tr("Remove");clicked => { Api.set-equip("deco-remove", d.index); } }
-                            }
-                            // past the free slots too, with a warning; three fields at most
-                            if Api.equip-detail.deco-slots >= 0 && Api.equip-detail.decos.length < 3: HorizontalLayout {
-                                spacing: Tok.tight;
-                                alignment: start;
-                                Button {
-                                    text: @tr("Add decoration…");
-                                    clicked => { root.open-decos(self.absolute-position.x - root.absolute-position.x + root.pick-w, self.absolute-position.y - root.absolute-position.y + self.height + 4px); }
-                                }
                             }
                             if Api.equip-detail.deco-slots < 0: Muted { text: @tr("This build's game data has no slot counts: decorations can only be removed."); }
                         }
@@ -303,38 +324,6 @@ export component EquipmentPage inherits Rectangle {
                                     clicked => { root.open-transmog(self.absolute-position.x - root.absolute-position.x + root.pick-w, self.absolute-position.y - root.absolute-position.y + self.height + 4px); }
                                 }
                                 if Api.equip-detail.transmog-id != 0: Button { text: @tr("Restore own look");clicked => { Api.set-equip("transmog", 0); } }
-                            }
-                            if Api.equip-detail.can-transmog: Muted { text: @tr("Looks of the same part that this piece's class and your body type can wear. Skills, slots and defense stay."); }
-                        }
-                        if Api.equip-detail.is-talisman: VerticalLayout {
-                            spacing: 8px;
-                            SectionTitle { text: @tr("Talisman"); }
-                            Muted { text: Api.equip-detail.tier; }
-                            for k in 2: HorizontalLayout {
-                                spacing: Tok.tight;
-                                Text { text: @tr("Skill {}", k + 1); width: 60px; vertical-alignment: center; }
-                                Picker {
-                                    horizontal-stretch: 1;
-                                    model: Api.skill-names;
-                                    value: k == 0 ? Api.equip-detail.skill1 : Api.equip-detail.skill2;
-                                    picked(i) => { Api.set-equip("skill" + k, i); }
-                                }
-                                NumberBox {
-                                    width: 100px;
-                                    minimum: -10;
-                                    maximum: 20;
-                                    value: k == 0 ? Api.equip-detail.points1 : Api.equip-detail.points2;
-                                    label: @tr("Points of skill {}", k + 1);
-                                    edited(v) => { Api.set-equip("points" + k, v); }
-                                }
-                            }
-                            HorizontalLayout {
-                                spacing: Tok.tight;
-                                alignment: start;
-                                Text { text: @tr("Slots"); width: 60px; vertical-alignment: center; }
-                                NumberBox { width: 100px; minimum: 0; maximum: 3; value: Api.equip-detail.slots; label: @tr("Decoration slots"); edited(v) => { Api.set-equip("slots", v); } }
-                                Rectangle { width: 12px; }
-                                TextLink { y: (parent.height - self.height) / 2; text: @tr("Share as text…"); clicked => { Api.talisman-text-show(true); } }
                             }
                         }
                         // raw bytes recede into a collapsed section (K4)
@@ -352,7 +341,7 @@ export component EquipmentPage inherits Rectangle {
                         }
                         if Api.equip-advanced: VerticalLayout {
                             spacing: 6px;
-                            Muted { text: @tr("The 36 bytes of this box entry. Select to copy."); }
+                            if Api.equip-detail.id > 0: Muted { text: @tr("ID {}", Api.equip-detail.id); }
                             TextInput {
                                 text: Api.equip-detail.raw;
                                 read-only: true;
@@ -393,7 +382,6 @@ export component EquipmentPage inherits Rectangle {
                     font-size: Tok.section;
                     font-weight: 600;
                 }
-                Muted { text: Api.pick-mode == "transmog" ? @tr("The piece keeps its skills, slots and defense; only its look changes.") : @tr("New pieces start at level 1 with no decorations; edit them afterwards."); }
                 HorizontalLayout {
                     spacing: Tok.tight;
                     if Api.pick-mode != "transmog": Picker {

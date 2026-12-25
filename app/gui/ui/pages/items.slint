@@ -1,6 +1,6 @@
 import { LineEdit, ListView, Button, Palette } from "std-widgets.slint";
 import {
-    Api, Tabs, Tok, Fmt, Card, Asset, Muted, ItemSlot, PageHeader, TabBar, NumberBox, StagedBar, WasLine, PreviewPopup,
+    Api, Tabs, Tok, Fmt, Card, Asset, ItemSlot, PageHeader, TabBar, NumberBox, StagedBar, WasLine, PreviewPopup,
     MoreButton, ListRow, EmptyState, SearchField, KeyActivate, FocusRing, TextLink, Settle, ConfidenceTag, Confidence, Picker,
 } from "../common.slint";
 import { SlotList } from "../slots.slint";
@@ -49,7 +49,7 @@ component SlotCell inherits Rectangle {
 
 export component ItemsPage inherits Rectangle {
     // as many columns as the width gives, so counts stay near names (09.2)
-    property <int> cols: max(2, floor((root.width - 2 * Tok.margin - 6px) / 336px));
+    property <int> cols: max(2, floor((root.width - 2 * Tok.margin - 6px) / 330px));
     settle := Settle { key: root.cols; }
     // slot editor: slot, the item picked, its count, what the slot holds now
     property <int> edit-slot: -1;
@@ -115,7 +115,7 @@ export component ItemsPage inherits Rectangle {
         spacing: Tok.gap;
         PageHeader {
             title: @tr("Items");
-            subtitle: Api.item-store == 2 ? @tr("Item loadouts · confirmed in game except where marked") : @tr("{} / {} slots used · confirmed in game except where marked", Fmt.num(Api.item-used), Fmt.num(Api.item-total));
+            subtitle: Api.item-store == 2 ? @tr("{} of {} loadouts used", Api.item-used, Api.item-total) : @tr("{} of {} slots used", Fmt.num(Api.item-used), Fmt.num(Api.item-total));
             staged: Api.page-counts[2];
             // the first empty slot, like the Equipment page's Add
             if Api.item-store < 2: Button {
@@ -123,30 +123,22 @@ export component ItemsPage inherits Rectangle {
                 enabled: Api.item-free >= 0;
                 clicked => { root.open-at(Api.item-free, 0, 0, 99, "", "", self.absolute-position.x - root.absolute-position.x + self.width - root.pick-w, self.absolute-position.y - root.absolute-position.y + self.height + 4px); }
             }
-            if Api.item-store < 2: Button {
-                text: @tr("Sort & merge…");
-                clicked => { root.bulk("items:sort", self.absolute-position.y - root.absolute-position.y + self.height, self.absolute-position.x - root.absolute-position.x + self.width); }
-            }
-            if Api.item-store < 2: Button {
-                text: @tr("Max counts…");
-                clicked => { root.bulk("items:max", self.absolute-position.y - root.absolute-position.y + self.height, self.absolute-position.x - root.absolute-position.x + self.width); }
-            }
             // every item of the categories picked, in the box's empty slots (fill.slint)
             if Api.item-store == 0: Button {
                 text: @tr("Fill box…");
                 clicked => { Api.fill-show(); }
             }
-            // the most destructive action of the app sits behind More… (04), with the box's
+            // the changes to every slot at once, the most destructive last (04), and the box's
             // file export and import
             if Api.item-store < 2: MoreButton {
-                items: Api.item-store == 0 ? [@tr("Export box to CSV…"), @tr("Import box from CSV…"), @tr("Empty box…")] : [@tr("Empty pouch…")];
+                items: Api.item-store == 0 ? [@tr("Sort & merge…"), @tr("Max counts…"), @tr("Export box to CSV…"), @tr("Import box from CSV…"), @tr("Empty box…")] : [@tr("Sort & merge…"), @tr("Max counts…"), @tr("Empty pouch…")];
                 activated(i) => {
-                    if Api.item-store == 0 && i == 0 {
+                    if Api.item-store == 0 && i == 2 {
                         Api.item-export();
-                    } else if Api.item-store == 0 && i == 1 {
+                    } else if Api.item-store == 0 && i == 3 {
                         Api.item-import();
                     } else {
-                        root.bulk("items:empty", self.absolute-position.y - root.absolute-position.y + self.height, self.absolute-position.x - root.absolute-position.x + self.width);
+                        root.bulk(i == 0 ? "items:sort" : i == 1 ? "items:max" : "items:empty", self.absolute-position.y - root.absolute-position.y + self.height, self.absolute-position.x - root.absolute-position.x + self.width);
                     }
                 }
             }
@@ -173,7 +165,6 @@ export component ItemsPage inherits Rectangle {
                     }
                     ConfidenceTag { level: Confidence.derived; }
                 }
-                Muted { text: @tr("Definitive Edition: the stones taken on quests, as Manage Wystones picks them: the hunter's in the item box, the Prowler's in the Palico Board. A type goes in one slot of a pair."); }
                 // the hunter's pair, then the Prowler's (Palico Board > Manage Wystones)
                 for p in 2: HorizontalLayout {
                     spacing: Tok.gap;
@@ -273,7 +264,6 @@ export component ItemsPage inherits Rectangle {
                     Rectangle { horizontal-stretch: 1; }
                 }
                 if Api.loadout-was != "": WasLine { was: Api.loadout-was; key: "loadout:" + Api.loadout-sel; }
-                Muted { text: @tr("The 32 pouch positions the loadout fills, with the counts it takes from the box."); }
                 // two columns like the box grid, four when they fit (32 divides evenly)
                 lv := ListView {
                     property <int> cols: self.visible-width >= 4 * 330px ? 4 : 2;

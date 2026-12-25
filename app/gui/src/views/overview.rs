@@ -32,6 +32,7 @@ pub(super) fn overview(ui: &AppWindow, st: &State) {
         progress: if of == 0 { 0.0 } else { n as f32 / of as f32 },
         done: n >= of && of > 0,
         bar: n < of,
+        max: false,
         page: page.into(),
         tab,
     };
@@ -52,14 +53,15 @@ pub(super) fn overview(ui: &AppWindow, st: &State) {
         StatCard {
             title: tr("Hunter Rank").into(),
             value: num(chs.hr).into(),
-            sub: if chs.hr >= 999 { trf("Max · {} HR points", &[&num(chs.hr_points)]) } else { trf("{} HR points", &[&num(chs.hr_points)]) }.into(),
+            sub: trf("{} HR points", &[&num(chs.hr_points)]).into(),
+            max: chs.hr >= 999,
             page: "character".into(),
             ..Default::default()
         },
         StatCard {
             title: tr("Zenny").into(),
             value: num(chs.funds).into(),
-            sub: if chs.funds >= character::MAX_FUNDS { tr("Max") } else { "" }.into(),
+            max: chs.funds >= character::MAX_FUNDS,
             page: "character".into(),
             ..Default::default()
         },
@@ -94,7 +96,7 @@ pub(super) fn overview(ui: &AppWindow, st: &State) {
             op,
         };
         match staged {
-            Some(o) => cards.push(goal(1, tr("Its changes are in Review. Nothing is written until you press Write.").into(), String::new(), o.id)),
+            Some(o) => cards.push(goal(1, tr("Its changes are in Review.").into(), String::new(), o.id)),
             None if p.blocked => cards.push(goal(3, p.summary.clone(), p.count.clone(), 0)),
             None if p.empty => done_goals.push(goal(2, p.summary.clone(), String::new(), 0)),
             None => cards.push(goal(0, p.summary.clone(), p.count.clone(), 0)),
@@ -127,17 +129,10 @@ pub(super) fn wire_overview(ui: &AppWindow, st: &Shared) {
                     trf("Nothing to change. {}", &[&p.summary]).into()
                 } else if goals::GOALS.iter().any(|g| g.id == id) {
                     let n = p.lines.len() as i64;
-                    trn("{n} value changes. Nothing is written until you press Write.", "{n} values change. Nothing is written until you press Write.", n, &[])
-                        .into()
+                    trn("{n} value changes.", "{n} values change.", n, &[]).into()
                 } else {
                     let n = p.lines.len() as i64;
-                    trn(
-                        "{} {n} value changes. Nothing is written until you press Write.",
-                        "{} {n} values change. Nothing is written until you press Write.",
-                        n,
-                        &[&p.summary],
-                    )
-                    .into()
+                    trn("{} {n} value changes.", "{} {n} values change.", n, &[&p.summary]).into()
                 },
                 confidence: conf(p.conf.unwrap_or(Conf::Confirmed)),
                 lines: model(lines),

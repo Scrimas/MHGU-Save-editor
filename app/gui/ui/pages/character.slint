@@ -1,14 +1,14 @@
 import { LineEdit, ScrollView, Palette } from "std-widgets.slint";
-import { Api, Tok, Card, Muted, ConfidenceTag, Confidence, SectionTitle, PageHeader, NumberBox, StagedBar, WasLine, ColHead, Hairline, TextLink, Pair, Picker } from "../common.slint";
+import { Api, Tok, Card, ConfidenceTag, Confidence, SectionTitle, InfoTip, PageHeader, NumberBox, StagedBar, WasLine, ColHead, Hairline, Pair, Picker } from "../common.slint";
 import { ArtsEditor, PigmentEditor } from "sets.slint";
 import { ColourField } from "../colour.slint";
 
-// Label, control, then "was … Undo" when staged (or the hint). Only the exceptions carry
-// a confidence tag (06); the page header states the rule.
+// Label with its note under an ⓘ, control, then "was … Undo" when staged. Only the
+// exceptions carry a confidence tag (06).
 component Field inherits Rectangle {
     in property <string> label;
     in property <Confidence> level: Confidence.confirmed;
-    in property <string> hint;
+    in property <string> info;
     in property <string> was;
     in property <string> key;
     // why the game cannot produce the value, shown in red
@@ -18,10 +18,11 @@ component Field inherits Rectangle {
         spacing: 6px;
         alignment: start;
         HorizontalLayout {
-            spacing: Tok.tight;
+            spacing: 6px;
             alignment: start;
             height: 20px;
             Text { text: root.label; vertical-alignment: center; color: root.flash ? Tok.accent-text : Palette.foreground; }
+            if root.info != "": InfoTip { y: 2px; text: root.info; }
             if root.level != Confidence.confirmed: ConfidenceTag { level: root.level; }
         }
         HorizontalLayout {
@@ -30,19 +31,39 @@ component Field inherits Rectangle {
             @children
         }
         if root.was != "": WasLine { was: root.was; key: root.key; }
-        if root.hint != "" && root.was == "": Muted { text: root.hint; }
         if root.warning != "": Text { text: @tr("The game cannot make this: {}.", root.warning); color: Tok.bad; font-size: Tok.small; wrap: word-wrap; }
     }
     if root.was != "": StagedBar { x: -10px; y: 26px; height: 32px; }
 }
 
 // A card of a pair that sits side by side on a wide window (placed by a Pair), its content
-// at the top when the other card of the row is taller.
+// at the top when the other card of the row is taller. Fields are `f` wide: four equal
+// columns, two when the card is narrow.
 component PairCard inherits Card {
+    in property <string> title;
+    in property <string> info;
+    property <length> inner: root.width - 42px;
+    property <int> cols: root.inner >= 640px ? 4 : 2;
+    out property <length> f: floor((root.inner - (root.cols - 1) * 20px) / root.cols / 1px) * 1px;
     VerticalLayout {
         alignment: start;
+        padding: 21px;
+        padding-top: 17px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: Tok.tight;
+            alignment: start;
+            SectionTitle { text: root.title; height: 22px; vertical-alignment: center; }
+            if root.info != "": InfoTip { y: 3px; text: root.info; }
+        }
         @children
     }
+}
+
+// The fields of a card, in its columns.
+component Fields inherits FlexboxLayout {
+    spacing-horizontal: 20px;
+    spacing-vertical: 16px;
 }
 
 // A table cell of Village points: field, then "was … Undo" beside it.
@@ -97,29 +118,23 @@ export component CharacterPage inherits Rectangle {
     changed cur-name => { name-edit.text = self.cur-name; }
     property <string> cur-greeting: Api.card.greeting;
     changed cur-greeting => { greeting-edit.text = self.cur-greeting; }
-    // the width inside the page margins, less the scroll bar
-    property <length> cw: root.width - 2 * Tok.margin - 12px;
+    // the width inside the page margins
+    property <length> cw: root.width - 2 * Tok.margin;
     ScrollView {
         VerticalLayout {
             padding: Tok.margin;
             padding-top: 16px;
             spacing: Tok.gap;
             alignment: start;
-            PageHeader {
-                title: @tr("Character");
-                subtitle: @tr("Confirmed in game except where marked");
-                staged: Api.page-counts[1];
-            }
-            // cards in pairs, side by side when both fit at their minimum width
+            PageHeader { title: @tr("Character"); staged: Api.page-counts[1]; }
+            // cards in pairs, side by side when their fields keep four columns each
             Rectangle {
-              min-width: pair1.min-w;
               height: pair1.h;
-              // Progress beside the Hunter card only as wide as its own content
               pair1 := Pair {
                 w: root.cw;
-                a-min: hunter.min-width;
-                b-min: progress.min-width;
-                b-share: 0;
+                a-min: 700px;
+                b-min: 700px;
+                b-share: 0.5;
                 a-h: hunter.preferred-height;
                 b-h: progress.preferred-height;
               }
@@ -128,76 +143,61 @@ export component CharacterPage inherits Rectangle {
                 y: 0;
                 width: pair1.a-w;
                 height: pair1.a-height;
-                VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 14px;
-                    SectionTitle { text: @tr("Hunter"); }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 360px;
-                            label: @tr("Name");
-                            hint: @tr("Written to the save, the player record and the Guild Card.");
-                            was: Api.character.was-name;
-                            key: "name";
-                            // staged when the field loses focus or on Enter (05)
-                            name-edit := LineEdit {
-                                text: Api.character.name;
-                                accessible-label: @tr("Hunter name");
-                                accepted(t) => { Api.set-name(t); }
-                                changed has-focus => {
-                                    if !self.has-focus && self.text != Api.character.name {
-                                        Api.set-name(self.text);
-                                    }
+                title: @tr("Hunter");
+                Fields {
+                    Field {
+                        width: hunter.f;
+                        label: @tr("Name");
+                        was: Api.character.was-name;
+                        key: "name";
+                        // staged when the field loses focus or on Enter (05)
+                        name-edit := LineEdit {
+                            text: Api.character.name;
+                            accessible-label: @tr("Hunter name");
+                            accepted(t) => { Api.set-name(t); }
+                            changed has-focus => {
+                                if !self.has-focus && self.text != Api.character.name {
+                                    Api.set-name(self.text);
                                 }
                             }
                         }
-                        // HR and HR points are both editable; HR follows the points (H2.5)
-                        Field {
-                            width: 170px;
-                            label: @tr("Hunter Rank");
-                            hint: @tr("Follows HR points");
-                            was: Api.character.was-hr;
-                            key: "hr";
-                            NumberBox { value: Api.character.hr; minimum: 1; maximum: 999; label: @tr("Hunter Rank"); edited(v) => { Api.set-character("hr", v); } }
-                        }
-                        Field {
-                            width: 220px;
-                            label: @tr("HR points");
-                            was: Api.character.was-hr-points;
-                            key: "hr-points";
-                            NumberBox { value: Api.character.hr-points; maximum: 9999999; label: @tr("HR points"); edited(v) => { Api.set-character("hr-points", v); } }
-                        }
                     }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 220px;
-                            label: @tr("Zenny");
-                            was: Api.character.was-funds;
-                            key: "funds";
-                            NumberBox { value: Api.character.funds; maximum: 9999999; label: @tr("Zenny"); edited(v) => { Api.set-character("funds", v); } }
-                        }
-                        Field {
-                            width: 220px;
-                            label: @tr("Wycademy points");
-                            was: Api.character.was-wycademy;
-                            key: "wycademy";
-                            NumberBox { value: Api.character.wycademy; maximum: 9999999; label: @tr("Wycademy points"); edited(v) => { Api.set-character("wycademy", v); } }
-                        }
-                        Field {
-                            width: 300px;
-                            label: @tr("Play time");
-                            was: Api.character.was-playtime;
-                            key: "playtime";
-                            NumberBox { width: 110px; value: Api.character.playtime-h; maximum: 9999; label: @tr("Hours played"); edited(v) => { Api.set-character("play-h", v); } }
-                            Text { text: "h"; vertical-alignment: center; }
-                            NumberBox { width: 100px; value: Api.character.playtime-m; maximum: 59; label: @tr("Minutes played"); edited(v) => { Api.set-character("play-m", v); } }
-                            Text { text: "min"; vertical-alignment: center; }
-                        }
+                    // HR and HR points are both editable; HR follows the points (H2.5)
+                    Field {
+                        width: hunter.f;
+                        label: @tr("Hunter Rank");
+                        was: Api.character.was-hr;
+                        key: "hr";
+                        NumberBox { value: Api.character.hr; minimum: 1; maximum: 999; label: @tr("Hunter Rank"); edited(v) => { Api.set-character("hr", v); } }
+                    }
+                    Field {
+                        width: hunter.f;
+                        label: @tr("HR points");
+                        was: Api.character.was-hr-points;
+                        key: "hr-points";
+                        NumberBox { value: Api.character.hr-points; maximum: 9999999; label: @tr("HR points"); edited(v) => { Api.set-character("hr-points", v); } }
+                    }
+                    Field {
+                        width: hunter.f;
+                        label: @tr("Play time");
+                        was: Api.character.was-playtime;
+                        key: "playtime";
+                        NumberBox { width: (hunter.f - 6px) / 2; spin: false; suffix: " h"; value: Api.character.playtime-h; maximum: 9999; label: @tr("Hours played"); edited(v) => { Api.set-character("play-h", v); } }
+                        NumberBox { width: (hunter.f - 6px) / 2; spin: false; suffix: " min"; value: Api.character.playtime-m; maximum: 59; label: @tr("Minutes played"); edited(v) => { Api.set-character("play-m", v); } }
+                    }
+                    Field {
+                        width: hunter.f;
+                        label: @tr("Zenny");
+                        was: Api.character.was-funds;
+                        key: "funds";
+                        NumberBox { value: Api.character.funds; maximum: 9999999; label: @tr("Zenny"); edited(v) => { Api.set-character("funds", v); } }
+                    }
+                    Field {
+                        width: hunter.f;
+                        label: @tr("Wycademy points");
+                        was: Api.character.was-wycademy;
+                        key: "wycademy";
+                        NumberBox { value: Api.character.wycademy; maximum: 9999999; label: @tr("Wycademy points"); edited(v) => { Api.set-character("wycademy", v); } }
                     }
                 }
               }
@@ -206,83 +206,59 @@ export component CharacterPage inherits Rectangle {
                 y: pair1.b-y;
                 width: pair1.b-w;
                 height: pair1.b-height;
-                VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 14px;
-                    SectionTitle { text: @tr("Progress"); }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 140px;
-                            label: @tr("Village ★");
-                            was: Api.character.was-village-star;
-                            key: "village-star";
-                            NumberBox { value: Api.character.village-star; minimum: 1; maximum: 10; label: @tr("Village star level"); edited(v) => { Api.set-character("village-star", v); } }
-                        }
-                        Field {
-                            width: 140px;
-                            label: @tr("Hub ★");
-                            was: Api.character.was-hub-star;
-                            key: "hub-star";
-                            NumberBox { value: Api.character.hub-star; maximum: 13; label: @tr("Hub star level"); edited(v) => { Api.set-character("hub-star", v); } }
-                        }
+                title: @tr("Progress");
+                Fields {
+                    Field {
+                        width: progress.f;
+                        label: @tr("Village ★");
+                        was: Api.character.was-village-star;
+                        key: "village-star";
+                        NumberBox { value: Api.character.village-star; minimum: 1; maximum: 10; label: @tr("Village star level"); edited(v) => { Api.set-character("village-star", v); } }
                     }
-                    Muted { text: @tr("The game raises star levels when every urgent quest of a level is cleared."); }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 170px;
-                            label: @tr("Quest counter");
-                            was: Api.character.was-quest-counter;
-                            key: "quest-counter";
-                            NumberBox { value: Api.character.quest-counter; maximum: 9999999; label: @tr("Quest counter"); edited(v) => { Api.set-character("quest-counter", v); } }
-                        }
-                        Field {
-                            width: 170px;
-                            label: @tr("Courier points");
-                            was: Api.character.was-courier-points;
-                            key: "courier-points";
-                            NumberBox { value: Api.character.courier-points; maximum: 10000; label: @tr("Courier points"); edited(v) => { Api.set-character("courier-points", v); } }
-                        }
+                    Field {
+                        width: progress.f;
+                        label: @tr("Hub ★");
+                        was: Api.character.was-hub-star;
+                        key: "hub-star";
+                        NumberBox { value: Api.character.hub-star; maximum: 13; label: @tr("Hub star level"); edited(v) => { Api.set-character("hub-star", v); } }
                     }
-                    Muted {
-                        text: @tr("Quests completed as the Courier counts them, not shown in game; past 210 the count stays between 210 and 419. Each 1,000 Courier points become 10 Special Permits for a deviant, up to 10,000 points.");
-                        wrap: word-wrap;
+                    Field {
+                        width: progress.f;
+                        label: @tr("Quest counter");
+                        was: Api.character.was-quest-counter;
+                        key: "quest-counter";
+                        NumberBox { value: Api.character.quest-counter; maximum: 9999999; label: @tr("Quest counter"); edited(v) => { Api.set-character("quest-counter", v); } }
                     }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 240px;
-                            label: @tr("Start in");
-                            hint: @tr("Where the next load starts");
-                            was: Api.character.was-start-village;
-                            key: "start-village";
-                            Picker { width: 240px; model: Api.character.start-places; value: Api.character.start-village; picked(i) => { Api.set-character("start-village", i); } }
-                        }
-                        Field {
-                            width: 240px;
-                            label: @tr("Housekeeper");
-                            hint: @tr("Room Service, Change Housekeeper");
-                            was: Api.character.was-housekeeper;
-                            key: "housekeeper";
-                            Picker { width: 240px; model: Api.character.housekeepers; value: Api.character.housekeeper; picked(i) => { Api.set-character("housekeeper", i); } }
-                        }
+                    Field {
+                        width: progress.f;
+                        label: @tr("Courier points");
+                        was: Api.character.was-courier-points;
+                        key: "courier-points";
+                        NumberBox { value: Api.character.courier-points; maximum: 10000; label: @tr("Courier points"); edited(v) => { Api.set-character("courier-points", v); } }
+                    }
+                    Field {
+                        width: progress.f;
+                        label: @tr("Next load starts in");
+                        was: Api.character.was-start-village;
+                        key: "start-village";
+                        Picker { model: Api.character.start-places; value: Api.character.start-village; picked(i) => { Api.set-character("start-village", i); } }
+                    }
+                    Field {
+                        width: progress.f;
+                        label: @tr("Housekeeper");
+                        was: Api.character.was-housekeeper;
+                        key: "housekeeper";
+                        Picker { model: Api.character.housekeepers; value: Api.character.housekeeper; picked(i) => { Api.set-character("housekeeper", i); } }
                     }
                 }
               }
             }
             Rectangle {
-              min-width: pair2.min-w;
               height: pair2.h;
-              // beside each other they share the spare width
               pair2 := Pair {
                 w: root.cw;
-                a-min: appearance.min-width;
-                b-min: guild-card.min-width;
+                a-min: 700px;
+                b-min: 700px;
                 b-share: 0.5;
                 a-h: appearance.preferred-height;
                 b-h: guild-card.preferred-height;
@@ -292,72 +268,61 @@ export component CharacterPage inherits Rectangle {
                 y: 0;
                 width: pair2.a-w;
                 height: pair2.a-height;
-                VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 14px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Appearance"); vertical-alignment: center; }
-                        Text { text: @tr("As character creation sets it, numbered as the game shows it.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; wrap: word-wrap; }
-                    }
+                title: @tr("Appearance");
+                Fields {
                     Field {
+                        width: appearance.f;
                         label: @tr("Body");
-                        hint: @tr("Some armour is made for one body type only: check what you wear after changing it.");
+                        info: @tr("Some armour is made for one body type only: check what you wear after changing it.");
                         warning: Api.appearance.warn-gender;
                         was: Api.appearance.was-gender;
                         key: "gender";
-                        Picker { width: 200px; model: [@tr("Type 1 (male)"), @tr("Type 2 (female)")]; value: Api.appearance.gender; picked(i) => { Api.set-look("gender", i); } }
+                        Picker { model: [@tr("Type 1 (male)"), @tr("Type 2 (female)")]; value: Api.appearance.gender; picked(i) => { Api.set-look("gender", i); } }
                     }
+                    // one staged value for the whole look, shown under its first field
                     Field {
-                        label: @tr("Face, hairstyle, voice");
+                        width: appearance.f;
+                        label: @tr("Face");
                         warning: Api.appearance.warn-appearance;
                         was: Api.appearance.was-appearance;
                         key: "appearance";
-                        HorizontalLayout {
-                            spacing: 10px;
-                            alignment: start;
-                            Text { text: @tr("Face"); vertical-alignment: center; color: Tok.muted; }
-                            Picker { width: 120px; model: Api.look-faces; value: Api.appearance.face; picked(i) => { Api.set-look("face", i); } }
-                            Rectangle { width: 14px; }
-                            Text { text: @tr("Hairstyle"); vertical-alignment: center; color: Tok.muted; }
-                            Picker { width: 120px; model: Api.look-hairstyles; value: Api.appearance.hair; picked(i) => { Api.set-look("hair", i); } }
-                            Rectangle { width: 14px; }
-                            Text { text: @tr("Voice"); vertical-alignment: center; color: Tok.muted; }
-                            Picker { width: 120px; model: Api.look-voices; value: Api.appearance.voice - 1; picked(i) => { Api.set-look("voice", i + 1); } }
-                        }
+                        Picker { model: Api.look-faces; value: Api.appearance.face; picked(i) => { Api.set-look("face", i); } }
                     }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            width: 170px;
-                            label: @tr("Eye colour");
-                            Picker { width: 120px; model: Api.look-eye-colours; value: Api.appearance.eyes; picked(i) => { Api.set-look("eyes", i); } }
-                        }
-                        Field {
-                            width: 170px;
-                            label: @tr("Features");
-                            Picker { width: 120px; model: Api.look-features; value: Api.appearance.features; picked(i) => { Api.set-look("features", i); } }
-                        }
-                        Field {
-                            width: 170px;
-                            label: @tr("Clothing");
-                            Picker { width: 120px; model: Api.look-clothing; value: Api.appearance.clothing; picked(i) => { Api.set-look("clothing", i); } }
-                        }
+                    Field {
+                        width: appearance.f;
+                        label: @tr("Hairstyle");
+                        Picker { model: Api.look-hairstyles; value: Api.appearance.hair; picked(i) => { Api.set-look("hair", i); } }
                     }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        for c in Api.appearance.colours: Field {
-                            width: 190px;
+                    Field {
+                        width: appearance.f;
+                        label: @tr("Voice");
+                        Picker { model: Api.look-voices; value: Api.appearance.voice - 1; picked(i) => { Api.set-look("voice", i + 1); } }
+                    }
+                    Field {
+                        width: appearance.f;
+                        label: @tr("Eye colour");
+                        Picker { model: Api.look-eye-colours; value: Api.appearance.eyes; picked(i) => { Api.set-look("eyes", i); } }
+                    }
+                    Field {
+                        width: appearance.f;
+                        label: @tr("Features");
+                        Picker { model: Api.look-features; value: Api.appearance.features; picked(i) => { Api.set-look("features", i); } }
+                    }
+                    Field {
+                        width: appearance.f;
+                        label: @tr("Clothing");
+                        Picker { model: Api.look-clothing; value: Api.appearance.clothing; picked(i) => { Api.set-look("clothing", i); } }
+                    }
+                    // the colours on a row of their own
+                    Rectangle { width: appearance.f; }
+                    for c in Api.appearance.colours: Field {
+                        width: appearance.f;
+                        label: c.label;
+                        ColourField {
+                            width: appearance.f;
+                            colour: c.colour;
                             label: c.label;
-                            ColourField {
-                                colour: c.colour;
-                                label: c.label;
-                                picked(t) => { Api.set-look-colour(c.key, t); }
-                            }
+                            picked(t) => { Api.set-look-colour(c.key, t); }
                         }
                     }
                 }
@@ -367,28 +332,29 @@ export component CharacterPage inherits Rectangle {
                 y: pair2.b-y;
                 width: pair2.b-w;
                 height: pair2.b-height;
-                VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 14px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Guild Card"); vertical-alignment: center; }
-                        Text { text: @tr("As the card editor in game sets them. Locked entries can be picked too: the card then says so.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; wrap: word-wrap; }
-                    }
+                title: @tr("Guild Card");
+                Fields {
                     Field {
+                        width: guild-card.f;
                         label: @tr("Title");
-                        hint: Api.card.title;
                         warning: Api.card.warn-title;
                         was: Api.card.was-title;
                         key: "card-title";
-                        Picker { width: 220px; model: Api.gc-words; value: Api.card.word1; picked(i) => { Api.set-card("word1", i); } }
-                        Picker { width: 160px; model: Api.gc-links; value: Api.card.link; picked(i) => { Api.set-card("link", i); } }
-                        Picker { width: 220px; model: Api.gc-words; value: Api.card.word2; picked(i) => { Api.set-card("word2", i); } }
+                        Picker { model: Api.gc-words; value: Api.card.word1; picked(i) => { Api.set-card("word1", i); } }
                     }
                     Field {
-                        width: 420px;
+                        width: guild-card.f;
+                        label: @tr("Link");
+                        Picker { model: Api.gc-links; value: Api.card.link; picked(i) => { Api.set-card("link", i); } }
+                    }
+                    Field {
+                        width: guild-card.f;
+                        label: @tr("Second word");
+                        Picker { model: Api.gc-words; value: Api.card.word2; picked(i) => { Api.set-card("word2", i); } }
+                    }
+                    Rectangle { width: guild-card.f; }
+                    Field {
+                        width: 2 * guild-card.f + 20px;
                         label: @tr("Greeting");
                         was: Api.card.was-greeting;
                         key: "card-greeting";
@@ -404,23 +370,21 @@ export component CharacterPage inherits Rectangle {
                             }
                         }
                     }
-                    HorizontalLayout {
-                        spacing: 24px;
-                        alignment: start;
-                        Field {
-                            label: @tr("Scene");
-                            warning: Api.card.warn-scene;
-                            was: Api.card.was-scene;
-                            key: "card-scene";
-                            Picker { width: 260px; model: Api.gc-scenes; value: Api.card.scene; picked(i) => { Api.set-card("scene", i); } }
-                        }
-                        Field {
-                            label: @tr("Pose");
-                            warning: Api.card.warn-pose;
-                            was: Api.card.was-pose;
-                            key: "card-pose";
-                            Picker { width: 220px; model: Api.gc-poses; value: Api.card.pose; picked(i) => { Api.set-card("pose", i); } }
-                        }
+                    Field {
+                        width: guild-card.f;
+                        label: @tr("Scene");
+                        warning: Api.card.warn-scene;
+                        was: Api.card.was-scene;
+                        key: "card-scene";
+                        Picker { model: Api.gc-scenes; value: Api.card.scene; picked(i) => { Api.set-card("scene", i); } }
+                    }
+                    Field {
+                        width: guild-card.f;
+                        label: @tr("Pose");
+                        warning: Api.card.warn-pose;
+                        was: Api.card.was-pose;
+                        key: "card-pose";
+                        Picker { model: Api.gc-poses; value: Api.card.pose; picked(i) => { Api.set-card("pose", i); } }
                     }
                 }
               }
@@ -441,16 +405,9 @@ export component CharacterPage inherits Rectangle {
                 y: 0;
                 width: pair4.a-w;
                 height: pair4.a-height;
+                title: @tr("Style and Hunter Arts");
                 VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 10px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Style and Hunter Arts"); vertical-alignment: center; }
-                    }
-                    Muted { text: @tr("What you have on now. Loading a My Set in game replaces them with the set's."); wrap: word-wrap; }
+                    spacing: 8px;
                     ArtsEditor { info: Api.char-arts; where: -1; key: "arts"; }
                 }
               }
@@ -459,16 +416,9 @@ export component CharacterPage inherits Rectangle {
                 y: pair4.b-y;
                 width: pair4.b-w;
                 height: pair4.b-height;
+                title: @tr("Armor pigment");
                 VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
-                    spacing: 10px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Armor pigment"); vertical-alignment: center; }
-                    }
-                    Muted { text: @tr("The colours of the armor you have on now. Each My Set keeps its own (Equipment, My Sets)."); wrap: word-wrap; }
+                    spacing: 8px;
                     PigmentEditor { rows: Api.char-pigment; where: -1; was: Api.was-pigment; key: "pigment"; }
                 }
               }
@@ -489,16 +439,10 @@ export component CharacterPage inherits Rectangle {
                 y: 0;
                 width: pair3.a-w;
                 height: pair3.a-height;
+                title: @tr("Village points");
+                info: @tr("The game adds Low rank and G rank and caps the sum at 20,000.");
                 VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
                     spacing: 8px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Village points"); vertical-alignment: center; }
-                        Text { text: @tr("The game adds Low rank and G rank and caps the sum at 20,000.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; }
-                    }
                     // the eight values as a 4 × 2 table (H2.2, B5)
                     HorizontalLayout {
                         height: 28px;
@@ -523,16 +467,9 @@ export component CharacterPage inherits Rectangle {
                 y: pair3.b-y;
                 width: pair3.b-w;
                 height: pair3.b-height;
+                title: @tr("Hunting styles");
                 VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
                     spacing: 8px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Hunting styles"); vertical-alignment: center; }
-                        Text { text: @tr("Quests done with each style. Your Palico's lines name the most and least used.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; wrap: word-wrap; }
-                    }
                     for name[k] in [@tr("Guild Style"), @tr("Striker Style"), @tr("Aerial Style"), @tr("Adept Style"), @tr("Alchemy Style"), @tr("Valor Style")]: VerticalLayout {
                         Hairline { }
                         HorizontalLayout {
@@ -548,17 +485,10 @@ export component CharacterPage inherits Rectangle {
                 }
               }
             }
-            Card {
+            PairCard {
+                title: @tr("Weapon usage");
                 VerticalLayout {
-                    padding: Tok.pad;
-                    padding-left: 22px;
                     spacing: 8px;
-                    HorizontalLayout {
-                        spacing: Tok.gap;
-                        alignment: start;
-                        SectionTitle { text: @tr("Weapon usage"); vertical-alignment: center; }
-                        Text { text: @tr("Quests completed with each weapon, as the Guild Card counts them. The largest total is the main weapon.");color: Tok.muted; font-size: Tok.small; vertical-alignment: center; wrap: word-wrap; }
-                    }
                     HorizontalLayout {
                         height: 28px;
                         alignment: start;

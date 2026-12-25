@@ -4,18 +4,27 @@ import {
     EmptyState, PreviewPopup, MoreButton, CheckRow, SearchField, Settle, ConfidenceTag, Confidence,
 } from "../common.slint";
 
-// A deviant's permit point count with "was … Undo" under it.
-component PointsCell inherits VerticalLayout {
+// A deviant's number at the right of its column, "was … Undo" under it.
+component DeviantCell inherits VerticalLayout {
     in property <int> value;
+    in property <int> maximum;
+    // "/ 16" after the number
+    in property <string> total;
     in property <string> was;
     in property <string> key;
     in property <string> label;
     callback edited(int);
     width: 150px;
     alignment: center;
-    spacing: 2px;
-    NumberBox { width: 100px; minimum: 0; maximum: 9999; value: root.value; label: root.label; edited(v) => { root.edited(v); } }
-    if root.was != "": WasLine { was: root.was; key: root.key; }
+    HorizontalLayout {
+        alignment: end;
+        NumberBox { width: 76px; flat: true; spin: false; align: right; maximum: root.maximum; value: root.value; label: root.label; edited(v) => { root.edited(v); } }
+        if root.total != "": Text { text: root.total; color: Tok.muted; vertical-alignment: center; }
+    }
+    if root.was != "": HorizontalLayout {
+        alignment: end;
+        WasLine { was: root.was; key: root.key; }
+    }
 }
 
 // Checkbox, icon, name: the order of the in-game lists (H5.4); long names elide (H5.2).
@@ -75,11 +84,11 @@ export component CollectionsPage inherits Rectangle {
             }
         }
         // the count in each tab (H5.1)
-        TabBar { tabs: Api.collection-tabs; current: Api.collection-tab; select(i) => { Tabs.select("collections", i); } }
+        TabBar { tabs: Api.collection-tabs; counts: Api.collection-counts; current: Api.collection-tab; select(i) => { Tabs.select("collections", i); } }
         HorizontalLayout {
             spacing: Tok.tight;
             SearchField {
-                placeholder-text: @tr("Search");
+                placeholder-text: [@tr("Search Hunter Arts"), @tr("Search dishes"), @tr("Search ingredients"), @tr("Search awards"), @tr("Search deviants")][Api.collection-tab];
                 text <=> Api.check-search;
                 edited => { Api.filter-checks(); }
             }
@@ -192,14 +201,13 @@ export component CollectionsPage inherits Rectangle {
                             spacing: 12px;
                             Rectangle { width: Api.assets-ok ? 40px : 0px; }
                             ColHead { text: @tr("Deviant"); horizontal-stretch: 1; }
-                            ColHead { text: @tr("Special Permits"); width: 150px; }
-                            HorizontalLayout {
-                                width: 312px;
-                                spacing: Tok.tight;
-                                alignment: start;
-                                ColHead { text: @tr("Permit points · at the Courier"); }
+                            // over the numbers, whose boxes keep 10 px at their right
+                            for h in [@tr("Special Permits"), @tr("Permit points"), @tr("At the Courier")]: HorizontalLayout {
+                                width: 150px;
+                                padding-right: 10px;
+                                ColHead { text: h; horizontal-stretch: 1; horizontal-alignment: right; }
                             }
-                            ColHead { text: @tr("Levels cleared"); width: 260px; }
+                            ColHead { text: @tr("Levels cleared"); width: 150px; horizontal-alignment: right; }
                         }
                         Hairline { y: parent.height - 1px; width: parent.width; }
                     }
@@ -214,7 +222,7 @@ export component CollectionsPage inherits Rectangle {
                                 spacing: 12px;
                                 Rectangle {
                                     width: Api.assets-ok ? 40px : 0px;
-                                    Asset { y: 10px; width: 40px; height: 40px; source: d.icon; available: d.has-icon; }
+                                    Asset { y: (parent.height - self.height) / 2; width: 40px; height: 40px; source: d.icon; available: d.has-icon; }
                                 }
                                 VerticalLayout {
                                     alignment: center;
@@ -222,38 +230,38 @@ export component CollectionsPage inherits Rectangle {
                                     Text { text: d.name; overflow: elide; }
                                     if d.gate != "": Text { text: d.gate; color: Tok.warn; font-size: Tok.small; wrap: word-wrap; }
                                 }
-                                VerticalLayout {
-                                    width: 150px;
-                                    alignment: center;
-                                    spacing: 2px;
-                                    NumberBox { width: 100px; minimum: 0; maximum: 99; value: d.permits; label: @tr("Special Permits of {}", d.name); edited(v) => { Api.set-deviant(d.index, "permits", v); } }
-                                    if d.was-permits != "": WasLine { was: d.was-permits; key: "permits:" + d.index; }
+                                DeviantCell {
+                                    value: d.permits;
+                                    maximum: 99;
+                                    was: d.was-permits;
+                                    key: "permits:" + d.index;
+                                    label: @tr("Special Permits of {}", d.name);
+                                    edited(v) => { Api.set-deviant(d.index, "permits", v); }
                                 }
-                                PointsCell {
+                                DeviantCell {
                                     value: d.points;
+                                    maximum: 9999;
                                     was: d.was-points;
                                     key: "permit-points:" + d.index;
                                     label: @tr("Special Permit points of {}", d.name);
                                     edited(v) => { Api.set-deviant(d.index, "points", v); }
                                 }
-                                PointsCell {
+                                DeviantCell {
                                     value: d.waiting;
+                                    maximum: 9999;
                                     was: d.was-waiting;
                                     key: "permit-wait:" + d.index;
                                     label: @tr("Points of {} waiting at the Courier", d.name);
                                     edited(v) => { Api.set-deviant(d.index, "waiting", v); }
                                 }
-                                VerticalLayout {
-                                    width: 260px;
-                                    alignment: center;
-                                    spacing: 2px;
-                                    HorizontalLayout {
-                                        spacing: 8px;
-                                        alignment: start;
-                                        NumberBox { width: 100px; minimum: 0; maximum: d.total; value: d.levels; label: @tr("Levels cleared of {}", d.name); edited(v) => { Api.set-deviant(d.index, "levels", v); } }
-                                        Text { text: "/ " + d.total; color: Tok.muted; vertical-alignment: center; }
-                                    }
-                                    if d.was-levels != "": WasLine { was: d.was-levels; key: "levels:" + d.index; }
+                                DeviantCell {
+                                    value: d.levels;
+                                    maximum: d.total;
+                                    total: "/ " + d.total;
+                                    was: d.was-levels;
+                                    key: "levels:" + d.index;
+                                    label: @tr("Levels cleared of {}", d.name);
+                                    edited(v) => { Api.set-deviant(d.index, "levels", v); }
                                 }
                             }
                             Hairline { y: parent.height - 1px; width: parent.width; }

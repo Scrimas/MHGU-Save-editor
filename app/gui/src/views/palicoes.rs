@@ -222,14 +222,8 @@ fn look_rows(p: &palico::Palico) -> Vec<LookRow> {
 /// The note above a tab's content.
 fn palico_note(tab: i32) -> &'static str {
     match tab {
-        1 => tr("The Palicoes the game offers for hire: an edited one joins as edited when hired. The game draws a new list from time to time."),
-        2 => tr(
-            "A Prowler fights with its Palico's support moves and skills (My Palicoes). Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check. The Dojo and the teams are read-only.",
-        ),
-        3 => tr(
-            "Palicoes received by StreetPass wait in the inbox until hired or let go; the one to send goes out with the Guild Card. MHGU on Switch has no StreetPass: only a save carried over from the 3DS holds such Palicoes, so removing one can't be checked in game and stays Derived.",
-        ),
-        4 => tr("What the Palico Scout looks for when scouting a Palico: by ability (forte, target) or by looks. The colours asked for are left as they are."),
+        1 => tr("The game draws a new list from time to time."),
+        2 => tr("Award 53 comes with 50 Dojo sessions. The game gives title words from 10, 30, 50 and 80 hires at its next check."),
         _ => "",
     }
 }

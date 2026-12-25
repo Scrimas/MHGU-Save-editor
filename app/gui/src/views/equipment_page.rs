@@ -107,9 +107,9 @@ pub(super) fn equipment_page(ui: &AppWindow, st: &State) {
     let (rows, used) = box_rows(st, owner, &f, &q);
     api.set_equip_summary(
         if owner == Owner::Hunter {
-            trf("Hunter box: {} / {} slots used · confirmed in game except where marked", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
+            trf("{} of {} slots used in the hunter box", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
         } else {
-            trf("Palico box: {} / {} slots used · confirmed in game", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
+            trf("{} of {} slots used in the Palico box", &[&num(used as i64), &num(owner.len(st.save()) as i64)])
         }
         .into(),
     );
@@ -150,7 +150,7 @@ fn box_rows(st: &State, owner: Owner, f: &str, q: &str) -> (Vec<EquipRow>, usize
             }
             let (title, sub) = match k {
                 Kind::Empty => (tr("Empty").to_string(), String::new()),
-                Kind::Talisman => (talisman_skills(&e), trf("{} · Talisman", &[&equip_name(owner, &e)])),
+                Kind::Talisman => (talisman_skills(&e), equip_name(owner, &e)),
                 // Palico gear has no level or decorations; its type only when the name doesn't say it (K3)
                 _ if owner == Owner::Palico => {
                     let (name, kind) = (equip_name(owner, &e), kind_label(k));

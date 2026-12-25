@@ -106,7 +106,7 @@ private fun Value(s: StatCard, first: Boolean, modifier: Modifier) {
         Column(Modifier.padding(20.dp)) {
             Text(s.title, style = MaterialTheme.typography.labelLarge)
             Text(s.value, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMediumEmphasized)
-            Text(s.sub, style = MaterialTheme.typography.bodySmall)
+            Text(listOf(if (s.max) tr("Max") else "", s.sub).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

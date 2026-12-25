@@ -95,6 +95,8 @@ fun QuestsPage(tab: Int, api: Api, pad: PaddingValues) {
 
 private fun title(q: QuestRow) = if (q.prowler) tr("{}  (Prowler)", q.name) else q.name
 
+private fun number(q: QuestRow) = if (q.sub.isEmpty()) "#${q.id}" else "#${q.id} · ${q.sub}"
+
 @Composable
 private fun QuestList(api: Api, pad: PaddingValues) {
     val shared = Editor.api
@@ -103,7 +105,7 @@ private fun QuestList(api: Api, pad: PaddingValues) {
     val places = remember(rows) { places(rows) }
     val selecting = shared.questSelecting
     val missing = shared.questMissing
-    SheetList(quests, { it.index }, ::title, { it.sub }, pad, { QuestMarks(it) }) { open, onOpen ->
+    SheetList(quests, { it.index }, ::title, ::number, pad, { QuestMarks(it) }) { open, onOpen ->
         val state = rememberLazyListState()
         if (api === shared) ShowJump({ api.jumpRow }) { state.show(it + 1) }
         // the bars come back with the number selected; the quests stay under the finger
@@ -127,7 +129,7 @@ private fun QuestList(api: Api, pad: PaddingValues) {
             items(rows.size, { i -> rows[i].let { if (it.header) it.group else it.index } }, { if (rows[it].header) "header" else "quest" }) { i ->
                 val q = rows[i]
                 if (q.header) {
-                    Heading(q.name, Modifier.padding(horizontal = Gutter)) {
+                    Heading("${q.name} · ${q.count}", Modifier.padding(horizontal = Gutter)) {
                         if (selecting) TextButton({ shared.questSelectGroup(q.group) }, ButtonDefaults.shapes()) { Text(tr("Select all")) }
                         else if (q.action.isNotEmpty()) TextButton({ shared.questBulk(q.group) }, ButtonDefaults.shapes()) { Text(q.action) }
                     }
@@ -159,7 +161,7 @@ private fun QuestEntry(q: QuestRow, index: Int, count: Int, selecting: Boolean, 
     val colors = MaterialTheme.colorScheme
     Entry(
         title(q), index = index, count = count,
-        sub = listOfNotNull(q.sub, tr("Seen").takeIf { q.seen }, tr("Failed").takeIf { q.failed }).joinToString(" · "),
+        sub = listOfNotNull(number(q), tr("Seen").takeIf { q.seen }, tr("Failed").takeIf { q.failed }).joinToString(" · "),
         subColor = if (q.locked) colors.error else Color.Unspecified,
         was = q.was, key = "quest:${q.index}", changed = q.changed, selected = if (selecting) q.selected else open,
         leading = {

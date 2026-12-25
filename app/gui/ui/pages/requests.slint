@@ -1,5 +1,5 @@
 import { ListView, CheckBox, Palette, LineEdit } from "std-widgets.slint";
-import { Api, Tok, Card, Muted, Chip, PageHeader, ColHead, InfoTip, Hairline, EmptyState, ListRow, SearchField } from "../common.slint";
+import { Api, Tok, Card, Muted, Chip, PageHeader, ColHead, Hairline, EmptyState, ListRow, SearchField } from "../common.slint";
 
 export component RequestsPage inherits Rectangle {
     // the first tick of Reported in this session shows what it costs (05.2)
@@ -65,25 +65,8 @@ export component RequestsPage inherits Rectangle {
                             padding-right: 12px;
                             spacing: 10px;
                             ColHead { text: @tr("Request"); horizontal-stretch: 1; }
-                            HorizontalLayout {
-                                width: 110px;
-                                spacing: 6px;
-                                alignment: start;
-                                ColHead { text: @tr("Accepted"); }
-                                InfoTip { y: 9px; text: @tr("Accepted posts the request's quest on the board, as talking to the villager does."); }
-                            }
-                            // the consequence at the control, not in a footnote (05.1)
-                            HorizontalLayout {
-                                width: 120px;
-                                spacing: 6px;
-                                alignment: start;
-                                ColHead { text: @tr("Reported"); }
-                                InfoTip {
-                                    y: 9px;
-                                    tint: Tok.warn;
-                                    text: @tr("Reported: the cleared quest was reported back to the villager. Unticked, the game asks you to report it. The game hands out the reward only when you report yourself, so ticking it here loses that reward.");
-                                }
-                            }
+                            ColHead { text: @tr("Accepted"); width: 110px; }
+                            ColHead { text: @tr("Reported"); width: 120px; }
                         }
                         Hairline { y: parent.height - 1px; width: parent.width; }
                     }

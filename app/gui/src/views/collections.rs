@@ -30,13 +30,9 @@ pub(super) fn collections_page(ui: &AppWindow, st: &State) {
         ((0..n).filter(|&k| c.quest(QuestBit::Cleared, q0 + k)).count(), n)
     };
     let devs_done = (0..DEVIANTS.len()).filter(|&d| dev_levels(d).0 == dev_levels(d).1).count();
-    api.set_collection_tabs(strings([
-        trf("Hunter Arts {} / {}", &[&arts_on, &t.arts.len()]),
-        trf("Canteen dishes {} / {}", &[&dishes_on, &99]),
-        trf("Canteen ingredients {} / {}", &[&ingr_on, &45]),
-        trf("Awards {} / {}", &[&awards_on, &t.awards.len()]),
-        trf("Deviants {} / {}", &[&devs_done, &DEVIANTS.len()]),
-    ]));
+    api.set_collection_tabs(strings([tr("Hunter Arts"), tr("Canteen dishes"), tr("Canteen ingredients"), tr("Awards"), tr("Deviants")].map(String::from)));
+    let counts = [(arts_on, t.arts.len()), (dishes_on, 99), (ingr_on, 45), (awards_on, t.awards.len()), (devs_done, DEVIANTS.len())];
+    api.set_collection_counts(strings(counts.map(|(n, of)| format!("{n} / {of}"))));
     let rows = check_rows(st, tab);
     // Hunter Arts grouped by art: I, II and III on one row (H5.3)
     let mut arts: Vec<(String, Vec<u32>)> = vec![];
@@ -57,14 +53,13 @@ pub(super) fn collections_page(ui: &AppWindow, st: &State) {
             ids: model(ids.iter().map(|&i| i as i32).collect()),
         })
         .collect();
+    let (n, of) = counts[tab.min(4)];
     let summary = match tab {
-        0 => trf("Hunter Arts: {} / {}", &[&arts_on, &t.arts.len()]),
-        1 => trf("Canteen dishes: {} / {}", &[&dishes_on, &99]),
-        2 => trf("Canteen ingredients: {} / {}", &[&ingr_on, &45]),
-        3 => trf("Awards: {} / {}", &[&awards_on, &t.awards.len()]),
-        _ => trf("Deviants with every level cleared: {} / {}", &[&devs_done, &DEVIANTS.len()]),
+        0..=2 => trf("{} of {} unlocked", &[&n, &of]),
+        3 => trf("{} of {} earned", &[&n, &of]),
+        _ => trf("{} of {} deviants with every level cleared", &[&n, &of]),
     };
-    api.set_checks_summary(trf("{} · confirmed in game except where marked", &[&summary]).into());
+    api.set_checks_summary(summary.into());
     api.set_checks(crate::keep(api.get_checks(), rows));
     api.set_arts(crate::keep(api.get_arts(), art_rows));
     let devs: Vec<DeviantRow> = DEVIANTS
@@ -78,7 +73,7 @@ pub(super) fn collections_page(ui: &AppWindow, st: &State) {
             // G-rank levels cleared by an edit stay off the board until the gate opens
             let gate = if lv > Char::deviant_g1(d) && !c.deviant_gate_open(d) {
                 if d == 17 {
-                    tr("G-rank levels appear in game only once the game releases them (event flag 1226).").to_string()
+                    tr("G-rank levels appear in game only once the game releases them.").to_string()
                 } else {
                     let ids: Vec<String> = mhgu_save::progress::DEVIANT_GATE[d].iter().map(|i| i.to_string()).collect();
                     let base = name.split_once(' ').map_or(*name, |x| x.1);
