@@ -918,7 +918,7 @@ mod tests {
             i_slint_backend_testing::testing_backend::mock_elapsed_time(20);
         }
         let r = arrows::rect_of(&ui, "More…").expect("a More… button on the Items page");
-        for i in 0..3 {
+        for i in 0..5 {
             click(r.center().x, r.center().y);
             // the menu: 220 px wide, right-aligned, 4 px below, 4 px padding, 34 px rows
             click(r.max_x() - 110.0, r.min_y() + 32.0 + 8.0 + 34.0 * i as f32 + 17.0);
@@ -927,7 +927,7 @@ mod tests {
             i_slint_backend_testing::testing_backend::mock_elapsed_time(5);
             assert_eq!(hits.borrow().len(), i + 1, "entry {i} acts");
         }
-        assert_eq!(*hits.borrow(), ["export", "import", "items:empty"]);
+        assert_eq!(*hits.borrow(), ["items:sort", "items:max", "export", "import", "items:empty"]);
     }
 
     /// The Fill box dialog (issue #5): a category picked whole, less one item, fills that
