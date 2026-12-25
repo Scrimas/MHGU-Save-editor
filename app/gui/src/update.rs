@@ -245,9 +245,10 @@ fn group(commits: &[(String, String)], ends: &[(String, String)], hi: &str) -> C
 
 /// A commit title worth telling a player.
 fn shown(title: &str) -> bool {
-    const SKIP: [&str; 15] = [
+    const SKIP: [&str; 16] = [
         "README",
         "CI",
+        "Tests",
         "Docs",
         "docs",
         "CONTRIBUTING",

@@ -571,9 +571,9 @@ component CharactersDialog inherits Modal {
     HorizontalLayout {
         spacing: Tok.tight;
         Text { text: @tr("Copy"); vertical-alignment: center; }
-        Picker { width: 160px; model: root.labels; value: root.from; picked(i) => { root.from = i; } }
+        Picker { max-width: 160px; model: root.labels; value: root.from; picked(i) => { root.from = i; } }
         Text { text: @tr("to"); vertical-alignment: center; }
-        Picker { width: 160px; model: root.labels; value: root.to; picked(i) => { root.to = i; } }
+        Picker { max-width: 160px; model: root.labels; value: root.to; picked(i) => { root.to = i; } }
         Rectangle { horizontal-stretch: 1; }
         Button {
             text: @tr("Copy");
@@ -596,7 +596,7 @@ component CharactersDialog inherits Modal {
     HorizontalLayout {
         spacing: Tok.tight;
         Text { text: @tr("MHXX"); vertical-alignment: center; }
-        Picker { width: 160px; model: root.labels; value: root.xx; picked(i) => { root.xx = i; } }
+        Picker { max-width: 160px; model: root.labels; value: root.xx; picked(i) => { root.xx = i; } }
         // an MHXX character has not been checked in game yet
         ConfidenceTag { level: Confidence.derived; info: false; }
         InfoTip {
@@ -722,14 +722,18 @@ component VersionTag inherits Rectangle {
 // What changed between two versions: each release, then its changes.
 component ChangeList inherits VerticalLayout {
     in property <[ChangeLine]> lines;
+    padding-left: 20px;
     spacing: 6px;
-    // the bullet hangs: a wrapped line starts under the text, not under the bullet
-    for l in root.lines: HorizontalLayout {
-        if !l.head: Text { text: "•"; width: 20px; font-size: Tok.small; horizontal-alignment: center; }
+    // each line straight in the layout: a wrapped Text nested in a row is given the
+    // height of one line. The bullet hangs before it, a version's number too
+    for l in root.lines: Text {
+        text: l.head ? "" : l.text;
+        wrap: word-wrap;
+        font-size: Tok.small;
         Text {
-            text: l.text;
-            horizontal-stretch: 1;
-            wrap: word-wrap;
+            x: l.head ? -20px : -13px;
+            y: 0;
+            text: l.head ? l.text : "•";
             font-size: Tok.small;
             font-weight: l.head ? 600 : 400;
             color: l.head ? Tok.muted : Palette.foreground;
