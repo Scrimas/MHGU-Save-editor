@@ -13,7 +13,8 @@ cargo build --release
 ```
 
 The binary is `app/target/release/mhgu-editor`. `app/packaging/build.sh` makes the
-AppImage and the Windows `.exe` (see its header for the toolchain).
+AppImage and the Windows `.exe` (see its header for the toolchain). On a Mac,
+`app/packaging/macos.sh` makes the `.app` and the `.dmg`.
 
 The Android app is [`android`](android), Kotlin and Jetpack Compose over the same Rust
 library. It needs a JDK (17 or newer), the Android SDK (`ANDROID_HOME`) with an NDK, and

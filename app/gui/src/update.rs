@@ -30,9 +30,13 @@ const SUFFIX: &str = "-x86_64.exe";
 const SUFFIX: &str = "-arm64.exe";
 #[cfg(feature = "phone")]
 const SUFFIX: &str = "-arm64.apk";
-#[cfg(all(not(any(windows, feature = "phone")), not(target_arch = "aarch64")))]
+#[cfg(all(target_os = "macos", not(feature = "phone"), not(target_arch = "aarch64")))]
+const SUFFIX: &str = "-x86_64.dmg";
+#[cfg(all(target_os = "macos", not(feature = "phone"), target_arch = "aarch64"))]
+const SUFFIX: &str = "-arm64.dmg";
+#[cfg(all(not(any(windows, target_os = "macos", feature = "phone")), not(target_arch = "aarch64")))]
 const SUFFIX: &str = "-x86_64.AppImage";
-#[cfg(all(not(any(windows, feature = "phone")), target_arch = "aarch64"))]
+#[cfg(all(not(any(windows, target_os = "macos", feature = "phone")), target_arch = "aarch64"))]
 const SUFFIX: &str = "-arm64.AppImage";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -266,7 +270,8 @@ fn shown(title: &str) -> bool {
     !title.is_empty() && !SKIP.iter().any(|p| title.starts_with(p))
 }
 
-/// The file an update replaces: the AppImage or the .exe; None when run another way.
+/// The file an update replaces: the AppImage or the .exe; None when run another way, and
+/// on macOS, where the .app is a folder: the new .dmg is downloaded by hand.
 /// On Android, where the APK is downloaded to (the app's cache) for the system's installer.
 pub fn target() -> Option<PathBuf> {
     #[cfg(windows)]

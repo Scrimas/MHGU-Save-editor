@@ -384,7 +384,10 @@ mod tests {
         #[cfg(feature = "desktop")]
         {
             i_slint_backend_testing::init_no_event_loop();
-            AppWindow::new().unwrap()
+            let ui = AppWindow::new().unwrap();
+            // the tests look for the English labels, whatever the system's language
+            i18n::set(&ui, 0);
+            ui
         }
         #[cfg(feature = "phone")]
         AppWindow::new()

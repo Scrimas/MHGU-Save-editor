@@ -1,7 +1,7 @@
 name: CI
 
 # On every push and pull request, all at the same time: formatting, clippy and the scripts'
-# checks, the tests on Linux and on Windows (the .exe's file and update handling), the
+# checks, the tests on Linux, on Windows (the .exe's file and update handling) and on macOS, the
 # Android app's debug APK, and the dependencies' licences and advisories. The
 # tests that need a real save get the sealed copy app/assets/test-save.tar.xz.gpg and the
 # game-asset pack (the UI test picks equipment by name); see app/assets/README.md. Without
@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Toolchain
@@ -83,6 +83,7 @@ jobs:
             sudo apt-get update -q
             sudo apt-get install -y -q --no-install-recommends pkg-config libudev-dev libfontconfig-dev
           fi
+          if [ "$RUNNER_OS" = macOS ] && ! command -v gpg >/dev/null; then brew install -q gnupg; fi
           rustup update stable --no-self-update && rustup default stable
 
       - uses: actions/checkout@v7

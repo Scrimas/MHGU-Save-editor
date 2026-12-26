@@ -1,7 +1,7 @@
 # MHGU Save Editor
 
 A save editor for **Monster Hunter Generations Ultimate** (Nintendo Switch, emulator
-saves and console backups), for Windows, Linux and Android phones and tablets.
+saves and console backups), for Windows, macOS, Linux and Android phones and tablets.
 
 <a href="docs/screenshots/README.md#overview"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-overview-dark.png"><img alt="Overview: progress of the character and one-click goals, two of them staged for Review" src="docs/screenshots/01-overview-light.png"></picture></a>
 
@@ -21,11 +21,15 @@ Get the latest file from the [releases](https://github.com/Scrimas/MHGU-Save-edi
 |---|---|
 | `MHGU-Save-Editor-<version>-x86_64.exe` | Windows 10 / 11, nothing to install |
 | `MHGU-Save-Editor-<version>-arm64.exe` | Windows 11 on ARM (Snapdragon laptops and tablets) |
+| `MHGU-Save-Editor-<version>-arm64.dmg` | macOS 11 or newer on Apple silicon |
 | `MHGU-Save-Editor-<version>-x86_64.AppImage` | Linux x86-64 (distros from 2019 on) |
 | `MHGU-Save-Editor-<version>-arm64.AppImage` | Linux ARM64 (Raspberry Pi 4/5 with a 64-bit OS, ARM laptops) |
 | `MHGU-Save-Editor-<version>-arm64.apk` | Android 10 or newer, phones, foldables and tablets |
 
 The `.exe` is not code-signed, so Windows SmartScreen warns the first time: **More info → Run anyway**.
+On macOS, drag the app from the `.dmg` to Applications. It is not notarized, so macOS blocks the
+first start: allow it in **System Settings → Privacy & Security → Open Anyway**. It does not
+replace itself: download a newer `.dmg` from the release page.
 The AppImage adds itself to the application menu when started. On Android, the browser or
 file manager you open the APK from asks once to be allowed to install apps.
 

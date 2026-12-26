@@ -7,7 +7,8 @@ use mhgu_save::save::FILE_SIZE;
 use mhgu_save::store::Location;
 use std::path::PathBuf;
 
-/// Ryujinx keeps its data in `<config>/Ryujinx` (Linux ~/.config, Windows %APPDATA%),
+/// Ryujinx keeps its data in `<config>/Ryujinx` (Linux ~/.config, Windows %APPDATA%,
+/// macOS Application Support),
 /// or in a `portable` folder next to the executable.
 fn ryujinx_roots() -> Vec<PathBuf> {
     let mut v = vec![];
@@ -25,12 +26,16 @@ fn ryujinx_roots() -> Vec<PathBuf> {
 const YUZU_FORKS: [(&str, &str); 6] = [("yuzu", "yuzu"), ("suyu", "suyu"), ("sudachi", "Sudachi"), ("citron", "Citron"), ("eden", "Eden"), ("torzu", "torzu")];
 
 /// The yuzu family keeps its data in `<data>/<name>` (Linux ~/.local/share, Windows
-/// %APPDATA%, macOS Application Support), or as a Flatpak in
-/// `~/.var/app/<app id>/data/<name>`; every Flatpak app is looked at, so no app id is
-/// needed.
+/// %APPDATA%), or as a Flatpak in `~/.var/app/<app id>/data/<name>`; every Flatpak app is
+/// looked at, so no app id is needed. On macOS they follow the XDG folders as on Linux
+/// ($XDG_DATA_HOME, else ~/.local/share); Application Support is looked at too.
 fn yuzu_roots() -> Vec<PathBuf> {
     let mut v = vec![];
     if let Some(d) = dirs::data_dir() {
+        v.extend(YUZU_FORKS.iter().map(|(n, _)| d.join(n)));
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(d) = xdg_data(std::env::var_os("XDG_DATA_HOME"), dirs::home_dir()) {
         v.extend(YUZU_FORKS.iter().map(|(n, _)| d.join(n)));
     }
     if let Some(h) = dirs::home_dir()
@@ -43,6 +48,12 @@ fn yuzu_roots() -> Vec<PathBuf> {
         }
     }
     v
+}
+
+/// The XDG data folder, which `dirs` does not follow on macOS.
+#[cfg(target_os = "macos")]
+fn xdg_data(xdg: Option<std::ffi::OsString>, home: Option<PathBuf>) -> Option<PathBuf> {
+    xdg.map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| home.map(|h| h.join(".local/share")))
 }
 
 /// MHGU PC Recomp keeps its saves in `<home>/save/save_<n>/`: `<home>` is $MHGU_HOME when
@@ -414,13 +425,19 @@ fn read_info(p: &std::path::Path) -> Option<SaveInfo> {
     Some(SaveInfo { names, modified })
 }
 
+/// The command that opens a folder or a link with the system's app for it.
+#[cfg(target_os = "macos")]
+const OPEN: &str = "open";
+#[cfg(not(any(windows, target_os = "macos")))]
+const OPEN: &str = "xdg-open";
+
 pub fn open_url(url: &str) {
     #[cfg(feature = "phone")]
     crate::android::open_url(url);
     #[cfg(windows)]
     let _ = std::process::Command::new("explorer").arg(url).spawn();
     #[cfg(not(any(windows, feature = "phone")))]
-    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    let _ = std::process::Command::new(OPEN).arg(url).spawn();
 }
 
 /// Android: whether the app may install apps (an update); when not, Android's page to allow
@@ -449,7 +466,7 @@ pub fn open_folder(p: &std::path::Path) {
     #[cfg(windows)]
     let _ = std::process::Command::new("explorer").arg(p).spawn();
     #[cfg(not(windows))]
-    let _ = std::process::Command::new("xdg-open").arg(p).spawn();
+    let _ = std::process::Command::new(OPEN).arg(p).spawn();
 }
 
 #[cfg(test)]
@@ -491,6 +508,15 @@ mod tests {
         assert_eq!(known_emulator(std::path::Path::new("/home/edenfield/saves/system")), None, "whole folder names only");
         assert_eq!(known_emulator(std::path::Path::new("/home/u/.config/Ryujinx/bis/user/save/1/0/system")), Some("Ryujinx"));
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn yuzu_family_follows_xdg_on_macos() {
+        let home = Some(PathBuf::from("/Users/u"));
+        assert_eq!(xdg_data(None, home.clone()), Some("/Users/u/.local/share".into()));
+        assert_eq!(xdg_data(Some("/data".into()), home.clone()), Some("/data".into()));
+        assert_eq!(xdg_data(Some("".into()), home), Some("/Users/u/.local/share".into()));
     }
 
     #[test]
