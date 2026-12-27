@@ -979,9 +979,13 @@ mod tests {
 
     /// A real broken save (2026-12-06) made again: 148 item box slots overwritten in `system`
     /// and whole in `system_backup`, a weapon only in the first, a loadout only in the second.
+    /// Skipped without the asset pack: every item ID passes then, so no slot is garbage.
     #[cfg(feature = "desktop")]
     #[test]
     fn fix_save_dialog() {
+        if !assets::available() {
+            return;
+        }
         use mhgu_save::equipment::{self, Entry, Kind, Owner};
         use mhgu_save::items::{self, Loadout, Stack, Store};
         let dir = state::tests::fake("fix-ui");

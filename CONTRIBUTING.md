@@ -6,7 +6,7 @@ Bug reports, in-game checks, save-format findings, translations and code are all
 
 Open an [issue](https://github.com/Scrimas/MHGU-Save-editor/issues) with:
 
-- the editor version (shown in **Settings…**) and your system (Windows / Linux);
+- the editor version (shown in **Settings…**) and your system (Windows / macOS / Linux);
 - where the save comes from: Ryujinx, yuzu or a fork, or a console backup (JKSV, Checkpoint);
 - the page and the change you made, and what the game showed afterwards.
 
