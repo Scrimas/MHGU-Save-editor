@@ -64,6 +64,10 @@ features = [
     "accessibility",
 ]
 
+# answering macOS's Quit (src/quit.rs)
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
 [build-dependencies]
 slint-build = { version = "1.18.1", optional = true }
 miniz_oxide = "0.8"
