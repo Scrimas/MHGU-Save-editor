@@ -6,10 +6,11 @@ name: Release builds
 #   MHGU-Save-Editor-<version>-arm64.AppImage    the same on an ARM64 runner
 #   MHGU-Save-Editor-<version>-arm64.exe         MSVC on an ARM64 Windows runner (job windows-arm64)
 #   MHGU-Save-Editor-<version>-arm64.dmg         the .app, signed ad hoc, on an Apple silicon runner (job macos)
+#   MHGU-Save-Editor-<version>-x86_64.dmg        the same on an Intel runner
 #   MHGU-Save-Editor-<version>-arm64.apk         Gradle (app/android), signed with the
 #                                                release key (secrets below)
 # Each .exe is then started on Windows with the sealed test save (it must open the save and
-# draw its window, and show its text fields to UI Automation), each AppImage under Xvfb, the
+# draw its window, and show its text fields to UI Automation), each AppImage under Xvfb, each
 # .app on macOS. A v*
 # tag drafts a GitHub Release with them once that passes; a manual run keeps them as workflow
 # artifacts.
@@ -272,9 +273,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-  # The macOS app in a disk image, then started like the others. Not notarized.
+  # The macOS app in a disk image, for Apple silicon and for Intel, each on a runner of its
+  # own architecture, then started like the others. Not notarized.
   macos:
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-latest
+          - arch: x86_64
+            runner: macos-26-intel
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Toolchain
         run: |
@@ -292,7 +301,7 @@ jobs:
         run: *unseal
 
       - name: Build
-        run: MHGU_ARCH=arm64 bash app/packaging/macos.sh
+        run: MHGU_ARCH=${{ matrix.arch }} bash app/packaging/macos.sh
 
       # the software renderer: the runner is a virtual machine
       - name: Start the app
@@ -304,7 +313,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: release-arm64.dmg
+          name: release-${{ matrix.arch }}.dmg
           path: app/dist/*.dmg
           if-no-files-found: error
           retention-days: 1
@@ -312,7 +321,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: overview-arm64.dmg
+          name: overview-${{ matrix.arch }}.dmg
           path: overview.png
           if-no-files-found: ignore
           retention-days: 1

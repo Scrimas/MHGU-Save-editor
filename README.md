@@ -21,7 +21,8 @@ Get the latest file from the [releases](https://github.com/Scrimas/MHGU-Save-edi
 |---|---|
 | `MHGU-Save-Editor-<version>-x86_64.exe` | Windows 10 / 11, nothing to install |
 | `MHGU-Save-Editor-<version>-arm64.exe` | Windows 11 on ARM (Snapdragon laptops and tablets) |
-| `MHGU-Save-Editor-<version>-arm64.dmg` | macOS 11 or newer on Apple silicon |
+| `MHGU-Save-Editor-<version>-arm64.dmg` | macOS 11 or newer on Apple silicon (M1 and later) |
+| `MHGU-Save-Editor-<version>-x86_64.dmg` | macOS 11 or newer on an Intel Mac |
 | `MHGU-Save-Editor-<version>-x86_64.AppImage` | Linux x86-64 (distros from 2019 on) |
 | `MHGU-Save-Editor-<version>-arm64.AppImage` | Linux ARM64 (Raspberry Pi 4/5 with a 64-bit OS, ARM laptops) |
 | `MHGU-Save-Editor-<version>-arm64.apk` | Android 10 or newer, phones, foldables and tablets |
