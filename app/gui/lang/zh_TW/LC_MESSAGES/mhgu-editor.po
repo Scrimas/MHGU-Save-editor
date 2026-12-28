@@ -336,8 +336,8 @@ msgid "Update to {}…"
 msgstr "更新至 {}…"
 
 #: app/gui/ui/app.slint
-msgid "Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
-msgstr "只有 AppImage 和 Windows .exe 能自行替換：請從發行頁面下載此版本。"
+msgid "Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
+msgstr "只有 AppImage、Windows .exe 和 macOS App 能自行替換：請從發行頁面下載此版本。"
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs app/gui/ui/app.slint
@@ -4083,6 +4083,10 @@ msgstr "無法寫入 {}（{}）"
 msgid "Cancelled"
 msgstr "已取消"
 
+#: app/gui/src/update.rs
+msgid "macOS blocked it: allow MHGU Save Editor in System Settings → Privacy & Security → App Management, then try again"
+msgstr "macOS 已阻擋：請在「系統設定」→「隱私權與安全性」→「App 管理」中允許 MHGU Save Editor，然後再試一次"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/update.rs
 msgid "Could not replace {} ({})"
@@ -7471,6 +7475,11 @@ msgstr "目前版本為 {}。Android 只能以較新的版本覆蓋安裝此應�
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs
+msgid "You have {}. macOS runs this copy from a read-only place (the disk image, or a download never moved), so it cannot replace itself: in Finder, move the app to Applications, open it from there, then update."
+msgstr "目前版本為 {}。macOS 從唯讀位置執行此副本（磁碟映像檔，或從未移動過的下載項目），因此無法自行替換：請在 Finder 中將 App 移到「應用程式」，從該處開啟後再更新。"
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/update_ui.rs
 msgid "You have {}. The new version ({}) is downloaded from GitHub and checked against the release's SHA-256 checksums, then Android asks you to install it. Saves, snapshots and settings are not touched."
 msgstr "目前版本為 {}。新版本（{}）將從 GitHub 下載，經發行版的 SHA-256 檢查碼驗證後，由 Android 詢問是否安裝。存檔、快照和設定不受影響。"
 
@@ -7491,8 +7500,8 @@ msgstr "目前版本為 {}。此發行版沒有適用於本系統的檔案：請
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs
-msgid "You have {}. Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
-msgstr "目前版本為 {}。只有 AppImage 和 Windows .exe 能自行替換：請從發行頁面下載此版本。"
+msgid "You have {}. Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
+msgstr "目前版本為 {}。只有 AppImage、Windows .exe 和 macOS App 能自行替換：請從發行頁面下載此版本。"
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/update_ui.rs

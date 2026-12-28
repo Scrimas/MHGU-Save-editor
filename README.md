@@ -28,9 +28,9 @@ Get the latest file from the [releases](https://github.com/Scrimas/MHGU-Save-edi
 | `MHGU-Save-Editor-<version>-arm64.apk` | Android 10 or newer, phones, foldables and tablets |
 
 The `.exe` is not code-signed, so Windows SmartScreen warns the first time: **More info → Run anyway**.
-On macOS, drag the app from the `.dmg` to Applications. It is not notarized, so macOS blocks the
-first start: allow it in **System Settings → Privacy & Security → Open Anyway**. It does not
-replace itself: download a newer `.dmg` from the release page.
+On macOS, drag the app from the `.dmg` to Applications: opened from anywhere else, it may not be
+able to update itself. It is not notarized, so macOS blocks the first start: allow it in
+**System Settings → Privacy & Security → Open Anyway**.
 The AppImage adds itself to the application menu when started. On Android, the browser or
 file manager you open the APK from asks once to be allowed to install apps.
 

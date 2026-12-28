@@ -64,9 +64,10 @@ features = [
     "accessibility",
 ]
 
-# answering macOS's Quit (src/quit.rs)
+# macOS: answering Quit (src/quit.rs), and whether an update can replace the app (src/update.rs)
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
+libc = "0.2"
 
 [build-dependencies]
 slint-build = { version = "1.18.1", optional = true }

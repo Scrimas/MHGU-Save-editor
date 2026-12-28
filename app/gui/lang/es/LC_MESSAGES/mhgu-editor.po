@@ -340,8 +340,8 @@ msgid "Update to {}…"
 msgstr "Actualizar a la {}…"
 
 #: app/gui/ui/app.slint
-msgid "Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
-msgstr "Solo el AppImage y el .exe de Windows se sustituyen solos: descarga esta versión desde la página de la publicación."
+msgid "Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
+msgstr "Solo el AppImage, el .exe de Windows y la app de macOS se sustituyen solos: descarga esta versión desde la página de la publicación."
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs app/gui/ui/app.slint
@@ -4124,6 +4124,10 @@ msgstr "No se pudo escribir {} ({})"
 msgid "Cancelled"
 msgstr "Cancelado"
 
+#: app/gui/src/update.rs
+msgid "macOS blocked it: allow MHGU Save Editor in System Settings → Privacy & Security → App Management, then try again"
+msgstr "macOS lo bloqueó: permite MHGU Save Editor en Ajustes del Sistema → Privacidad y seguridad → Gestión de apps, y vuelve a intentarlo"
+
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/update.rs
 msgid "Could not replace {} ({})"
@@ -7550,6 +7554,11 @@ msgstr "Tienes la {}. Android solo instala versiones más recientes sobre la apl
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs
+msgid "You have {}. macOS runs this copy from a read-only place (the disk image, or a download never moved), so it cannot replace itself: in Finder, move the app to Applications, open it from there, then update."
+msgstr "Tienes la {}. macOS ejecuta esta copia desde un lugar de solo lectura (la imagen de disco, o una descarga que nunca se movió), así que no puede sustituirse: en el Finder, mueve la app a Aplicaciones, ábrela desde ahí y luego actualiza."
+
+#. placeholders: {} in order, {0} {1} by position
+#: app/gui/src/views/update_ui.rs
 msgid "You have {}. The new version ({}) is downloaded from GitHub and checked against the release's SHA-256 checksums, then Android asks you to install it. Saves, snapshots and settings are not touched."
 msgstr "Tienes la {}. La nueva versión ({}) se descarga de GitHub y se verifica con las sumas SHA-256 de la publicación; luego Android te pide instalarla. Las partidas, instantáneas y ajustes no se tocan."
 
@@ -7570,8 +7579,8 @@ msgstr "Tienes la {}. Esta versión no tiene archivo para este sistema: consulta
 
 #. placeholders: {} in order, {0} {1} by position
 #: app/gui/src/views/update_ui.rs
-msgid "You have {}. Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
-msgstr "Tienes la {}. Solo el AppImage y el .exe de Windows se sustituyen solos: descarga esta versión desde la página de la publicación."
+msgid "You have {}. Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
+msgstr "Tienes la {}. Solo el AppImage, el .exe de Windows y la app de macOS se sustituyen solos: descarga esta versión desde la página de la publicación."
 
 #. placeholders: {} in order, {0} {1} by position, {n} the count
 #: app/gui/src/views/update_ui.rs

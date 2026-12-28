@@ -50,9 +50,9 @@ them.
 ## Updates
 
 On start the editor asks GitHub for a newer release. A downloaded file is checked against
-the release's SHA-256 sums before it takes the place of the old one. The sums come from
-the same release, so they catch a broken download, not a release published by someone
-else.
+the release's SHA-256 sums before it takes the place of the old one (on macOS, the `.app`
+in the downloaded `.dmg` does). The sums come from the same release, so they catch a broken
+download, not a release published by someone else.
 
 ## Translations
 
