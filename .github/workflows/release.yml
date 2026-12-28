@@ -6,7 +6,7 @@ name: Release builds
 #   MHGU-Save-Editor-<version>-arm64.AppImage    the same on an ARM64 runner
 #   MHGU-Save-Editor-<version>-arm64.exe         MSVC on an ARM64 Windows runner (job windows-arm64)
 #   MHGU-Save-Editor-<version>-arm64.dmg         the .app, signed ad hoc, on an Apple silicon runner (job macos)
-#   MHGU-Save-Editor-<version>-x86_64.dmg        the same on an Intel runner
+#   MHGU-Save-Editor-<version>-x86_64.dmg        the same for Intel Macs, also built on Apple silicon
 #   MHGU-Save-Editor-<version>-arm64.apk         Gradle (app/android), signed with the
 #                                                release key (secrets below)
 # Each .exe is then started on Windows with the sealed test save (it must open the save and
@@ -278,16 +278,14 @@ jobs:
   macos:
     strategy:
       matrix:
-        include:
-          - arch: arm64
-            runner: macos-latest
-          - arch: x86_64
-            runner: macos-26-intel
-    runs-on: ${{ matrix.runner }}
+        arch: [arm64, x86_64]
+    # both on Apple silicon: the build takes three times as long on an Intel runner
+    runs-on: macos-latest
     steps:
       - name: Toolchain
         run: |
           rustup update stable --no-self-update && rustup default stable
+          rustup target add x86_64-apple-darwin
           command -v gpg >/dev/null || brew install -q gnupg
 
       - uses: actions/checkout@v7
@@ -305,6 +303,7 @@ jobs:
 
       # the software renderer: the runner is a virtual machine
       - name: Start the app
+        if: matrix.arch == 'arm64'
         timeout-minutes: 3
         run: |
           SLINT_BACKEND=winit-software MHGU_SNAPSHOT="$PWD/overview.png" \
@@ -322,6 +321,41 @@ jobs:
         if: always()
         with:
           name: overview-${{ matrix.arch }}.dmg
+          path: overview.png
+          if-no-files-found: ignore
+          retention-days: 1
+
+  macos-start:
+    needs: macos
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-x86_64.dmg
+          path: app/dist
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
+      - name: Start the app from its disk image
+        timeout-minutes: 3
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" "app/dist/MHGU-Save-Editor-$VER-x86_64.dmg"
+          SLINT_BACKEND=winit-software MHGU_SNAPSHOT="$PWD/overview.png" \
+            "$RUNNER_TEMP/image/MHGU Save Editor.app/Contents/MacOS/mhgu-editor" "$PWD/save/0/system" overview
+          test -s overview.png
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: overview-x86_64.dmg
           path: overview.png
           if-no-files-found: ignore
           retention-days: 1
@@ -373,7 +407,7 @@ jobs:
           retention-days: 1
 
   release:
-    needs: [windows-start, windows-arm64, linux, macos, android]
+    needs: [windows-start, windows-arm64, linux, macos-start, android]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
