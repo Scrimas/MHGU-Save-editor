@@ -5,10 +5,13 @@ name: Release builds
 #   MHGU-Save-Editor-<version>-x86_64.AppImage   zig, glibc 2.28, type 2 runtime (job linux)
 #   MHGU-Save-Editor-<version>-arm64.AppImage    the same on an ARM64 runner
 #   MHGU-Save-Editor-<version>-arm64.exe         MSVC on an ARM64 Windows runner (job windows-arm64)
+#   MHGU-Save-Editor-<version>-arm64.dmg         the .app, signed ad hoc, on an Apple silicon runner (job macos)
+#   MHGU-Save-Editor-<version>-x86_64.dmg        the same for Intel Macs, also built on Apple silicon
 #   MHGU-Save-Editor-<version>-arm64.apk         Gradle (app/android), signed with the
 #                                                release key (secrets below)
 # Each .exe is then started on Windows with the sealed test save (it must open the save and
-# draw its window, and show its text fields to UI Automation), each AppImage under Xvfb. A v*
+# draw its window, and show its text fields to UI Automation), each AppImage under Xvfb, each
+# .app on macOS. A v*
 # tag drafts a GitHub Release with them once that passes; a manual run keeps them as workflow
 # artifacts.
 # The game-asset pack comes from app/assets/gen.tar.gz.gpg (see app/assets/README.md).
@@ -270,6 +273,93 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # The macOS app in a disk image, for Apple silicon and for Intel, each on a runner of its
+  # own architecture, then started like the others. Not notarized.
+  macos:
+    strategy:
+      matrix:
+        arch: [arm64, x86_64]
+    # both on Apple silicon: the build takes three times as long on an Intel runner
+    runs-on: macos-latest
+    steps:
+      - name: Toolchain
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add x86_64-apple-darwin
+          command -v gpg >/dev/null || brew install -q gnupg
+
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
+      - name: Build
+        run: MHGU_ARCH=${{ matrix.arch }} bash app/packaging/macos.sh
+
+      # the software renderer: the runner is a virtual machine
+      - name: Start the app
+        if: matrix.arch == 'arm64'
+        timeout-minutes: 3
+        run: |
+          SLINT_BACKEND=winit-software MHGU_SNAPSHOT="$PWD/overview.png" \
+            "app/dist/MHGU Save Editor.app/Contents/MacOS/mhgu-editor" "$PWD/save/0/system" overview
+          test -s overview.png
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.arch }}.dmg
+          path: app/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: overview-${{ matrix.arch }}.dmg
+          path: overview.png
+          if-no-files-found: ignore
+          retention-days: 1
+
+  macos-start:
+    needs: macos
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        run: *version
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-x86_64.dmg
+          path: app/dist
+
+      - name: Asset pack and test save
+        env:
+          ASSETS_PASSPHRASE: ${{ secrets.ASSETS_PASSPHRASE }}
+        run: *unseal
+
+      - name: Start the app from its disk image
+        timeout-minutes: 3
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" "app/dist/MHGU-Save-Editor-$VER-x86_64.dmg"
+          SLINT_BACKEND=winit-software MHGU_SNAPSHOT="$PWD/overview.png" \
+            "$RUNNER_TEMP/image/MHGU Save Editor.app/Contents/MacOS/mhgu-editor" "$PWD/save/0/system" overview
+          test -s overview.png
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: overview-x86_64.dmg
+          path: overview.png
+          if-no-files-found: ignore
+          retention-days: 1
+
   # The Android APK, signed with the release key: MHGU_APK_KEYSTORE_B64 (the PKCS12
   # keystore, base64, app/packaging/make-apk-key.sh), under ASSETS_PASSPHRASE. Never change
   # the key once an APK is out: Android refuses an update signed with another one.
@@ -317,7 +407,7 @@ jobs:
           retention-days: 1
 
   release:
-    needs: [windows-start, windows-arm64, linux, android]
+    needs: [windows-start, windows-arm64, linux, macos-start, android]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:

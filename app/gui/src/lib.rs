@@ -18,6 +18,8 @@ mod i18n;
 #[cfg(feature = "desktop")]
 mod nav;
 mod platform;
+#[cfg(all(target_os = "macos", feature = "desktop"))]
+mod quit;
 #[cfg(all(target_os = "linux", feature = "desktop"))]
 mod scroll;
 mod settings;
@@ -125,18 +127,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
     nav::install(&ui);
     arrows::install(&ui);
     // quitting with staged changes asks first (S11)
-    {
+    let asks = {
         let w = ui.as_weak();
         let st = st.clone();
-        ui.window().on_close_requested(move || {
-            let Some(ui) = w.upgrade() else { return slint::CloseRequestResponse::HideWindow };
-            if !st.borrow().ops.is_empty() && !views::quitting() {
+        move || {
+            let Some(ui) = w.upgrade() else { return false };
+            let ask = !st.borrow().ops.is_empty() && !views::quitting();
+            if ask {
                 ui.global::<Api>().set_quit_open(true);
-                return slint::CloseRequestResponse::KeepWindowShown;
+                // the Dock quits a minimized app too: the question must be seen
+                #[cfg(target_os = "macos")]
+                ui.window().set_minimized(false);
             }
-            slint::CloseRequestResponse::HideWindow
-        });
-    }
+            ask
+        }
+    };
+    #[cfg(target_os = "macos")]
+    quit::install(asks.clone());
+    ui.window().on_close_requested(move || if asks() { slint::CloseRequestResponse::KeepWindowShown } else { slint::CloseRequestResponse::HideWindow });
 
     // arguments: save file ("-" for none), start page, snapshot steps (used for screenshots)
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -384,7 +392,10 @@ mod tests {
         #[cfg(feature = "desktop")]
         {
             i_slint_backend_testing::init_no_event_loop();
-            AppWindow::new().unwrap()
+            let ui = AppWindow::new().unwrap();
+            // the tests look for the English labels, whatever the system's language
+            i18n::set(&ui, 0);
+            ui
         }
         #[cfg(feature = "phone")]
         AppWindow::new()
@@ -976,9 +987,13 @@ mod tests {
 
     /// A real broken save (2026-12-06) made again: 148 item box slots overwritten in `system`
     /// and whole in `system_backup`, a weapon only in the first, a loadout only in the second.
+    /// Skipped without the asset pack: every item ID passes then, so no slot is garbage.
     #[cfg(feature = "desktop")]
     #[test]
     fn fix_save_dialog() {
+        if !assets::available() {
+            return;
+        }
         use mhgu_save::equipment::{self, Entry, Kind, Owner};
         use mhgu_save::items::{self, Loadout, Stack, Store};
         let dir = state::tests::fake("fix-ui");

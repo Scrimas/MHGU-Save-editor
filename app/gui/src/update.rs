@@ -1,8 +1,9 @@
 //! Self update from GitHub: the latest release (the API leaves out drafts and
-//! pre-releases) is compared with this version. Only when the user asks, its AppImage or
-//! .exe is downloaded, checked against the release's SHA256SUMS and put in place of the
-//! running file, renamed to the new version when the old name held the old one.
+//! pre-releases) is compared with this version. Only when the user asks, its AppImage,
+//! .exe or .dmg is downloaded, checked against the release's SHA256SUMS and put in place of
+//! the running file, renamed to the new version when the old name held the old one.
 //! Windows cannot delete a running .exe: it is renamed aside and deleted on the next start.
+//! On macOS the .app inside the .dmg replaces the running one.
 //!
 //! The checksums come from the same release as the file: they catch a broken download,
 //! not a release published by someone else (there is no signature).
@@ -30,9 +31,13 @@ const SUFFIX: &str = "-x86_64.exe";
 const SUFFIX: &str = "-arm64.exe";
 #[cfg(feature = "phone")]
 const SUFFIX: &str = "-arm64.apk";
-#[cfg(all(not(any(windows, feature = "phone")), not(target_arch = "aarch64")))]
+#[cfg(all(target_os = "macos", not(feature = "phone"), not(target_arch = "aarch64")))]
+const SUFFIX: &str = "-x86_64.dmg";
+#[cfg(all(target_os = "macos", not(feature = "phone"), target_arch = "aarch64"))]
+const SUFFIX: &str = "-arm64.dmg";
+#[cfg(all(not(any(windows, target_os = "macos", feature = "phone")), not(target_arch = "aarch64")))]
 const SUFFIX: &str = "-x86_64.AppImage";
-#[cfg(all(not(any(windows, feature = "phone")), target_arch = "aarch64"))]
+#[cfg(all(not(any(windows, target_os = "macos", feature = "phone")), target_arch = "aarch64"))]
 const SUFFIX: &str = "-arm64.AppImage";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -266,15 +271,47 @@ fn shown(title: &str) -> bool {
     !title.is_empty() && !SKIP.iter().any(|p| title.starts_with(p))
 }
 
-/// The file an update replaces: the AppImage or the .exe; None when run another way.
+/// What an update replaces: the AppImage, the .exe or the .app; None when run another way.
 /// On Android, where the APK is downloaded to (the app's cache) for the system's installer.
 pub fn target() -> Option<PathBuf> {
     #[cfg(windows)]
     return std::env::current_exe().ok();
     #[cfg(feature = "phone")]
     return dirs::cache_dir().map(|d| d.join("update.apk"));
-    #[cfg(not(any(windows, feature = "phone")))]
+    #[cfg(all(target_os = "macos", not(feature = "phone")))]
+    {
+        bundle(&std::env::current_exe().ok()?)
+    }
+    #[cfg(not(any(windows, target_os = "macos", feature = "phone")))]
     std::env::var_os("APPIMAGE").map(PathBuf::from)
+}
+
+/// The .app a program is in (`<app>/Contents/MacOS/<program>`).
+#[cfg(target_os = "macos")]
+fn bundle(exe: &Path) -> Option<PathBuf> {
+    exe.ancestors().nth(3).filter(|p| p.extension().is_some_and(|e| e == "app")).map(Path::to_path_buf)
+}
+
+/// Whether this copy runs from where nothing can replace it: on macOS, its disk image, or
+/// the read-only copy the system runs of a downloaded app that was never moved.
+pub fn read_only() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        target().is_some_and(|app| on_read_only_volume(&app))
+    }
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+#[cfg(target_os = "macos")]
+fn on_read_only_volume(p: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(path) = std::ffi::CString::new(p.as_os_str().as_bytes()) else { return false };
+    // SAFETY: a NUL-terminated path, and a struct statfs fills
+    unsafe {
+        let mut s: libc::statfs = std::mem::zeroed();
+        libc::statfs(path.as_ptr(), &mut s) == 0 && s.f_flags & libc::MNT_RDONLY as u32 != 0
+    }
 }
 
 /// Android: the release's APK downloaded to `to` and checked against its SHA256SUMS. The
@@ -328,9 +365,15 @@ pub fn install(r: &Release, old: &Path, progress: impl Fn(u64, u64), cancel: &At
         if got != want {
             return Err(tr("The download does not match the release's checksum").into());
         }
+        #[cfg(target_os = "macos")]
+        {
+            swap_from_image(old, &part, &new)
+        }
+        #[cfg(not(target_os = "macos"))]
         swap(old, &part, &new)
     });
-    if res.is_err() {
+    // the disk image stays behind even when it went well
+    if res.is_err() || cfg!(target_os = "macos") {
         let _ = std::fs::remove_file(&part);
     }
     res.map(|aside| Installed { file: new, aside })
@@ -365,17 +408,59 @@ fn download(url: &str, to: &Path, size: u64, progress: &impl Fn(u64, u64), cance
     Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
+/// macOS: the .app in the disk image `dmg` takes the old one's place. It is copied beside
+/// it first, so that the swap is two renames.
+#[cfg(target_os = "macos")]
+fn swap_from_image(old: &Path, dmg: &Path, new: &Path) -> Result<Option<PathBuf>, String> {
+    let err = |e: &dyn std::fmt::Display| trf("Could not write {} ({})", &[&new.display(), e]);
+    let run = |c: &mut std::process::Command| match c.output() {
+        Ok(o) if o.status.success() => Ok(()),
+        Ok(o) => Err(err(&String::from_utf8_lossy(&o.stderr).trim())),
+        Err(e) => Err(err(&e)),
+    };
+    let volume = std::env::temp_dir().join(format!("mhgu-update-image-{}", std::process::id()));
+    std::fs::create_dir_all(&volume).map_err(|e| err(&e))?;
+    let copy = old.with_file_name(format!("{}.new", old.file_name().unwrap().to_string_lossy()));
+    let _ = std::fs::remove_dir_all(&copy);
+    let hdiutil = || std::process::Command::new("/usr/bin/hdiutil");
+    let res = run(hdiutil().args(["attach", "-nobrowse", "-noautoopen", "-readonly", "-mountpoint"]).arg(&volume).arg(dmg)).and_then(|()| {
+        // the name packaging/macos.sh gives it
+        let copied = run(std::process::Command::new("/usr/bin/ditto").arg(volume.join("MHGU Save Editor.app")).arg(&copy));
+        let _ = run(hdiutil().args(["detach", "-force"]).arg(&volume));
+        copied.and_then(|()| swap(old, &copy, new))
+    });
+    let _ = std::fs::remove_dir(&volume);
+    if res.is_err() {
+        let _ = std::fs::remove_dir_all(&copy);
+    }
+    res
+}
+
 /// The new file takes the old one's place. A running AppImage can be deleted (it stays
-/// mounted until it exits); a running .exe only renamed: returned, to delete later.
+/// mounted until it exits), and so can a running .app; a running .exe only renamed:
+/// returned, to delete later.
 fn swap(old: &Path, part: &Path, new: &Path) -> Result<Option<PathBuf>, String> {
-    let err = |e: std::io::Error| trf("Could not replace {} ({})", &[&old.display(), &e]);
-    if cfg!(windows) {
+    let err = |e: std::io::Error| match e.raw_os_error() {
+        // EPERM: since macOS 13 an app needs a permission to change another one, and
+        // without a developer's signature the new version may count as another
+        Some(1) if cfg!(target_os = "macos") => {
+            tr("macOS blocked it: allow MHGU Save Editor in System Settings → Privacy & Security → App Management, then try again").into()
+        }
+        _ => trf("Could not replace {} ({})", &[&old.display(), &e]),
+    };
+    if cfg!(any(windows, target_os = "macos")) {
         let aside = old.with_file_name(format!("{}.old", old.file_name().unwrap().to_string_lossy()));
-        let _ = std::fs::remove_file(&aside);
+        // the .app is a folder, and no rename replaces one
+        let delete = |p: &Path| if cfg!(target_os = "macos") { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+        let _ = delete(&aside);
         std::fs::rename(old, &aside).map_err(err)?;
         if let Err(e) = std::fs::rename(part, new) {
             let _ = std::fs::rename(&aside, old);
             return Err(err(e));
+        }
+        if cfg!(target_os = "macos") {
+            let _ = delete(&aside);
+            return Ok(None);
         }
         Ok(Some(aside))
     } else {
@@ -399,6 +484,14 @@ pub fn cleanup() {
 
 /// Start the updated file, on the open save if any.
 pub fn restart(exe: &Path, save: Option<&Path>) -> std::io::Result<()> {
+    #[cfg(target_os = "macos")]
+    let mut c = {
+        // -n: beside this one, which is about to quit
+        let mut c = std::process::Command::new("/usr/bin/open");
+        c.arg("-n").arg(exe).arg("--args");
+        c
+    };
+    #[cfg(not(target_os = "macos"))]
     let mut c = std::process::Command::new(exe);
     c.args(save);
     // the AppImage runtime's variables describe this AppImage, not the new one
@@ -486,6 +579,49 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&new).unwrap(), "new");
         assert!(!part.exists());
         assert!(!old.exists() || cfg!(windows));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn the_app_is_found_and_its_place_checked() {
+        let app = Path::new("/Applications/MHGU Save Editor.app");
+        assert_eq!(bundle(&app.join("Contents/MacOS/mhgu-editor")).as_deref(), Some(app));
+        assert_eq!(bundle(Path::new("/src/app/target/release/mhgu-editor")), None);
+        // the system's own volume is read-only
+        assert!(on_read_only_volume(Path::new("/")));
+        assert!(!on_read_only_volume(&std::env::temp_dir()));
+    }
+
+    /// The .app of a disk image made like the release's replaces the old one, and nothing
+    /// else is left beside it.
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn swap_replaces_the_app_from_its_image() {
+        let d = std::env::temp_dir().join(format!("mhgu-app-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let name = "MHGU Save Editor.app";
+        let program = "Contents/MacOS/mhgu-editor";
+        for (folder, text) in [("image", "new"), ("Applications", "old")] {
+            std::fs::create_dir_all(d.join(folder).join(name).join("Contents/MacOS")).unwrap();
+            std::fs::write(d.join(folder).join(name).join(program), text).unwrap();
+        }
+        let old = d.join("Applications").join(name);
+        std::fs::write(old.join("Contents/gone"), "").unwrap();
+        let made = std::process::Command::new("hdiutil").args(["create", "-quiet", "-srcfolder"]).arg(d.join("image")).arg(d.join("new.dmg")).status();
+        assert!(made.unwrap().success());
+        // named as the download is
+        let dmg = d.join("new.app.part");
+        std::fs::rename(d.join("new.dmg"), &dmg).unwrap();
+        assert_eq!(swap_from_image(&old, &dmg, &old), Ok(None));
+        assert_eq!(std::fs::read_to_string(old.join(program)).unwrap(), "new");
+        assert!(!old.join("Contents/gone").exists());
+        assert_eq!(std::fs::read_dir(d.join("Applications")).unwrap().count(), 1);
+        // an image that cannot be opened leaves the app as it was
+        std::fs::write(&dmg, "not an image").unwrap();
+        assert!(swap_from_image(&old, &dmg, &old).is_err());
+        assert_eq!(std::fs::read_to_string(old.join(program)).unwrap(), "new");
+        assert_eq!(std::fs::read_dir(d.join("Applications")).unwrap().count(), 1);
         std::fs::remove_dir_all(&d).unwrap();
     }
 

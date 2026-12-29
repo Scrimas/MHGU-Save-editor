@@ -35,7 +35,8 @@ pub fn fit_scale(ui: &AppWindow) {
         }
         let to = settings::SCALES.iter().copied().filter(|&p| p > 0 && fits(p)).max().unwrap_or(0);
         settings::update(|s| s.scale = to);
-        let Some(exe) = update::target().or_else(|| std::env::current_exe().ok()) else { return };
+        // (macOS: the program in the .app, which is a folder)
+        let Some(exe) = update::target().filter(|p| p.is_file()).or_else(|| std::env::current_exe().ok()) else { return };
         let started = std::process::Command::new(exe)
             .args(std::env::args_os().skip(1))
             .env_remove("SLINT_SCALE_FACTOR")
@@ -132,7 +133,12 @@ fn system_info(s: &settings::Settings) -> String {
         Some(0) => "system".into(),
         Some(n) => format!("{n} %"),
     };
-    let packaged = if update::target().is_some() { if cfg!(windows) { ".exe" } else { "AppImage" } } else { "other" };
+    let packaged = match update::target() {
+        None => "other",
+        Some(_) if cfg!(windows) => ".exe",
+        Some(_) if cfg!(target_os = "macos") => ".app",
+        Some(_) => "AppImage",
+    };
     format!(
         "MHGU Save Editor {}\nSystem: {os}\nRun as: {packaged}\nDrawing: {drawing}\nInterface size: {scale}\nLanguage: {}\nGame assets: {}",
         VERSION,

@@ -278,7 +278,7 @@ msgid "Update to {}…"
 msgstr ""
 
 #: app/gui/ui/app.slint
-msgid "Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
+msgid "Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
 msgstr ""
 
 #: app/gui/src/views/update_ui.rs app/gui/ui/app.slint
@@ -3668,6 +3668,10 @@ msgstr ""
 
 #: app/gui/src/update.rs
 msgid "Cancelled"
+msgstr ""
+
+#: app/gui/src/update.rs
+msgid "macOS blocked it: allow MHGU Save Editor in System Settings → Privacy & Security → App Management, then try again"
 msgstr ""
 
 #: app/gui/src/update.rs
@@ -7091,6 +7095,11 @@ msgstr ""
 
 #: app/gui/src/views/update_ui.rs
 #. placeholders: {} in order, {0} {1} by position
+msgid "You have {}. macOS runs this copy from a read-only place (the disk image, or a download never moved), so it cannot replace itself: in Finder, move the app to Applications, open it from there, then update."
+msgstr ""
+
+#: app/gui/src/views/update_ui.rs
+#. placeholders: {} in order, {0} {1} by position
 msgid "You have {}. The new version ({}) is downloaded from GitHub and checked against the release's SHA-256 checksums, then Android asks you to install it. Saves, snapshots and settings are not touched."
 msgstr ""
 
@@ -7111,7 +7120,7 @@ msgstr ""
 
 #: app/gui/src/views/update_ui.rs
 #. placeholders: {} in order, {0} {1} by position
-msgid "You have {}. Only the AppImage and the Windows .exe replace themselves: download this version from the release page."
+msgid "You have {}. Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page."
 msgstr ""
 
 #: app/gui/src/views/update_ui.rs

@@ -801,7 +801,7 @@ component VersionDetails inherits VerticalLayout {
         }
     }
     if root.i >= 0 && !root.v.current && !root.v.installable: Muted {
-        text: @tr("Only the AppImage and the Windows .exe replace themselves: download this version from the release page.");
+        text: @tr("Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page.");
     }
     if root.i >= 0 && !root.v.current && !root.v.updates-itself: Callout {
         text: @tr("{} cannot update itself: to come back, download a newer version from the release page.", root.v.version);

@@ -8,15 +8,22 @@ use std::path::{Path, PathBuf};
 /// A kind of file: its name in the dialog and its extensions ("*": any file).
 pub type Kind<'a> = (&'a str, &'a [&'a str]);
 
+/// The dialog with a filter per kind. rfd's macOS dialog takes "*" as an extension, not as
+/// any file: with such a kind it gets no filter there.
+#[cfg(feature = "desktop")]
+fn filtered(d: rfd::FileDialog, kinds: &[Kind]) -> rfd::FileDialog {
+    if cfg!(target_os = "macos") && kinds.iter().any(|k| k.1.contains(&"*")) {
+        return d;
+    }
+    kinds.iter().fold(d, |d, (name, exts)| d.add_filter(*name, exts))
+}
+
 /// Asks for a file to open; `done` gets its path (Android: the name the picker shows) and
 /// its bytes, or why they could not be read.
 pub fn open_file(title: &str, kinds: &[Kind], dir: Option<&Path>, done: impl FnOnce(Result<(PathBuf, Vec<u8>), String>) + 'static) {
     #[cfg(feature = "desktop")]
     {
-        let mut d = rfd::FileDialog::new().set_title(title);
-        for (name, exts) in kinds {
-            d = d.add_filter(*name, exts);
-        }
+        let mut d = filtered(rfd::FileDialog::new().set_title(title), kinds);
         if let Some(dir) = dir {
             d = d.set_directory(dir);
         }
@@ -36,7 +43,7 @@ pub fn open_file(title: &str, kinds: &[Kind], dir: Option<&Path>, done: impl FnO
 pub fn save_file(title: &str, kind: Kind, name: &str, dir: Option<&Path>, bytes: Vec<u8>, done: impl FnOnce(Result<(), String>) + 'static) {
     #[cfg(feature = "desktop")]
     {
-        let mut d = rfd::FileDialog::new().set_title(title).add_filter(kind.0, kind.1).set_file_name(name);
+        let mut d = filtered(rfd::FileDialog::new().set_title(title), &[kind]).set_file_name(name);
         if let Some(dir) = dir {
             d = d.set_directory(dir);
         }

@@ -13,7 +13,8 @@ cargo build --release
 ```
 
 The binary is `app/target/release/mhgu-editor`. `app/packaging/build.sh` makes the
-AppImage and the Windows `.exe` (see its header for the toolchain).
+AppImage and the Windows `.exe` (see its header for the toolchain). On a Mac,
+`app/packaging/macos.sh` makes the `.app` and the `.dmg`.
 
 The Android app is [`android`](android), Kotlin and Jetpack Compose over the same Rust
 library. It needs a JDK (17 or newer), the Android SDK (`ANDROID_HOME`) with an NDK, and
@@ -49,9 +50,9 @@ them.
 ## Updates
 
 On start the editor asks GitHub for a newer release. A downloaded file is checked against
-the release's SHA-256 sums before it takes the place of the old one. The sums come from
-the same release, so they catch a broken download, not a release published by someone
-else.
+the release's SHA-256 sums before it takes the place of the old one (on macOS, the `.app`
+in the downloaded `.dmg` does). The sums come from the same release, so they catch a broken
+download, not a release published by someone else.
 
 ## Translations
 

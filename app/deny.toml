@@ -2,8 +2,8 @@
 # where crates come from. CI runs it; locally: cargo deny --manifest-path app/Cargo.toml check
 
 [graph]
-# the two release builds, and the Windows CI tests (MSVC)
-targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu", "x86_64-pc-windows-msvc"]
+# the Linux, Windows and macOS release builds, and the Windows CI tests (MSVC)
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu", "x86_64-pc-windows-msvc", "aarch64-apple-darwin"]
 
 [advisories]
 # an unmaintained crate deep in Slint's tree is not ours to replace: only our direct

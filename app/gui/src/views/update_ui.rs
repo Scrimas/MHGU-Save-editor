@@ -27,7 +27,7 @@ pub(super) fn set_update(ui: &AppWindow, state: &str, status: String, body: Stri
         status: format!("{VERSION}{}{status}", if status.is_empty() { "" } else { " · " }).into(),
         body: body.into(),
         progress,
-        can_install: update::target().is_some() && r.as_ref().is_some_and(|r| r.size().is_some() && !(ANDROID && older(&r.version))),
+        can_install: update::target().is_some() && !update::read_only() && r.as_ref().is_some_and(|r| r.size().is_some() && !(ANDROID && older(&r.version))),
         older: r.as_ref().is_some_and(|r| older(&r.version)),
         updates_itself: r.as_ref().is_none_or(|r| r.updates_itself()),
     });
@@ -43,6 +43,10 @@ pub(super) fn update_available(ui: &AppWindow) {
             "You have {}. Android installs only newer versions over the app. To go back to {}, uninstall the app (its settings and snapshots go with it, your saves stay), then install that version's APK from its release page.",
             &[&VERSION, &r.version],
         ),
+        _ if update::read_only() => trf(
+            "You have {}. macOS runs this copy from a read-only place (the disk image, or a download never moved), so it cannot replace itself: in Finder, move the app to Applications, open it from there, then update.",
+            &[&VERSION],
+        ),
         (Some(_), Some(n)) if ANDROID => trf(
             "You have {}. The new version ({}) is downloaded from GitHub and checked against the release's SHA-256 checksums, then Android asks you to install it. Saves, snapshots and settings are not touched.",
             &[&VERSION, &mb(n)],
@@ -56,7 +60,10 @@ pub(super) fn update_available(ui: &AppWindow) {
             &[&VERSION, &mb(n), &file_name(&t)],
         ),
         (Some(_), None) => trf("You have {}. This release has no file for this system: see its page.", &[&VERSION]),
-        (None, _) => trf("You have {}. Only the AppImage and the Windows .exe replace themselves: download this version from the release page.", &[&VERSION]),
+        (None, _) => trf(
+            "You have {}. Only the AppImage, the Windows .exe and the macOS app replace themselves: download this version from the release page.",
+            &[&VERSION],
+        ),
     };
     if back && !ANDROID {
         // the published versions after it, up to this one

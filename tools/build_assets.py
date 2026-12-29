@@ -2,7 +2,8 @@
 """Build the save editor's game-asset pack from a RomFS dump. Pure stdlib.
 
     build_assets.py [ROMFS] [OUT] [UPDATE] [DE]
-    ROMFS  plain base-game RomFS image (default scratch/base_romfs.bin)
+    ROMFS  plain base-game RomFS image (default scratch/base_romfs.bin), or a folder
+           holding its files extracted (nativeNX/...)
     OUT    output folder (default app/assets/gen; gitignored, never commit it:
            it holds Capcom's icons and text)
     UPDATE folder holding the 1.4 update's RomFS files extracted loose (nativeNX/...;
@@ -96,6 +97,16 @@ class RomFS:
 
     def read(s, name):
         o, n = s.files[name]; return s._rd(o, n)
+
+
+class Folder:
+    """A RomFS extracted to a folder, read like the image."""
+    def __init__(s, root):
+        s.root = root
+
+    def read(s, name):
+        with open(os.path.join(s.root, name.lstrip('/')), 'rb') as f:
+            return f.read()
 
 
 def arc(d):
@@ -256,7 +267,7 @@ def item_rect(icon):
 def main(romfs, out, update, de=None):
     if de:
         DE.update(json.load(open(de, encoding='utf-8')))
-    R = RomFS(romfs)
+    R = Folder(romfs) if os.path.isdir(romfs) else RomFS(romfs)
     for sub in ('monsters', 'awards'):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
     P = lambda *a: os.path.join(out, *a)

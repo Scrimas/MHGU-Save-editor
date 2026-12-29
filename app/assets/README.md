@@ -26,6 +26,8 @@ placeholder icons and `#ID` instead of names. With your own dump of the game:
 
     python3 tools/build_assets.py path/to/base_romfs.bin app/assets/gen path/to/update_files
 
+The first path can also be a folder with the RomFS extracted (the one holding `nativeNX/`).
+
 The Chinese names come from the 1.4 update only: `path/to/update_files` holds its RomFS
 files extracted loose (`nativeNX/...`), at least `chT/`, `chS/` and `loc/arc/quest/`.
 
