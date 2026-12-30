@@ -1,8 +1,7 @@
 //! My Sets, Palico equipment sets, and what the hunter has on besides the gear: armor
 //! pigment, hunting style and Hunter Arts (docs/07-equipment.md, docs/11-save-map.md).
 //!
-//! My Set, 136 B from `MY_SETS` (the loader's record boundary, 6 bytes after the one
-//! `equipment::MY_SETS` counts from):
+//! My Set, 136 B from `MY_SETS` (the loader's record boundary):
 //!   +0x00 char[42] name ("---" unused)       +0x2A 7 × u16 hunter box index (0xFFFF none)
 //!   +0x38 7 × 3 × u16 the pieces' decorations +0x64 5 × RGBA pigment (chest … head)
 //!   +0x78 5 × u8 colour mode                  +0x7D 5 × u8 1 = the armor's own colour
@@ -14,6 +13,9 @@
 //!
 //! Palico set, 68 B from `PALICO_SETS`: +0x00 char[42] name, +0x2A 3 × u16 Palico box
 //! index (weapon, head, body), +0x30 3 × u8 (1 in every unused set), then zeros.
+//!
+//! MHGU Definitive Edition 6.1.0 has 200 My Sets off a Switch: sets 40..199, the same
+//! records, are in its pair files (`Save::de_room`, `DE_SETS`). DERIVED
 //!
 //! CONFIRMED in game (2026-10-10): a My Set's name, pieces with their decoration copies,
 //! pigment, own-colour flags and modes, style, arts and SP bits, and `save_current`; what
@@ -28,10 +30,12 @@
 
 use crate::character::{LOOK_COLOURS, LOOKS};
 use crate::equipment::{self, Owner};
-use crate::save::Save;
+use crate::save::{DE_SETS, Save};
 
 pub const MY_SETS: usize = 0x208CE;
 pub const MY_SETS_N: usize = 40;
+/// With Definitive Edition's (`my_sets_n`).
+pub const DE_MY_SETS_N: usize = MY_SETS_N + crate::modsave::EQ_SET_N;
 pub const MY_SET: usize = 136;
 pub const PALICO_SETS: usize = 0x21E0E;
 pub const PALICO_SETS_N: usize = 24;
@@ -170,9 +174,23 @@ impl MySet {
     }
 }
 
-fn my_set_at(base: usize, k: usize) -> usize {
-    assert!(k < MY_SETS_N, "My Set {k}");
-    base + MY_SETS + MY_SET * k
+/// Whether the mod's My Set record `r` holds a set; one it does not store is all zero.
+pub fn record_used(r: &[u8]) -> bool {
+    r.iter().any(|&b| b != 0) && (r[STYLE] != NO_STYLE || r[GEAR..GEAR + 2 * PIECES].iter().any(|&b| b != 0xFF))
+}
+
+/// The My Sets of the character at `base`: 200 once Definitive Edition 6.1.0 or later saved
+/// it (the game names every set at its first save), else 40. An older release refuses a
+/// pair file with sets in it, equipment included, so none is started here.
+pub fn my_sets_n(s: &Save, base: usize) -> usize {
+    let started = s.de_eq() && s.get(s.de_room(base) + DE_SETS, crate::modsave::EQ_SET_BYTES).iter().any(|&b| b != 0);
+    if started { DE_MY_SETS_N } else { MY_SETS_N }
+}
+
+/// Where My Set `k`'s record is.
+pub fn my_set_at(s: &Save, base: usize, k: usize) -> usize {
+    assert!(k < DE_MY_SETS_N, "My Set {k}");
+    if k < MY_SETS_N { base + MY_SETS + MY_SET * k } else { s.de_room(base) + DE_SETS + MY_SET * (k - MY_SETS_N) }
 }
 
 fn palico_set_at(base: usize, k: usize) -> usize {
@@ -185,7 +203,16 @@ fn rgba(s: &Save, at: usize) -> [[u8; 4]; 5] {
 }
 
 pub fn my_set(s: &Save, base: usize, k: usize) -> MySet {
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
+    // a set the mod's file does not store: its zeros are no box index
+    if k >= MY_SETS_N && s.get(o, MY_SET).iter().all(|&b| b == 0) {
+        return MySet {
+            name: UNUSED_NAME.into(),
+            gear: [NO_BOX; PIECES],
+            pigment: Pigment { rgba: [[0; 4]; 5], own: [true; 5] },
+            arts: Arts { style: NO_STYLE, ids: [0; 3], sp: 0 },
+        };
+    }
     MySet {
         name: s.str(o, NAME_LEN),
         gear: std::array::from_fn(|p| s.u16(o + GEAR + 2 * p)),
@@ -210,14 +237,14 @@ pub fn default_name(k: usize) -> String {
 }
 
 pub fn set_my_set_name(s: &mut Save, base: usize, k: usize, name: &str) {
-    s.set_str(my_set_at(base, k), NAME_LEN, &fit_name(name, k));
+    s.set_str(my_set_at(s, base, k), NAME_LEN, &fit_name(name, k));
 }
 
 /// Piece `p` (0 weapon, 1-5 head … legs, 6 talisman) of set `k`: hunter box entry `i`,
 /// with a copy of its decorations, or none.
 pub fn set_my_set_piece(s: &mut Save, base: usize, k: usize, p: usize, i: Option<usize>) {
     assert!(p < PIECES, "piece {p}");
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     let decos = i.map_or([0; 3], |i| equipment::get(s, base, Owner::Hunter, i).decos());
     s.set_u16(o + GEAR + 2 * p, i.map_or(NO_BOX, |i| i as u16));
     for (j, d) in decos.into_iter().enumerate() {
@@ -228,7 +255,7 @@ pub fn set_my_set_piece(s: &mut Save, base: usize, k: usize, p: usize, i: Option
 /// A custom colour for part `p` of set `k`: the RGBA, colour mode 0, not the own colour.
 pub fn set_my_set_colour(s: &mut Save, base: usize, k: usize, p: usize, [r, g, b]: [u8; 3]) {
     assert!(p < 5, "pigment part {p}");
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     s.put(o + PIGMENT + 4 * p, &[r, g, b, 0xFF]);
     s.set_u8(o + MODES + p, 0);
     s.set_u8(o + OWN + p, 0);
@@ -237,13 +264,13 @@ pub fn set_my_set_colour(s: &mut Save, base: usize, k: usize, p: usize, [r, g, b
 /// Part `p` of set `k` back to the armor's own colour (the flag; the RGBA stays).
 pub fn set_my_set_own_colour(s: &mut Save, base: usize, k: usize, p: usize) {
     assert!(p < 5, "pigment part {p}");
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     s.set_u8(o + MODES + p, 0);
     s.set_u8(o + OWN + p, 1);
 }
 
 pub fn set_my_set_arts(s: &mut Save, base: usize, k: usize, a: Arts) {
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     s.set_u8(o + STYLE, a.style);
     for (j, &id) in a.ids.iter().enumerate() {
         s.set_u8(o + ARTS + j, id);
@@ -255,7 +282,7 @@ pub fn set_my_set_arts(s: &mut Save, base: usize, k: usize, a: Arts) {
 /// with its decorations, the pigment with its flags and modes, style, arts and SP bits.
 /// An unused set gets the game's default name.
 pub fn save_current(s: &mut Save, base: usize, k: usize) {
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     if !my_set(s, base, k).used() {
         s.set_str(o, NAME_LEN, &default_name(k));
     }
@@ -275,7 +302,7 @@ pub fn save_current(s: &mut Save, base: usize, k: usize) {
 
 /// Set `k` as a new character's unused one: "---", no gear, no colours, style 6.
 pub fn clear_my_set(s: &mut Save, base: usize, k: usize) {
-    let o = my_set_at(base, k);
+    let o = my_set_at(s, base, k);
     let mut v = [0u8; MY_SET];
     v[..UNUSED_NAME.len()].copy_from_slice(UNUSED_NAME.as_bytes());
     v[GEAR..GEAR + 2 * PIECES].fill(0xFF);
@@ -321,8 +348,16 @@ pub fn set_palico_set_piece(s: &mut Save, base: usize, k: usize, p: usize, i: Op
 /// My Set `from` moves to place `to`, the sets between shifting one place (records are
 /// self-contained: nothing else in the save points at a set's place).
 pub fn move_my_set(s: &mut Save, base: usize, from: usize, to: usize) {
-    assert!(from < MY_SETS_N && to < MY_SETS_N, "My Set {from} -> {to}");
-    s.move_record(base + MY_SETS, MY_SET, from, to);
+    let v = s.get(my_set_at(s, base, from), MY_SET).to_vec();
+    // GU's 40 records and the mod's are not next to each other: one place at a time
+    let mut k = from;
+    while k != to {
+        let next = if from < to { k + 1 } else { k - 1 };
+        let x = s.get(my_set_at(s, base, next), MY_SET).to_vec();
+        s.put(my_set_at(s, base, k), &x);
+        k = next;
+    }
+    s.put(my_set_at(s, base, to), &v);
 }
 
 pub fn move_palico_set(s: &mut Save, base: usize, from: usize, to: usize) {
@@ -421,6 +456,30 @@ mod tests {
         assert_eq!(palico_set(&s, SLOT1_BASE, 0).name, "P1");
         assert_eq!(palico_set(&s, SLOT1_BASE, 1).name, "P0");
         assert_eq!(palico_set(&s, SLOT1_BASE, 4).name, palico_set(&blank(), SLOT1_BASE, 4).name, "the rest untouched");
+    }
+
+    #[test]
+    fn sets_past_gus_last_are_in_the_mods_room() {
+        let mut s = blank();
+        let b = SLOT1_BASE;
+        s.set_de(true, true);
+        assert_eq!(my_sets_n(&s, b), MY_SETS_N, "nothing of the mod's there yet");
+        for k in 38..DE_MY_SETS_N {
+            clear_my_set(&mut s, b, k);
+        }
+        assert_eq!(my_sets_n(&s, b), DE_MY_SETS_N);
+        for k in [38, 39, 40, 41] {
+            set_my_set_name(&mut s, b, k, &format!("M{k}"));
+        }
+        // across GU's last set, both ways
+        move_my_set(&mut s, b, 38, 41);
+        let names = |s: &Save| (38..42).map(|k| my_set(s, b, k).name).collect::<Vec<_>>();
+        assert_eq!(names(&s), ["M39", "M40", "M41", "M38"]);
+        move_my_set(&mut s, b, 41, 38);
+        assert_eq!(names(&s), ["M38", "M39", "M40", "M41"]);
+        // a set the file does not store is unused, not seven times entry 0
+        s.put(my_set_at(&s, b, 60), &[0; MY_SET]);
+        assert!(!my_set(&s, b, 60).used());
     }
 
     #[test]

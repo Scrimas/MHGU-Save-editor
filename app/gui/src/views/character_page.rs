@@ -37,8 +37,8 @@ pub(super) fn character_page(ui: &AppWindow, st: &State) {
         was_style: model((0..character::STYLES.len()).map(|k| was(Target::StyleUse(k))).collect()),
         quest_counter: p.quest_counter().min(i32::MAX as u32) as i32,
         courier_points: p.courier_points().min(i32::MAX as u32) as i32,
-        start_village: unlocks::START_PLACES.iter().position(|&v| v == unlocks::start_village(s, st.base())).map_or(-1, |i| i as i32),
-        start_places: strings(unlocks::START_PLACES.iter().map(|&v| {
+        start_village: unlocks::start_places(s).iter().position(|&v| v == unlocks::start_village(s, st.base())).map_or(-1, |i| i as i32),
+        start_places: strings(unlocks::start_places(s).iter().map(|&v| {
             let n = start_place_name(v);
             if unlocks::place_open(s, st.slot, v) { n } else { trf("{} · locked", &[&n]) }
         })),
@@ -221,7 +221,7 @@ fn set_village_life(ui: &AppWindow, s: &mut State, key: &str, v: i32) -> bool {
     let v = v.max(0) as u32;
     let why = match t {
         Target::StartVillage => {
-            let scene = unlocks::START_PLACES.get(v as usize).copied();
+            let scene = unlocks::start_places(s.save()).get(v as usize).copied();
             match scene {
                 Some(p) if !unlocks::place_open(s.save(), slot, p) => Some(trf("Not changed: you can't travel to {} yet", &[&start_place_name(p)])),
                 None => return true,
@@ -240,7 +240,8 @@ fn set_village_life(ui: &AppWindow, s: &mut State, key: &str, v: i32) -> bool {
         toast(ui, m, true);
         return true;
     }
-    let conf = Conf::Confirmed;
+    // the hubs, Definitive Edition's
+    let conf = if t == Target::StartVillage && matches!(unlocks::start_places(s.save())[v as usize], 0 | 7) { Conf::Derived } else { Conf::Confirmed };
     if refused(ui, conf) {
         return true;
     }
@@ -250,7 +251,7 @@ fn set_village_life(ui: &AppWindow, s: &mut State, key: &str, v: i32) -> bool {
             Target::QuestCounter => Char::new(&mut *sv, slot).set_quest_counter(v),
             Target::CourierPoints => Char::new(&mut *sv, slot).set_courier_points(v),
             Target::StartVillage => {
-                unlocks::set_start_village(sv, slot, unlocks::START_PLACES[v as usize]);
+                unlocks::set_start_village(sv, slot, unlocks::start_places(sv)[v as usize]);
             }
             _ => {
                 unlocks::set_housekeeper(sv, base, v as usize);

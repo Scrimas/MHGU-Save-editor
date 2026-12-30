@@ -52,8 +52,8 @@ pub(super) fn equip_picker(ui: &AppWindow, st: &State) {
             }
             match k {
                 Kind::Talisman => sub.push(tier_name(equipment::talisman_tier(p.id as u16)).into()),
-                // upgrade names past the max level and the limit break
-                Kind::Weapon(_) if p.names.len() == 3 && p.names[1] != p.name => sub.push(trf("then {}", &[&p.names[1..].join(", ")])),
+                // the names it takes as it is upgraded
+                Kind::Weapon(_) if p.names.get(1).is_some_and(|n| *n != p.name) => sub.push(trf("then {}", &[&p.names[1..].join(", ")])),
                 _ => {}
             }
             match (p.male, p.female) {

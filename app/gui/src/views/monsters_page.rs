@@ -143,8 +143,7 @@ fn de_rows(st: &State, f: &str, missing: bool) -> Vec<MonsterRow> {
                 Some((_, Some([mi, si, go]))) => trf("mini ≤ {} % · silver ≥ {} % · gold ≥ {} %", &[&at(mi), &at(si), &at(go)]),
                 _ => tr("no crowns").into(),
             };
-            let notes = monsters::de_notes(s, base, m);
-            let changed = monsters::de_get(o, base, m) != Some(r) || notes != monsters::de_notes(o, base, m);
+            let changed = monsters::de_get(o, base, m) != Some(r);
             let w = |x: Mon| if changed { st.was(Target::DeMonster(k, x)).into() } else { SharedString::default() };
             Some(MonsterRow {
                 index: (DE_ROW + k) as i32,
@@ -160,14 +159,15 @@ fn de_rows(st: &State, f: &str, missing: bool) -> Vec<MonsterRow> {
                 max: r.max as i32,
                 mini: crown.mini,
                 crown: crown.large as i32,
-                notes: notes.unwrap_or(false),
-                has_notes: notes.is_some(),
+                // the mod opens the page once a quest of the monster is cleared
+                notes: false,
+                has_notes: false,
                 thresholds: thresholds.into(),
                 was_hunts: w(Mon::Hunts),
                 was_captures: w(Mon::Captures),
                 was_min: w(Mon::Min),
                 was_max: w(Mon::Max),
-                was_notes: w(Mon::Notes),
+                was_notes: SharedString::default(),
                 changed,
                 warning: SharedString::default(),
             })
@@ -197,7 +197,10 @@ pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
             _ => Mon::Notes,
         };
         if let Some(k) = i.checked_sub(DE_ROW) {
-            // the counts were read in game, the sizes and the Notes bits not
+            if m == Mon::Notes {
+                return;
+            }
+            // the counts were read in game, the sizes not
             let conf = if matches!(m, Mon::Hunts | Mon::Captures) { Conf::Confirmed } else { Conf::Derived };
             if refused(&ui, conf) {
                 return;
@@ -207,10 +210,6 @@ pub(super) fn wire_monsters(ui: &AppWindow, st: &Shared) {
             let d = &monsters::DE_MONSTERS[k];
             let mut kept = true;
             s.edit(Edit::one(t, title, conf), |sv, base| {
-                if m == Mon::Notes {
-                    monsters::de_set_notes(sv, base, d, v != 0);
-                    return vec![];
-                }
                 let Some(r) = monsters::de_get(sv, base, d) else { return vec![] };
                 let (r, more) = with_field(r, m, v.clamp(0, 9999) as u16);
                 kept = monsters::de_set(sv, base, d, r);

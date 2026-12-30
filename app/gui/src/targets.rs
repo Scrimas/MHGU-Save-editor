@@ -765,7 +765,8 @@ impl Target {
                     Mon::Captures => num(r.captures),
                     Mon::Min => pct(r.min),
                     Mon::Max => pct(r.max),
-                    Mon::Notes => yes(monsters::de_notes(s, base, m).unwrap_or(false), tr("Unlocked"), tr("Locked")),
+                    // no such value: the mod opens the page once a quest of the monster is cleared
+                    Mon::Notes => String::new(),
                 }
             }
             Obtained => {
@@ -895,7 +896,8 @@ impl Target {
         v.extend((0..Owner::Hunter.len(s)).map(|i| Equip(Owner::Hunter, i)));
         v.extend((0..Owner::Palico.len(s)).map(|i| Equip(Owner::Palico, i)));
         v.push(Worn);
-        v.extend((0..sets::MY_SETS_N).flat_map(|k| SET_PARTS.map(|p| MySet(k, p))));
+        let my_sets = (0..3).map(|k| sets::my_sets_n(s, s.base(k))).max().unwrap_or(sets::MY_SETS_N);
+        v.extend((0..my_sets).flat_map(|k| SET_PARTS.map(|p| MySet(k, p))));
         v.extend((0..sets::PALICO_SETS_N).map(PalicoSet));
         let pal = [Pal::Name, Pal::Level, Pal::Exp, Pal::Bias, Pal::Greeting, Pal::Owner, Pal::Target, Pal::Moves, Pal::Skills, Pal::Looks, Pal::Gear];
         v.extend((0..palico::PLACES).flat_map(|i| pal.map(|f| Palico(i, f))));
@@ -913,7 +915,7 @@ impl Target {
         v.extend((0..132).map(Award));
         v.extend((0..DEVIANTS.len()).flat_map(|d| [Permits(d), PermitPoints(d, false), PermitPoints(d, true), Levels(d)]));
         v.extend((1..=monsters::N).flat_map(|i| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max, Mon::Notes].map(|f| Monster(i, f))));
-        v.extend((0..monsters::DE_MONSTERS.len()).flat_map(|k| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max, Mon::Notes].map(|f| DeMonster(k, f))));
+        v.extend((0..monsters::DE_MONSTERS.len()).flat_map(|k| [Mon::Hunts, Mon::Captures, Mon::Min, Mon::Max].map(|f| DeMonster(k, f))));
         v.push(Obtained);
         v.push(Wystones);
         v.extend((0..crate::assets::smithy_lists().len()).map(Smithy));
@@ -1032,7 +1034,7 @@ impl Target {
             DeMonster(k, f) => {
                 let m = &monsters::DE_MONSTERS[k];
                 match (m.slot, f) {
-                    (_, Mon::Notes) => m.notes.map_or(vec![], |b| vec![bit(base, monsters::NOTES, b), bit(base, monsters::NOTES_NEW, b)]),
+                    (_, Mon::Notes) => vec![],
                     (Some(i), _) => Monster(i, f).footprint(s, slot),
                     // a leased monster's record is somewhere in the mod's store
                     (None, _) => range(base + mhgu_save::destore::AT, mhgu_save::destore::LEN),
@@ -1078,7 +1080,7 @@ impl Target {
             StyleUse(k) => range(base + ch::STYLE_USE + 2 * k, 2),
             Slot(k) => [range(s.base(k), slots::LEN), range(save::SLOT_USED + k, 1), range(save::LAST_PLAYED, 1)].concat(),
             MySet(k, p) => {
-                let o = base + sets::MY_SETS + sets::MY_SET * k;
+                let o = sets::my_set_at(s, base, k);
                 match p {
                     SetPart::Name => range(o, sets::NAME_LEN),
                     // the seven box indices and the decorations copied with them
@@ -1187,8 +1189,7 @@ impl Target {
     /// Card monster log, the Palicoes' role flags).
     pub fn restore(&self, live: &mut Save, orig: &Save, slot: usize) {
         // a leased monster's record goes back by value: the store's other records stay
-        if let Target::DeMonster(k, f) = *self
-            && f != Mon::Notes
+        if let Target::DeMonster(k, _) = *self
             && monsters::DE_MONSTERS[k].slot.is_none()
         {
             let (m, base) = (&monsters::DE_MONSTERS[k], live.base(slot));

@@ -11,9 +11,11 @@
     DE     the items and gear a MHGU Definitive Edition release adds (that repo's
            tools/editor_export.py RELEASE): added to the tables and texts below, so
            its IDs are named like GU's; marked as the mod's (de_items, a piece's
-           "de"), which the editor offers on the mod's saves only; de_quests, the
-           release's quest list its save files split by, and de_quest_info, their
-           stars and titles
+           "de"), which the editor offers on the mod's saves only; so are the items and
+           gear GU has without a name, which it names (MHXX's collaborations);
+           de_quests, the release's quest list its save files split by, de_quest_info,
+           their stars and titles, and de_events, the titles of GU's unused event
+           quests it serves
 
 Writes:
   names.json       item, equipment, skill, monster, Palico support move and skill names; Guild
@@ -42,7 +44,8 @@ Tables the game builds in code (EXE, v1.4 main) are copied below with their addr
 import csv, glob, json, os, re, struct, sys, zlib
 
 # the Definitive Edition export (DE above); empty: GU's own tables only
-DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}, 'quests': [], 'quest_info': [], 'monsters': []}
+DE = {'release': '', 'langs': [], 'items': [], 'tables': {}, 'texts': {}, 'quests': [], 'quest_info': [], 'monsters': [],
+      'fills': {}, 'events': []}
 
 
 def de_tables(res):
@@ -64,11 +67,21 @@ def de_tables(res):
 
 
 def de_text(strs, name, lang):
-    """GMD strings `strs` of text `name` in game language `lang` with the mod's appended"""
+    """GMD strings `strs` of text `name` in game language `lang` with the mod's appended, and
+    its text for GU's unnamed entries (Western languages only: GU's Chinese has them)"""
     for base, text in DE['texts'].get(name, []):
         assert len(strs) == base, (name, lang, len(strs), base)
         strs = strs + text[DE['langs'].index(lang)]
+    if lang not in UPDATE_LANGS:
+        strs = list(strs)
+        for i, text in DE['fills'].get(name, {}).items():
+            strs[int(i)] = text[DE['langs'].index(lang)]
     return strs
+
+
+def de_named(name, per):
+    """The IDs GU has without a name in text `name` (`per` strings each) that the mod names"""
+    return {int(i) // per for i in DE['fills'].get(name, {})}
 
 # ---------------------------------------------------------------- containers
 class RomFS:
@@ -301,14 +314,16 @@ def main(romfs, out, update, de=None):
         names['items'][it['id']] = it['names'][0]
         names['item_icons'][str(it['id'])] = [it['icon'], it['colour'] % 17, it['rarity']]
         names['item_carry'][it['id']] = 99
-    names['de_items'] = sorted([it['id'] for it in DE['items']] + list(range(gu.get('table\\itemData', n), n)))
+    names['de_items'] = sorted({it['id'] for it in DE['items']} | de_named('itemData', 2) | set(range(gu.get('table\\itemData', n), n)))
     names['de_release'] = DE['release']
     # the quest list entries that are the mod's: its save files split by them
     names['de_quests'] = DE['quests']
-    # those quests on the editor's quest pages: questData star, English board title
+    # those quests on the editor's quest pages: questData star, English board title (none for
+    # one the mod dropped: only its list entry stays)
     info = {q['id']: q for q in DE['quest_info']}
     names['de_quest_info'] = [{'index': i, 'id': q, 'star': info[q]['star'], 'title': info[q]['titles'][DE['langs'].index('eng')]}
-                              for i, q in DE['quests']]
+                              for i, q in DE['quests'] if q in info]
+    names['de_events'] = {str(q['id']): q['titles'][DE['langs'].index('eng')] for q in DE['events']}
     # the mod's Smithy rows (create records appended to arc/facility/blacksmith.arc's
     # tables, tools/smithy_lists.py): per list, how many, and for armor the ID slots each
     # record fills
@@ -352,6 +367,17 @@ def main(romfs, out, update, de=None):
              'max_lv': b[8 + k * st + 9], 'lim': b[8 + k * st + 10],
              'level_slots': [slots.get(k, {}).get(n, 0) for n in range(1, max(slots.get(k, {0: 0})) + 1)]}
             for k in range(cnt)]
+        # the mod's trees: a line's weapons are the levels of its first record, level k + 1
+        # named by record head + k; the records behind it stay for older saves, never made
+        first = gu.get('table\\weapon%02dBaseData' % w, cnt)
+        for p in names['weapons'][str(cls)][first:]:
+            levels = p['max_lv'] + p['lim']
+            if levels > 1:
+                p['tree'] = True
+                p['names'] = tree_names(nm, p['id'], levels)
+            elif p['name'] == 'DUMMY':
+                p['retired'] = True
+                p['name'] = p['names'][1]
     # armor: armorSeriesData 127-B records, armor ID = series index; bytes 6-10 parts present,
     # 13/14 male/female, 103 mRare; names entry 10k + part - 1. 15/16 Blademaster / Gunner
     # of the series (Hunter's Helm 1/0, Hunter's Cap 0/1, Leather 1/1), but every head is
@@ -369,15 +395,15 @@ def main(romfs, out, update, de=None):
              'blade': 1 if p == 0 else a[8 + k * 127 + 15], 'gunner': 1 if p == 0 else a[8 + k * 127 + 16],
              'slots': a[8 + k * 127 + 108 + p]}
             for k in range(cnt) if a[8 + k * 127 + 6 + p]]
-    # the mod's pieces: past GU's own records
+    # the mod's pieces: past GU's own records, or named by it
+    def mark(pieces, table, named):
+        for p in pieces:
+            if p['id'] >= gu.get('table\\' + table, 1 << 30) or p['id'] in named:
+                p['de'] = True
     for cls, pieces in names['weapons'].items():
-        for p in pieces:
-            if p['id'] >= gu.get('table\\weapon%02dBaseData' % int(cls), 1 << 30):
-                p['de'] = True
+        mark(pieces, 'weapon%02dBaseData' % int(cls), de_named('weapon%02dMsgData' % int(cls), 6))
     for pieces in names['armor'].values():
-        for p in pieces:
-            if p['id'] >= gu.get('table\\armorSeriesData', 1 << 30):
-                p['de'] = True
+        mark(pieces, 'armorSeriesData', de_named('armorSeriesData', 10))
     # decorations: decoData 5-B records [size, skill, points, skill, points], record k =
     # item 2638 + k (sizes match every "Jwl N" name). DERIVED
     dd = res['table\\decoData']
@@ -395,14 +421,9 @@ def main(romfs, out, update, de=None):
     on = de_text(gmd(reng['eng\\table\\otArmorData_eng']), 'otArmorData', 'eng')
     names['palico_armor'] = {str(23 + p): [{'id': k, 'name': on[4 * k + p], 'rarity': oa[8 + k * 33 + 7] + 1} for k in range(1, len(on) // 4)]
                              for p in range(2)}
-    # the mod's Palico gear (6.0.0 and later), offered on its saves only
-    for p in names['palico_weapons']:
-        if p['id'] >= gu.get('table\\otWeaponData', 1 << 30):
-            p['de'] = True
+    mark(names['palico_weapons'], 'otWeaponData', de_named('otWeaponData', 2))
     for pieces in names['palico_armor'].values():
-        for p in pieces:
-            if p['id'] >= gu.get('table\\otArmorData', 1 << 30):
-                p['de'] = True
+        mark(pieces, 'otArmorData', de_named('otArmorData', 4))
     am = res['table\\amuletData']; amn = gmd(reng['eng\\table\\amuletData_eng'])[0::2]
     names['talismans'] = [{'id': k, 'name': amn[k], 'rarity': am[8 + k * 9 + 8] + 1}
                           for k in range(struct.unpack_from('<I', am, 4)[0])]
@@ -415,7 +436,7 @@ def main(romfs, out, update, de=None):
     # Palico skills (rOtSkill), name and description pairs: skill ID k -> entry 2k (0 "No
     # Skill"; the record's learned slots use 96 for none). 21 "Support Move +1" is the one
     # the equip limit counts (0xe8478). DERIVED
-    names['palico_skills'] = gmd(reng['eng\\table\\ot_skl_eng'])[0::2]
+    names['palico_skills'] = de_text(gmd(reng['eng\\table\\ot_skl_eng']), 'ot_skl', 'eng')[0::2]
     # Palico coats, byte +6 of the record's look block (Felyne, Melynx, Striped, Monotone,
     # Two-tone, Calico, Tabby: the 7 models of otomo/mod/skin): OtMenuMsg 17-23. DERIVED
     names['palico_coats'] = gmd(reng['eng\\table\\OtMenuMsg_eng'])[17:24]
@@ -470,7 +491,7 @@ def guild_card(R, lang):
     gc_scenes (GC_background, 136, then descriptions), gc_poses (GuildCardMsg 235-256:
     Stand … Beam Fire, 22). The counts match the unlock maps of S +0x9d0, +0xbbc, +0xbec,
     +0xc64 (docs/11-save-map.md). DERIVED"""
-    g = lambda n: gmd(R.read('/nativeNX/%s/table/%s_%s.gmd' % (lang, n, lang)))
+    g = lambda n: de_text(gmd(R.read('/nativeNX/%s/table/%s_%s.gmd' % (lang, n, lang))), n, lang)
     return {'gc_words': g('GC_Title_1')[:1309], 'gc_links': g('GC_Title_2')[:121],
             'gc_scenes': g('GC_background')[:136], 'gc_poses': g('GuildCardMsg')[235:257]}
 
@@ -493,6 +514,12 @@ def unlock_names(R, lang):
             'gallery': [gal[i] for i in GALLERY], 'tips': [tips[i] for i in TIPS]}
 
 
+def tree_names(nm, head, levels):
+    """The names of tree weapon `head` by level, of the class's names `nm` (3 a weapon): its
+    own, then each record behind it at its only, so last, level."""
+    return [nm[3 * head]] + [nm[3 * (head + k) + 1] for k in range(1, levels)]
+
+
 def quest_text(R, lang):
     """Quest board texts of one language (tools/quest_info.py): quest_text, quest ID ->
     [main objective, subquest] (questData entries 4 and 6; "" without a subquest, which is
@@ -509,6 +536,9 @@ def quest_text(R, lang):
             t = gmd(R.read('/nativeNX/%s/quest/questData/questData_%07d_%s.gmd' % (lang, int(r['quest_id']), lang)))
             quests[r['quest_id']] = [nl(t[4]), nl(t[6]) if int(r['sub_reward']) else '']
             names[r['quest_id']] = t[0]
+    for q in DE['events']:
+        names[str(q['id'])] = (q['titles'][DE['langs'].index(lang)] if lang not in UPDATE_LANGS else
+                               gmd(R.read('/nativeNX/%s/quest/questData/questData_%07d_%s.gmd' % (lang, q['id'], lang)))[0])
     return {'quest_text': quests, 'quest_names': names, 'stages': {str(k): loc[e] for k, e in STAGE_TEXT.items()}}
 
 
@@ -519,7 +549,7 @@ def text(R, r, lang, eng=None):
       items, skills, skill_names, support_moves, palico_skills, palico_coats, monsters
                   lists by ID
                   (monsters: save index - 1)
-      weapons     class -> [[base, final, ultimate] per English piece]
+      weapons     class -> [[base, final, ultimate] per English piece] (a tree's: per level)
       armor, palico_armor   part -> [name per English piece]
       palico_weapons, talismans   [name per English piece]
       gc_words, gc_links, gc_scenes, gc_poses   lists by ID (guild_card)
@@ -553,7 +583,10 @@ def text(R, r, lang, eng=None):
     out['weapons'] = {}
     for cls, pieces in eng['weapons'].items():
         nm = g('table\\weapon%02dMsgData' % int(cls))[0::2]
-        out['weapons'][cls] = [nm[3 * p['id']:3 * p['id'] + 3] for p in pieces]
+        out['weapons'][cls] = [tree_names(nm, p['id'], len(p['names'])) if p.get('tree') else
+                               # a retired record's first name is DUMMY in every language
+                               [nm[3 * p['id'] + 1]] * 3 if p.get('retired') else nm[3 * p['id']:3 * p['id'] + 3]
+                               for p in pieces]
     an = g('table\\armorSeriesData')
     out['armor'] = {part: [an[10 * p['id'] + int(part) - 1] for p in pieces] for part, pieces in eng['armor'].items()}
     wn, on = g('table\\otWeaponData'), g('table\\otArmorData')

@@ -206,7 +206,7 @@ pub fn referenced(s: &Save, base: usize, owner: Owner) -> BTreeSet<usize> {
     match owner {
         Owner::Hunter => {
             v.extend((0..sets::PIECES).map(|p| s.u16(base + equipment::WORN + 2 * p) as usize));
-            for k in 0..sets::MY_SETS_N {
+            for k in 0..sets::my_sets_n(s, base) {
                 v.extend(sets::my_set(s, base, k).gear.iter().map(|&g| g as usize));
             }
         }

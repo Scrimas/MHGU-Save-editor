@@ -197,7 +197,8 @@ fn import_character(ui: &AppWindow, st: &Shared, k: usize, p: PathBuf, f: Vec<u8
             return toast(ui, tr("Not imported: the file is not a character exported by this editor"), true);
         };
         if slots::importable(st.borrow().save(), &f) == Err(slots::ImportError::NoRoom) {
-            let sub = tr("Its item box past slot 2300 or its equipment past 2000 needs a save with Definitive Edition 4.0.2 or later, not from a Switch");
+            let sub =
+                tr("Its item box past slot 2300, equipment past 2000 or My Sets past 40 need a save with Definitive Edition 6.1.0 or later, not from a Switch");
             return toast_full(ui, trf("Not imported: this save cannot hold {}'s Definitive Edition items and gear", &[&name]), sub, "", ToastAct::None, true);
         }
         {

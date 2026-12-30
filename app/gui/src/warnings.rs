@@ -93,9 +93,9 @@ fn talisman_tables(t: &equipment::Talisman) -> Option<String> {
         .or_else(|| (t.slots > top).then(|| trf("at most {} slots on this talisman type", &[&top])))
 }
 
-/// Whether the asset pack names the piece of entry `e`. Without the pack every one passes.
+/// Whether the asset pack names the piece of entry `e` for this save. Without the pack every one passes.
 pub fn real_piece(owner: Owner, e: &Entry) -> bool {
-    !assets::available() || piece(owner, e.kind(), e.id()).is_some_and(|p| p.is_real())
+    !assets::available() || piece(owner, e.kind(), e.id()).is_some_and(|p| p.known())
 }
 
 /// An equipment box entry. Without the asset pack only the talisman rules apply.

@@ -158,8 +158,19 @@ pub(super) fn char_loadout(ui: &AppWindow, st: &State) {
     api.set_was_pigment(st.was(Target::Pigment).into());
 }
 
-fn sel(palico: bool) -> usize {
-    view(|v| if palico { v.palset_sel } else { v.set_sel }).max(0) as usize
+fn sel(st: &State, palico: bool) -> usize {
+    // another character may have fewer sets than the one it was selected on
+    let k = view(|v| if palico { v.palset_sel } else { v.set_sel }).max(0) as usize;
+    k.min(sets_n(st, palico) - 1)
+}
+
+fn sets_n(st: &State, palico: bool) -> usize {
+    if palico { sets::PALICO_SETS_N } else { sets::my_sets_n(st.save(), st.base()) }
+}
+
+/// My Sets past GU's 40 (Definitive Edition's) were not checked in game yet.
+fn my_set_conf(k: usize) -> Conf {
+    if k < sets::MY_SETS_N { Conf::Confirmed } else { Conf::Derived }
 }
 
 /// The set list (unused runs folded, reorder.rs) and the set selected.
@@ -175,12 +186,15 @@ pub(super) fn sets_page(ui: &AppWindow, st: &State, palico: bool) {
 /// What each My Set (or Palico set) holds, as the list shows it, and how many are used.
 fn set_slots(st: &State, palico: bool) -> (Vec<reorder::Slot>, usize) {
     let (s, base) = (st.save(), st.base());
-    let n = if palico { sets::PALICO_SETS_N } else { sets::MY_SETS_N };
-    let (at, size) = if palico { (sets::PALICO_SETS, sets::PALICO_SET) } else { (sets::MY_SETS, sets::MY_SET) };
+    let n = sets_n(st, palico);
     let mut slots = Vec::with_capacity(n);
     let mut used = 0;
     for k in 0..n {
-        let changed = st.changed(base + at + size * k, size);
+        let changed = if palico {
+            st.changed(base + sets::PALICO_SETS + sets::PALICO_SET * k, sets::PALICO_SET)
+        } else {
+            st.changed(sets::my_set_at(s, base, k), sets::MY_SET)
+        };
         let (name, sub, on) = if palico {
             let p = sets::palico_set(s, base, k);
             let v: Vec<String> = p.gear.iter().filter(|&&g| g != sets::NO_BOX).map(|&g| box_piece_value(s, base, Owner::Palico, g)).collect();
@@ -200,8 +214,7 @@ fn set_slots(st: &State, palico: bool) -> (Vec<reorder::Slot>, usize) {
 /// The My Set (or Palico set) selected.
 fn set_detail(st: &State, palico: bool) -> SetDetail {
     let (s, base) = (st.save(), st.base());
-    let n = if palico { sets::PALICO_SETS_N } else { sets::MY_SETS_N };
-    let k = sel(palico).min(n - 1);
+    let k = sel(st, palico);
     if palico {
         let p = sets::palico_set(s, base, k);
         let t = Target::PalicoSet(k);
@@ -283,16 +296,16 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
     });
     on!(ui, st, on_set_set_name, |ui, s, name: SharedString| {
         let Some(palico) = sets_tab(&ui) else { return };
-        let k = sel(palico);
+        let k = sel(&s, palico);
         if palico {
             stage(&ui, &mut s, Target::PalicoSet(k), Conf::Confirmed, |sv, base| sets::set_palico_set_name(sv, base, k, &name));
         } else if sets::my_set(s.save(), s.base(), k).used() {
-            stage(&ui, &mut s, Target::MySet(k, SetPart::Name), Conf::Confirmed, |sv, base| sets::set_my_set_name(sv, base, k, &name));
+            stage(&ui, &mut s, Target::MySet(k, SetPart::Name), my_set_conf(k), |sv, base| sets::set_my_set_name(sv, base, k, &name));
         }
     });
     on!(ui, st, on_set_set_piece, |ui, s, j: i32, pick: i32| {
         let Some(palico) = sets_tab(&ui) else { return };
-        let k = sel(palico);
+        let k = sel(&s, palico);
         let (sv, base) = (s.save(), s.base());
         let Ok(j) = usize::try_from(j) else { return };
         if (palico && j >= 3) || j >= sets::PIECES {
@@ -304,7 +317,7 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
         if palico {
             stage(&ui, &mut s, Target::PalicoSet(k), Conf::Confirmed, |sv, base| sets::set_palico_set_piece(sv, base, k, j, i));
         } else if sets::my_set(sv, base, k).used() {
-            stage(&ui, &mut s, Target::MySet(k, SetPart::Gear), Conf::Confirmed, |sv, base| sets::set_my_set_piece(sv, base, k, j, i));
+            stage(&ui, &mut s, Target::MySet(k, SetPart::Gear), my_set_conf(k), |sv, base| sets::set_my_set_piece(sv, base, k, j, i));
         }
     });
     // the game's "register": the selected My Set becomes what the hunter has on
@@ -312,14 +325,14 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
         if sets_tab(&ui) != Some(false) {
             return;
         }
-        let k = sel(false);
+        let k = sel(&s, false);
         let targets = SET_PARTS.iter().map(|&p| Target::MySet(k, p)).collect();
         let e = Edit {
             key: String::new(),
             title: trf("My Set {}: what you have on", &[&(k + 1)]),
             detail: tr("Equipment").into(),
             note: String::new(),
-            conf: Conf::Confirmed,
+            conf: my_set_conf(k),
             targets,
         };
         s.edit(e, |sv, base| {
@@ -329,13 +342,20 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
     });
     on!(ui, st, on_clear_set, |ui, s| {
         let Some(palico) = sets_tab(&ui) else { return };
-        let k = sel(palico);
+        let k = sel(&s, palico);
         let (title, targets) = if palico {
             (trf("Palico set {} cleared", &[&(k + 1)]), vec![Target::PalicoSet(k)])
         } else {
             (trf("My Set {} cleared", &[&(k + 1)]), SET_PARTS.iter().map(|&p| Target::MySet(k, p)).collect())
         };
-        let e = Edit { key: String::new(), title, detail: tr("Equipment").into(), note: String::new(), conf: Conf::Confirmed, targets };
+        let e = Edit {
+            key: String::new(),
+            title,
+            detail: tr("Equipment").into(),
+            note: String::new(),
+            conf: if palico { Conf::Confirmed } else { my_set_conf(k) },
+            targets,
+        };
         s.edit(e, |sv, base| {
             if palico {
                 sets::clear_palico_set(sv, base, k)
@@ -348,7 +368,7 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
     // style, arts and SP of what the hunter has on (where < 0) or of the selected My Set
     on!(ui, st, on_set_arts, |ui, s, at: i32, field: SharedString, slot: i32, v: i32| {
         let (sv, base) = (s.save(), s.base());
-        let k = sel(false);
+        let k = sel(&s, false);
         let (cur, weapon, t) = if at < 0 {
             (sets::arts(sv, base), Some(sets::weapon_class(sv, base)), Target::Arts)
         } else {
@@ -370,7 +390,8 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
             "sp" => a.set_sp(slot, v != 0),
             _ => return,
         }
-        stage(&ui, &mut s, t, Conf::Confirmed, |sv, base| if at < 0 { sets::set_arts(sv, base, a) } else { sets::set_my_set_arts(sv, base, k, a) });
+        let conf = if at < 0 { Conf::Confirmed } else { my_set_conf(k) };
+        stage(&ui, &mut s, t, conf, |sv, base| if at < 0 { sets::set_arts(sv, base, a) } else { sets::set_my_set_arts(sv, base, k, a) });
     });
     // a My Set's colours were checked in game; what the hunter has on not yet
     on!(ui, st, on_set_pigment, |ui, s, at: i32, part: i32, hex: SharedString| {
@@ -378,20 +399,20 @@ pub(super) fn wire_sets(ui: &AppWindow, st: &Shared) {
         let Some(rgb) = parse_rgb(&hex) else {
             return toast(&ui, tr("A colour is six hex digits, like #E9D6CC"), true);
         };
-        let k = sel(false);
+        let k = sel(&s, false);
         if at < 0 {
             stage(&ui, &mut s, Target::Pigment, Conf::Confirmed, |sv, base| sets::set_colour(sv, base, p, rgb));
         } else if sets::my_set(s.save(), s.base(), k).used() {
-            stage(&ui, &mut s, Target::MySet(k, SetPart::Pigment), Conf::Confirmed, |sv, base| sets::set_my_set_colour(sv, base, k, p, rgb));
+            stage(&ui, &mut s, Target::MySet(k, SetPart::Pigment), my_set_conf(k), |sv, base| sets::set_my_set_colour(sv, base, k, p, rgb));
         }
     });
     on!(ui, st, on_own_pigment, |ui, s, at: i32, part: i32| {
         let Some(p) = usize::try_from(part).ok().filter(|&p| p < 5) else { return };
-        let k = sel(false);
+        let k = sel(&s, false);
         if at < 0 {
             stage(&ui, &mut s, Target::Pigment, Conf::Confirmed, |sv, base| sets::set_own_colour(sv, base, p));
         } else if sets::my_set(s.save(), s.base(), k).used() {
-            stage(&ui, &mut s, Target::MySet(k, SetPart::Pigment), Conf::Confirmed, |sv, base| sets::set_my_set_own_colour(sv, base, k, p));
+            stage(&ui, &mut s, Target::MySet(k, SetPart::Pigment), my_set_conf(k), |sv, base| sets::set_my_set_own_colour(sv, base, k, p));
         }
     });
 }

@@ -386,13 +386,20 @@ pub fn set_housekeeper(s: &mut Save, base: usize, i: usize) -> bool {
 /// The place a load starts in, a scene number (`0x6a6e34`). Each village scene start
 /// stores its own (`0x5105dc`): 1 Bherna, 2 Kokoto, 3 Pokke, 4 Yukumo, 6 the
 /// Soaratorium (the Hub, Palico Ranch and Wycademy Hub store 1, or 6 from the
-/// Soaratorium side). The load starts in Bherna past 7.
+/// Soaratorium side). The load starts in Bherna past 7. MHGU Definitive Edition 6.2.0
+/// stores the hubs as themselves: 0 the Hunters Hub, 7 the Hunters' Pub. DERIVED
 pub const START_VILLAGE: usize = 0x2C56C;
-pub const START_PLACES: [u8; 5] = [1, 2, 3, 4, 6];
+/// GU's places, then the mod's (`start_places`).
+const START_PLACES: [u8; 7] = [1, 2, 3, 4, 6, 0, 7];
 /// The airship's gates (`0x557ac4`): Kokoto, Pokke and Yukumo open with event flag 11,
 /// the Soaratorium with 1068.
 const KOKOTO_FLAG: usize = 11;
 const SOARATORIUM_FLAG: usize = 1068;
+
+/// The places a load can start in: the hubs on Definitive Edition's saves only.
+pub fn start_places(s: &Save) -> &'static [u8] {
+    if s.de_box() { &START_PLACES } else { &START_PLACES[..5] }
+}
 
 pub fn start_village(s: &Save, base: usize) -> u8 {
     s.u8(base + START_VILLAGE)
@@ -402,16 +409,16 @@ pub fn start_village(s: &Save, base: usize) -> u8 {
 pub fn place_open(s: &Save, slot: usize, scene: u8) -> bool {
     let c = Char::new(s, slot);
     match scene {
-        1 => true,
+        0 | 1 => true,
         2..=4 => c.flag(KOKOTO_FLAG),
-        6 => c.flag(SOARATORIUM_FLAG),
+        6 | 7 => c.flag(SOARATORIUM_FLAG),
         _ => false,
     }
 }
 
 /// Only a place the game stores and the airship has opened.
 pub fn set_start_village(s: &mut Save, slot: usize, scene: u8) -> bool {
-    START_PLACES.contains(&scene) && place_open(s, slot, scene) && {
+    start_places(s).contains(&scene) && place_open(s, slot, scene) && {
         let base = s.base(slot);
         s.set_u8(base + START_VILLAGE, scene);
         true
@@ -447,6 +454,10 @@ mod tests {
         Char::new(&mut s, slot).set_flag(KOKOTO_FLAG, true);
         assert!(set_start_village(&mut s, slot, 3) && start_village(&s, B) == 3);
         assert!(!set_start_village(&mut s, slot, 6));
+        // the hubs, where Definitive Edition stores them
+        assert!(!set_start_village(&mut s, slot, 0));
+        s.set_de(true, true);
+        assert!(set_start_village(&mut s, slot, 0) && start_village(&s, B) == 0 && !set_start_village(&mut s, slot, 7));
         // Housekeeper 2 once progress bit 25 is set; none past 6
         assert!(set_housekeeper(&mut s, B, 0) && !set_housekeeper(&mut s, B, 2) && !set_housekeeper(&mut s, B, 7));
         s.set_bit(B + PROGRESS, 25, true);

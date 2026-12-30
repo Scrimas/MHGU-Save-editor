@@ -7,8 +7,9 @@
 //!
 //! From its 4.0.1 the file also holds the item box's slots 2300..4599 (the extension record), and from 4.0.2, off a
 //! Switch, the equipment box's entries 2000..3999 live in a pair of files per character, `mhgu_de_<slot>_eq0.bin` and
-//! `_eq1.bin`, written alternately. Both are kept in the character's Definitive Edition room of the `Save`
-//! (`Save::de_room`), never in GU's bytes; `open` fills it, `write` gives it back to the splits.
+//! `_eq1.bin`, written alternately; from 6.1.0 with My Sets 40..199. Both are kept in the character's Definitive
+//! Edition room of the `Save` (`Save::de_room`), never in GU's bytes; `open` fills it, `write` gives it back to the
+//! splits.
 //!
 //! The mod's quest list (the list entries that are its own) comes with each of its releases: the caller passes the
 //! one it knows (the editor's asset pack: the release its names come from), and both the merge and the split use it, as
@@ -17,6 +18,8 @@
 //! never make a save the mod's: some of its quests reuse list slots of GU event quests, which a player without the mod
 //! clears too.
 
+use crate::equipment::{self, Kind, Owner};
+use crate::items::{self, Store};
 use crate::modsave as ms;
 use crate::save::{DE_EQ, DE_EXT, DE_LEN, Error, Save};
 use crate::store::{self, Copies, Location};
@@ -83,19 +86,39 @@ impl ModFiles {
     }
 }
 
-/// Ranges of a slot (offset, bytes) that say nothing about the mod, though a split moves what is there to its file: the
-/// Smithy's weapon and armor upgrades listed (a bit per row of GU's own tables, up to 958 and 5162 rows, where the
-/// split counts as the mod's all past the number of weapons and armors), and the hunts, captures and sizes of GU's
-/// dummy monsters 105..111, which save tools fill along with the others.
-const NOT_THE_MODS: [(usize, usize); 5] = [(0x45DF, 15 * 128), (0x4D5F, 656), (0x5EA6 + 2 * 105, 2 * 7), (0x5FB8 + 2 * 105, 2 * 7), (0x60CA + 4 * 105, 4 * 7)];
+/// How many items, armor sets, weapons of each class, Palico weapons and Palico armors GU has.
+const ITEMS: u16 = 2977;
+const ARMOR: u16 = 1287;
+const WEAPONS: [u16; 15] = [137, 129, 132, 127, 109, 0, 110, 127, 110, 115, 108, 126, 112, 83, 81];
+const PALICO_WEAPONS: u16 = 509;
+const PALICO_ARMOR: u16 = 527;
+/// GU's unused decoration items, the mod's first ones.
+const DECOS: std::ops::RangeInclusive<u16> = 2889..=2899;
+/// Bytes of the block GU leaves empty (`ms::RESERVED`), the link to the character's file first.
+const RESERVED_N: usize = 3444;
 
-/// Whether a slot holds something only the mod adds.
-fn holds_the_mods(slot: &[u8]) -> bool {
-    let mut s = slot.to_vec();
-    for (at, n) in NOT_THE_MODS {
-        s[at..at + n].fill(0);
-    }
-    ms::holds_added(&s, &[])
+/// Whether a character holds something only the mod adds: an item or a piece past GU's own, or data in the block GU
+/// leaves empty. A split moves more to its file (`ms::holds_added`), which says nothing about the mod: marks of GU's
+/// own tables (the Smithy's lists, items obtained), the hunts of its dummy monsters, which save tools fill, and MHXX's
+/// collaboration items and gear, which GU has without a name and an imported MHXX character brings along.
+fn holds_the_mods(s: &Save, base: usize) -> bool {
+    let item = |id: u16| id >= ITEMS || DECOS.contains(&id);
+    let piece = |o: Owner, i: usize| {
+        let e = equipment::get(s, base, o, i);
+        let added = match e.kind() {
+            Kind::Weapon(c) => e.id() >= WEAPONS[c as usize],
+            k if k.is_armor() => e.id() >= ARMOR || e.transmog() >= ARMOR,
+            Kind::Other(22) => e.id() >= PALICO_WEAPONS,
+            Kind::Other(23 | 24) => e.id() >= PALICO_ARMOR,
+            _ => false,
+        };
+        added || (o == Owner::Hunter && e.decos().into_iter().any(item))
+    };
+    s.get(base + ms::RESERVED + ms::LINK_N, RESERVED_N - ms::LINK_N).iter().any(|&b| b != 0)
+        || (0..items::BOX_N).any(|i| item(items::get(s, base, Store::Box, i).id))
+        || (0..items::POUCH_N).any(|i| item(items::get(s, base, Store::Pouch, i).id))
+        || (0..equipment::BOX_N).any(|i| piece(Owner::Hunter, i))
+        || (0..equipment::PALICO_BOX_N).any(|i| piece(Owner::Palico, i))
 }
 
 /// `store::open`, with each character's file merged in when the game would merge it: the character links to it, or
@@ -119,7 +142,7 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
         let base = save.base(k);
         let room = save.de_room(base);
         let raw = save.get(base, ms::SLOT_SIZE).to_vec();
-        c.held = holds_the_mods(&raw);
+        c.held = holds_the_mods(&save, base);
         if pair {
             // picked on GU's slot as on disk (the mod's savefile.c eq_read)
             c.eq_files = [read(dir.join(eq_file_name(k, 0)))?, read(dir.join(eq_file_name(k, 1)))?];
@@ -131,6 +154,8 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
             c.eq_pick = Some(pick);
         }
         let mut slot = raw.clone();
+        // where the merge put the box's pieces back: My Sets 40.. follow them, as the merge makes sets 0..39
+        let mut moved = vec![];
         match read(dir.join(file_name(k)))? {
             None => c.missing = ms::link(&raw).is_some_and(|l| l.state == ms::SPLIT),
             Some(b) => {
@@ -140,11 +165,12 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
                 };
                 let take = match ms::link(&raw) {
                     Some(l) => l.state == ms::SPLIT && l.id == h.link,
-                    // the game's own rule, which counts `NOT_THE_MODS` too
+                    // the game's own rule
                     None => ms::holds_added(&raw, &[]),
                 };
                 if take {
-                    let (_, aside, ext) = ms::merge(&mut slot, &b, &m.quests).expect("parsed");
+                    let (stats, aside, ext) = ms::merge(&mut slot, &b, &m.quests).expect("parsed");
+                    moved = stats.gear_moved;
                     save.put(room + DE_EXT, &ext);
                     c.merged = true;
                     c.aside = aside;
@@ -156,7 +182,7 @@ pub fn open(path: &Path, quests: &[ms::Quest], pair: bool) -> Result<(Save, Loca
             }
         }
         if let Some(w) = c.eq_pick.and_then(|p| p.pick) {
-            let (_, eq) = ms::eq_merge(&mut slot, c.eq_files[w].as_deref().expect("picked")).expect("picked");
+            let (_, eq) = ms::eq_merge(&mut slot, c.eq_files[w].as_deref().expect("picked"), &moved).expect("picked");
             save.put(room + DE_EQ, &eq);
         }
         save.put(base, &slot);
@@ -222,7 +248,7 @@ pub fn write(save: &mut Save, loc: &mut Location, m: &mut ModFiles) -> Result<(V
         let mut slot = save.get(base, ms::SLOT_SIZE).to_vec();
         // a character whose file is elsewhere keeps it as it is: a new one here would stand in for it
         let pair_or_room = !c.missing && (room.iter().any(|&b| b != 0) || c.eq_files.iter().any(Option::is_some));
-        let held = c.merged || holds_the_mods(&slot) || pair_or_room;
+        let held = c.merged || holds_the_mods(save, base) || pair_or_room;
         if !m.writes(k, held) {
             continue;
         }
@@ -349,8 +375,9 @@ fn pairs(loc: &Location, snap: &Path) -> Vec<(PathBuf, PathBuf)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::equipment::{self, Entry, Kind, Owner};
-    use crate::items::{self, Stack, Store};
+    use crate::equipment::Entry;
+    use crate::items::Stack;
+    use crate::sets;
 
     const ADDED: Stack = Stack { id: 2991, count: 3 };
 
@@ -477,6 +504,9 @@ mod tests {
         // upgrades listed at the Smithy: row 143 of weapon class 14, row 2437 of armor
         const LISTED: [(usize, usize); 2] = [(0x45DF + 128 * 14, 143), (0x4D5F, 2437)];
         const DUMMY_HUNTS: usize = 0x5EA6 + 2 * 105;
+        // what an imported MHXX character brings: a USJ ticket, the Star Knight sword, marked obtained
+        const TICKET: Stack = Stack { id: 2905, count: 1 };
+        let sword = Entry::new(Kind::Weapon(1), 100);
         let q = [ms::Quest { index: 1509, id: 11491 }];
         let dir = folder("vanilla", false);
         // no added item, a quest cleared at a list index the mod uses (as an event quest it shares one)
@@ -489,6 +519,9 @@ mod tests {
                 s.set_bit(base + at, bit, true);
             }
             s.set_u16(base + DUMMY_HUNTS, 5);
+            items::set(&mut s, base, Store::Box, 2, TICKET);
+            items::set_obtained(&mut s, base, TICKET.id, true);
+            equipment::set(&mut s, base, Owner::Hunter, 3, &sword);
             for f in store::FILES {
                 fs::write(dir.join(c).join(f), s.bytes()).unwrap();
             }
@@ -500,6 +533,8 @@ mod tests {
         let gu = on_disk(&dir, "0");
         assert!(gu.bit(s.base(0) + CLEARED, 1509), "the quest stays cleared in GU's slot");
         assert!(LISTED.iter().all(|&(at, bit)| gu.bit(s.base(0) + at, bit)), "the upgrades stay listed");
+        assert_eq!(items::get(&gu, s.base(0), Store::Box, 2), TICKET, "MHXX's items stay");
+        assert_eq!(equipment::get(&gu, s.base(0), Owner::Hunter, 3), sword, "and its gear");
         fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -560,6 +595,39 @@ mod tests {
         assert_eq!(ms::eq_parse(&fs::read(&p1).unwrap()).unwrap().seq, 2, "a change goes to the other file");
         let (s, ..) = open(&dir.join("0/system"), &[], true).unwrap();
         assert_eq!(equipment::get(&s, base, Owner::Hunter, i + 1).id(), 6);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn my_sets_past_gus_last_go_to_the_pair_and_follow_their_pieces() {
+        let dir = folder("sets", true);
+        let (mut s, mut loc, _, mut m) = open(&dir.join("0/system"), &[], true).unwrap();
+        let base = s.base(0);
+        assert_eq!(sets::my_sets_n(&s, base), sets::MY_SETS_N, "a file from before the sets: 40");
+        // as Definitive Edition 6.1.0 leaves the character: every set named
+        for k in sets::MY_SETS_N..sets::DE_MY_SETS_N {
+            sets::clear_my_set(&mut s, base, k);
+        }
+        assert_eq!(sets::my_sets_n(&s, base), sets::DE_MY_SETS_N);
+        // entry 6, a piece of the mod's, in the last set
+        equipment::set(&mut s, base, Owner::Hunter, 6, &Entry::new(Kind::Head, ARMOR + 1));
+        let k = sets::DE_MY_SETS_N - 1;
+        sets::set_my_set_piece(&mut s, base, k, 1, Some(6));
+        write(&mut s, &mut loc, &mut m).unwrap();
+        assert_eq!(ms::eq_parse(&fs::read(dir.join("0").join(eq_file_name(0, 0))).unwrap()).unwrap().sets, ms::EQ_SET_N);
+        // a player without the mod fills the entry its split left empty: the piece moves, the set with it
+        for c in ["0", "1"] {
+            let mut gu = on_disk(&dir, c);
+            assert!(equipment::get(&gu, base, Owner::Hunter, 6).is_empty());
+            equipment::set(&mut gu, base, Owner::Hunter, 6, &Entry::new(Kind::Head, 5));
+            for f in store::FILES {
+                fs::write(dir.join(c).join(f), gu.bytes()).unwrap();
+            }
+        }
+        let (s, ..) = open(&dir.join("0/system"), &[], true).unwrap();
+        let i = sets::my_set(&s, base, k).gear[1] as usize;
+        assert_ne!(i, 6);
+        assert_eq!(equipment::get(&s, base, Owner::Hunter, i).id(), ARMOR + 1);
         fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -274,14 +274,14 @@ pub enum DeKind {
 }
 
 /// A large monster MHGU Definitive Edition adds (its allocations.toml and packages'
-/// [size], release 6.0.0; IDs never move between its releases). `slot`: the GU tally slot
+/// [size], release 6.2.0; IDs never move between its releases). `slot`: the GU tally slot
 /// it keeps, as an editor index (106-112 = the mod's save_index 105-111, the 'dummy' slots);
 /// None: it leases a slot per quest and its numbers live in the mod's store under its em
-/// ID (`destore`). `notes`: its Hunter's Notes bit, set by the talk after its unlock quest
-/// (module/notes.c; later monsters' pages follow their cleared quests). `size`: base cm, and
-/// the mini / silver / gold factors of a monster with crowns. The counts are CONFIRMED in
-/// game (2026-12-22: written 10 and 3 in the store, the next hunt made them 11 and 3, shown
-/// as 14(3)); the sizes DERIVED.
+/// ID (`destore`). Its Hunter's Notes page has no bit here: the mod opens it once a quest of
+/// the monster is cleared (module/notes.c). `size`: base cm, and the mini / silver / gold
+/// factors of a monster with crowns. The counts are CONFIRMED in game (2026-12-22: written
+/// 10 and 3 in the store, the next hunt made them 11 and 3, shown as 14(3)); the sizes
+/// DERIVED.
 #[derive(Debug, Clone, Copy)]
 pub struct DeMonster {
     pub em: u16,
@@ -289,50 +289,49 @@ pub struct DeMonster {
     pub name: u16,
     pub kind: DeKind,
     pub slot: Option<usize>,
-    pub notes: Option<usize>,
     pub size: Option<(f32, Option<[f32; 3]>)>,
 }
 
-const fn de(em: u16, name: u16, slot: Option<usize>, notes: Option<usize>, size: Option<(f32, Option<[f32; 3]>)>) -> DeMonster {
-    DeMonster { em, name, kind: DeKind::Plain, slot, notes, size }
+const fn de(em: u16, name: u16, slot: Option<usize>, size: Option<(f32, Option<[f32; 3]>)>) -> DeMonster {
+    DeMonster { em, name, kind: DeKind::Plain, slot, size }
 }
 const fn apex(em: u16, name: u16) -> DeMonster {
-    DeMonster { em, name, kind: DeKind::Apex, slot: None, notes: None, size: None }
+    DeMonster { em, name, kind: DeKind::Apex, slot: None, size: None }
 }
 const STD: Option<[f32; 3]> = Some([0.97, 1.17, 1.23]);
 
 pub const DE_MONSTERS: [DeMonster; 39] = [
-    de(89, 105, Some(106), Some(123), Some((4920.5, None))),
-    de(323, 106, Some(107), Some(124), Some((1519.6, STD))),
-    de(90, 107, Some(108), Some(125), Some((4039.7, None))),
-    de(346, 108, Some(109), Some(126), Some((4039.7, None))),
-    DeMonster { em: 91, name: 107, kind: DeKind::Tails, slot: Some(110), notes: None, size: None },
-    de(313, 110, Some(111), Some(127), Some((1455.4, STD))),
-    de(261, 111, Some(112), None, Some((2098.7, STD))),
-    de(263, 221, None, None, Some((2163.6, Some([0.9, 1.15, 1.23])))),
-    de(324, 227, None, None, Some((4055.0, STD))),
-    de(326, 226, None, None, Some((998.9, Some([0.9, 1.12, 1.18])))),
-    de(332, 225, None, None, Some((613.3, STD))),
-    de(325, 224, None, None, Some((1833.5, STD))),
-    de(1549, 223, None, None, Some((4110.6, None))),
-    de(519, 222, None, None, Some((2041.2, STD))),
-    de(264, 249, None, None, Some((898.6, Some([0.9, 1.17, 1.23])))),
-    de(259, 268, None, None, Some((871.9, Some([0.9, 1.09, 1.14])))),
-    de(265, 269, None, None, Some((990.9, STD))),
-    de(257, 270, None, None, Some((1654.3, STD))),
-    de(258, 271, None, None, Some((1711.3, STD))),
-    de(277, 272, None, None, Some((982.8, STD))),
-    de(322, 273, None, None, Some((1265.8, STD))),
-    de(321, 274, None, None, Some((886.1, Some([0.9, 1.09, 1.14])))),
-    de(275, 275, None, None, Some((495.0, STD))),
-    de(280, 276, None, None, Some((1802.0, Some([0.9, 1.15, 1.23])))),
-    de(92, 277, None, None, Some((11446.5, None))),
-    de(4145, 278, None, None, None),
-    de(267, 279, None, None, Some((549.8, Some([0.9, 1.17, 1.23])))),
-    de(1287, 280, None, None, Some((2163.6, STD))),
-    de(288, 281, None, None, Some((1735.4, STD))),
-    de(544, 282, None, None, Some((2313.9, None))),
-    de(93, 283, None, None, Some((934.4, Some([0.9, 1.15, 1.23])))),
+    de(89, 105, Some(106), Some((4920.5, None))),
+    de(323, 106, Some(107), Some((1519.6, STD))),
+    de(90, 107, Some(108), Some((4039.7, None))),
+    de(346, 108, Some(109), Some((4039.7, None))),
+    DeMonster { em: 91, name: 107, kind: DeKind::Tails, slot: Some(110), size: None },
+    de(313, 110, Some(111), Some((1455.4, STD))),
+    de(261, 111, Some(112), Some((2098.7, STD))),
+    de(263, 221, None, Some((2163.6, Some([0.9, 1.15, 1.23])))),
+    de(324, 227, None, Some((4055.0, STD))),
+    de(326, 226, None, Some((998.9, Some([0.9, 1.12, 1.18])))),
+    de(332, 225, None, Some((613.3, STD))),
+    de(325, 224, None, Some((1833.5, STD))),
+    de(1549, 223, None, Some((4110.6, None))),
+    de(519, 222, None, Some((2041.2, STD))),
+    de(264, 249, None, Some((898.6, Some([0.9, 1.17, 1.23])))),
+    de(259, 268, None, Some((871.9, Some([0.9, 1.09, 1.14])))),
+    de(265, 269, None, Some((990.9, STD))),
+    de(257, 270, None, Some((1654.3, STD))),
+    de(258, 271, None, Some((1711.3, STD))),
+    de(277, 272, None, Some((982.8, STD))),
+    de(322, 273, None, Some((1265.8, STD))),
+    de(321, 274, None, Some((886.1, Some([0.9, 1.09, 1.14])))),
+    de(275, 275, None, Some((495.0, STD))),
+    de(280, 276, None, Some((1802.0, Some([0.9, 1.15, 1.23])))),
+    de(92, 277, None, Some((11446.5, None))),
+    de(4145, 278, None, None),
+    de(267, 279, None, Some((549.8, Some([0.9, 1.17, 1.23])))),
+    de(1287, 280, None, Some((2163.6, STD))),
+    de(288, 281, None, Some((1735.4, STD))),
+    de(544, 282, None, Some((2313.9, None))),
+    de(93, 283, None, Some((934.4, Some([0.9, 1.15, 1.23])))),
     apex(791, 21),
     apex(811, 34),
     apex(825, 44),
@@ -392,18 +391,6 @@ pub fn de_crowns(m: &DeMonster, r: Record) -> Crowns {
         } else {
             (r.max >= at(silver)) as u8
         },
-    }
-}
-
-/// A DE monster's Hunter's Notes page, for the five that have a bit.
-pub fn de_notes(s: &Save, base: usize, m: &DeMonster) -> Option<bool> {
-    m.notes.map(|b| s.bit(base + NOTES, b))
-}
-
-pub fn de_set_notes(s: &mut Save, base: usize, m: &DeMonster, v: bool) {
-    if let Some(b) = m.notes {
-        s.set_bit(base + NOTES, b, v);
-        s.set_bit(base + NOTES_NEW, b, v);
     }
 }
 

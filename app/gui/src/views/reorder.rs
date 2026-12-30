@@ -37,9 +37,9 @@ impl List {
         }
     }
 
-    fn n(self) -> usize {
+    fn n(self, st: &State) -> usize {
         match self {
-            List::MySets => sets::MY_SETS_N,
+            List::MySets => sets::my_sets_n(st.save(), st.base()),
             List::PalicoSets => sets::PALICO_SETS_N,
             List::Loadouts => items::LOADOUT_N,
         }
@@ -251,9 +251,9 @@ fn target(k: &Kept, from: usize, to: usize, top: f32) -> usize {
 /// Stages slot `from` of `list` moving to `to`; the rows keep their records and the
 /// selection follows.
 fn apply(ui: &AppWindow, s: &mut State, list: List, from: usize, to: usize) {
-    let n = list.n();
+    let n = list.n(s);
     // Palico sets: the 6.1.0-pre.2 menu used for the check did not show them
-    let conf = if list == List::PalicoSets { Conf::Derived } else { Conf::Confirmed };
+    let conf = if list == List::PalicoSets || (list == List::MySets && from.max(to) >= sets::MY_SETS_N) { Conf::Derived } else { Conf::Confirmed };
     if from == to || from >= n || to >= n || refused(ui, conf) {
         return;
     }

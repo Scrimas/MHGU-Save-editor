@@ -8,6 +8,7 @@
 //!   +0x0C 24 B talisman: skill IDs u8 x2, points i8 x2 (+0x0E), slots u8 (+0x10), u16 charm item ID 353-356 (+0x12; its low byte is the tier 97-100, the high byte 1)
 
 use crate::save::{DE_EQ, Save};
+use crate::sets;
 
 pub const BOX: usize = 0x62EE;
 pub const BOX_N: usize = 2000;
@@ -19,10 +20,6 @@ pub const PALICO_BOX_N: usize = 1000;
 pub const ENTRY: usize = 36;
 /// Box indices of the worn gear (weapon, head, chest, arms, waist, legs, talisman; 0xFFFF none).
 pub const WORN: usize = 0x23B39;
-/// My Sets: 40 records of 0x88 bytes, name at +0x06 (24 B), box indices like WORN at +0x30.
-pub const MY_SETS: usize = 0x208C8;
-pub const MY_SETS_N: usize = 40;
-pub const MY_SET: usize = 0x88;
 /// Weapon class of the Insect Glaive (type code 20).
 pub const INSECT_GLAIVE: u8 = 13;
 
@@ -254,10 +251,13 @@ pub fn uses(s: &Save, base: usize, i: usize) -> Vec<Use> {
     if has(base + WORN) {
         v.push(Use::Worn);
     }
-    for k in 0..MY_SETS_N {
-        let rec = base + MY_SETS + MY_SET * k;
-        if has(rec + 0x30) {
-            v.push(Use::MySet(k + 1, s.str(rec + 0x06, 24)));
+    for k in 0..sets::my_sets_n(s, base) {
+        if has(sets::my_set_at(s, base, k) + sets::GEAR) {
+            let m = sets::my_set(s, base, k);
+            // a set not stored reads as zeros, not as entry 0
+            if m.gear.contains(&(i as u16)) {
+                v.push(Use::MySet(k + 1, m.name));
+            }
         }
     }
     v

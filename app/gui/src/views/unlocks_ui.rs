@@ -127,11 +127,13 @@ pub fn housekeeper_name(i: u8) -> String {
 /// A place a load starts in (`unlocks::START_VILLAGE`), as the airship names it.
 pub fn start_place_name(scene: u8) -> String {
     match scene {
+        0 => tr("Hunters Hub").into(),
         1 => tr("Bherna Village").into(),
         2 => tr("Kokoto Village").into(),
         3 => tr("Pokke Village").into(),
         4 => tr("Yukumo Village").into(),
         6 => tr("Soaratorium").into(),
+        7 => tr("Hunters' Pub").into(),
         _ => trf("Scene {}", &[&scene]),
     }
 }

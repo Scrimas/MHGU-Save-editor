@@ -9,7 +9,8 @@
 //! DERIVED.
 
 use crate::character;
-use crate::save::{DE_EQ, DE_LEN, LAST_PLAYED, SLOT_SIZE, Save};
+use crate::save::{DE_EQ, DE_LEN, DE_SETS, LAST_PLAYED, SLOT_SIZE, Save};
+use crate::sets;
 use std::fmt;
 
 /// Bytes of a slot: the stride's last byte is alignment, and slot 3 ends before it.
@@ -35,9 +36,9 @@ impl std::error::Error for NotACharacter {}
 #[derive(Debug, PartialEq, Eq)]
 pub enum ImportError {
     NotACharacter,
-    /// The character has Definitive Edition item box slots (2300..) or equipment (2000..)
-    /// this save cannot hold (`Save::de_box`, `Save::de_eq`): no room for them, and its worn
-    /// gear and My Sets would point at nothing.
+    /// The character has Definitive Edition item box slots (2300..), equipment (2000..) or
+    /// My Sets (40..) this save cannot hold (`Save::de_box`, `Save::de_eq`): no room for
+    /// them, and its worn gear and My Sets would point at nothing.
     NoRoom,
 }
 
@@ -103,10 +104,18 @@ pub fn delete(s: &mut Save, slot: usize) {
     }
 }
 
+/// Whether a room holds item box slots, and equipment or My Sets. The mod names each set it
+/// saves: an unused one is nothing held.
+fn held(room: &[u8]) -> (bool, bool) {
+    let any = |b: &[u8]| b.iter().any(|&x| x != 0);
+    let (eq, set) = room[DE_EQ..].split_at(DE_SETS - DE_EQ);
+    (any(&room[..DE_EQ]), any(eq) || set.chunks(sets::MY_SET).any(sets::record_used))
+}
+
 /// The character of `slot` as a file.
 pub fn export(s: &Save, slot: usize) -> Vec<u8> {
     let r = room(s, slot);
-    let r = if r.iter().any(|&b| b != 0) { r.as_slice() } else { &[] };
+    let r = if held(&r) == (false, false) { &[] } else { r.as_slice() };
     [MAGIC.as_slice(), s.get(s.base(slot), LEN), r].concat()
 }
 
@@ -115,7 +124,8 @@ fn body(file: &[u8]) -> Result<(&[u8], Option<&[u8]>), NotACharacter> {
     let b = file.strip_prefix(MAGIC.as_slice()).ok_or(NotACharacter)?;
     match b.len() {
         LEN => Ok((b, None)),
-        n if n == LEN + DE_LEN => Ok((&b[..LEN], Some(&b[LEN..]))),
+        // a room from before the mod's My Sets ends at them
+        n if n == LEN + DE_LEN || n == LEN + DE_SETS => Ok((&b[..LEN], Some(&b[LEN..]))),
         _ => Err(NotACharacter),
     }
 }
@@ -130,11 +140,8 @@ pub fn name_of(file: &[u8]) -> Result<String, NotACharacter> {
 /// Whether `import` takes the file into this save.
 pub fn importable(s: &Save, file: &[u8]) -> Result<(), ImportError> {
     let (_, room) = body(file).map_err(|_| ImportError::NotACharacter)?;
-    let held = |b: &[u8]| b.iter().any(|&x| x != 0);
-    match room {
-        Some(r) if (held(&r[..DE_EQ]) && !s.de_box()) || (held(&r[DE_EQ..]) && !s.de_eq()) => Err(ImportError::NoRoom),
-        _ => Ok(()),
-    }
+    let (item_box, equipment) = room.map_or((false, false), held);
+    if (item_box && !s.de_box()) || (equipment && !s.de_eq()) { Err(ImportError::NoRoom) } else { Ok(()) }
 }
 
 /// A file made by `export` becomes the character of `slot`, over what it held.
@@ -243,5 +250,25 @@ mod tests {
         import(&mut s, 2, &f).unwrap();
         assert_eq!(room(&s, 2), room(&s, 1));
         assert_eq!(name_of(&f).map(|_| ()), Ok(()));
+        // a file from before the mod's My Sets
+        import(&mut s, 2, &f[..MAGIC.len() + LEN + DE_SETS]).unwrap();
+        assert_eq!(room(&s, 2)[..DE_SETS], room(&s, 1)[..DE_SETS]);
+        assert!(room(&s, 2)[DE_SETS..].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn unused_definitive_edition_sets_are_no_reason_to_refuse_a_character() {
+        let mut s = two();
+        s.set_de(true, true);
+        set_room(&mut s, 1, &[0; DE_LEN]);
+        let b = s.base(1);
+        for k in sets::MY_SETS_N..sets::DE_MY_SETS_N {
+            sets::clear_my_set(&mut s, b, k);
+        }
+        assert_eq!(export(&s, 1).len(), MAGIC.len() + LEN, "the file every save takes");
+        sets::set_my_set_piece(&mut s, b, 50, 0, Some(3));
+        let f = export(&s, 1);
+        s.set_de(false, false);
+        assert_eq!(import(&mut s, 2, &f), Err(ImportError::NoRoom));
     }
 }

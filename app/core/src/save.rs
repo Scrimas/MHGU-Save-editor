@@ -25,10 +25,11 @@ pub const SLOT_SIZE: usize = 0x11F8C4;
 /// MHGU Definitive Edition's room past GU's file, per character, after the file's bytes in the edit buffer (never
 /// written to `system`: modfiles.rs moves it to and from the mod's files). First the item box's slots 2300..4599 (its
 /// 4.0.1), {u16 item ID, u16 count} each as the mod's extension record unpacks them, then the equipment box's entries
-/// 2000..3999 (its 4.0.2), 36 B each as in GU's box.
+/// 2000..3999 (its 4.0.2), 36 B each as in GU's box, then My Sets 40..199 (its 6.1.0), as GU's 40 (sets.rs).
 pub const DE_EXT: usize = 0;
 pub const DE_EQ: usize = crate::modsave::EXT_BYTES;
-pub const DE_LEN: usize = DE_EQ + crate::modsave::EQ_BYTES;
+pub const DE_SETS: usize = DE_EQ + crate::modsave::EQ_BYTES;
+pub const DE_LEN: usize = DE_EQ + crate::modsave::EQ_DATA;
 
 #[derive(Debug)]
 pub enum Error {
@@ -80,7 +81,7 @@ pub struct Save {
     buf: Arc<Vec<u8>>,
     bases: [usize; 3],
     /// The game has Definitive Edition's room (modfiles.rs): its 4600-slot item box, and (not on a Switch) its
-    /// 4000-entry equipment box.
+    /// 4000-entry equipment box and My Sets past GU's 40.
     de_box: bool,
     de_eq: bool,
 }

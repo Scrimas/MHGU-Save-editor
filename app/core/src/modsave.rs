@@ -1,4 +1,4 @@
-// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit a74ae5e, release 6.0.0): the game's
+// Copied from MHGU-Definitive-Edition installer/core/src/modsave.rs (commit b125b0f, release 6.2.0): the game's
 // module, that installer and this editor have to split and merge the same way, so this file is never edited here:
 // copy it again when it changes there (lib.rs keeps rustfmt off it: that repo formats at 120 columns).
 //! The mod's own save files (core 3.0.0, notes/mod-save-format.md): the split of one character's slot into GU's
@@ -78,6 +78,37 @@ const DECO_CREATE: u32 = 275;
 const STARTER_CLASS: u32 = 1;
 const STARTER_ID: u32 = 1;
 const WEAPONS: [u32; 15] = [137, 129, 132, 127, 109, 0, 110, 127, 110, 115, 108, 126, 112, 83, 81];
+// MHXX's collaboration content (shared/mhxx/events): IDs of GU's own tables, below its counts, that GU left without a
+// name or a model and never gives out. (first, last), weapons (class, ID)
+const CUT_ITEMS: &[(u32, u32)] = &[(2905, 2906), (2921, 2925), (2956, 2956), (2958, 2958), (2964, 2964), (2968, 2971)];
+const CUT_ARMOR: &[(u32, u32)] = &[(670, 681), (712, 717), (1257, 1270)];
+const CUT_WEAPONS: &[(u32, u32)] = &[(1, 100), (7, 100), (7, 126), (8, 109), (11, 99), (12, 88), (14, 59)];
+const CUT_OT_WEAPON: &[(u32, u32)] =
+    &[(251, 252), (264, 268), (280, 280), (494, 494), (496, 496), (500, 500), (504, 504), (508, 508)];
+const CUT_OT_ARMOR: &[(u32, u32)] =
+    &[(246, 246), (248, 248), (262, 266), (281, 281), (504, 504), (507, 507), (512, 512), (518, 518), (526, 526)];
+/// its bits in the maps below GU's counts: (offset, first, end), tools/modsave.py CUT_BITS
+#[rustfmt::skip]
+const CUT_BITS: &[(usize, u32, u32)] = &[
+    (0x22497, 2905, 2907), (0x22497, 2921, 2926), (0x22497, 2956, 2957), (0x22497, 2958, 2959),
+    (0x22497, 2964, 2965), (0x22497, 2968, 2972), (0x3907, 2140, 2150), (0x3907, 2180, 2182),
+    (0x3907, 2184, 2186), (0x3907, 2188, 2190), (0x3907, 2192, 2202), (0x3907, 2232, 2234),
+    (0x3907, 2240, 2244), (0x3B47, 2076, 2086), (0x3B47, 2120, 2122), (0x3B47, 2124, 2126),
+    (0x3B47, 2128, 2130), (0x3B47, 2132, 2142), (0x3B47, 2188, 2190), (0x3B47, 2196, 2200),
+    (0x3D87, 2052, 2062), (0x3D87, 2084, 2086), (0x3D87, 2088, 2090), (0x3D87, 2092, 2094),
+    (0x3D87, 2096, 2106), (0x3D87, 2132, 2134), (0x3D87, 2140, 2144), (0x3FC7, 1992, 2000),
+    (0x3FC7, 2024, 2026), (0x3FC7, 2028, 2030), (0x3FC7, 2032, 2034), (0x3FC7, 2036, 2044),
+    (0x3FC7, 2056, 2060), (0x4207, 2080, 2090), (0x4207, 2120, 2122), (0x4207, 2124, 2126),
+    (0x4207, 2128, 2130), (0x4207, 2132, 2142), (0x4207, 2172, 2174), (0x4207, 2180, 2184),
+    (0x36D7, 42, 43), (0x37C7, 27, 28), (0x37C7, 40, 41), (0x37EF, 42, 43), (0x3867, 46, 47),
+    (0x388F, 30, 31), (0x38DF, 34, 35), (0x4447, 461, 464), (0x4447, 476, 481), (0x4447, 492, 493),
+    (0x4447, 495, 496), (0x4447, 499, 500), (0x4447, 503, 504), (0x4447, 507, 508),
+    (0x44CF, 464, 465), (0x44CF, 466, 467), (0x44CF, 468, 469), (0x44CF, 483, 488),
+    (0x44CF, 502, 503), (0x44CF, 506, 507), (0x44CF, 511, 512), (0x44CF, 517, 518),
+    (0x44CF, 525, 526), (0x4557, 464, 465), (0x4557, 466, 467), (0x4557, 468, 469),
+    (0x4557, 483, 488), (0x4557, 502, 503), (0x4557, 506, 507), (0x4557, 511, 512),
+    (0x4557, 517, 518), (0x4557, 525, 526),
+];
 const ARMOR_CREATE: [u32; 5] = [563, 554, 538, 517, 548];
 const WEAPON_CREATE: [u32; 15] = [95, 82, 84, 86, 84, 0, 98, 82, 81, 80, 90, 86, 75, 66, 63];
 const WEAPON_CLASS: [usize; 2] = [0x240, 0x23B47];
@@ -131,6 +162,8 @@ pub struct Stats {
     pub moved: u32,
     pub kept: u32,
     pub aside: u32,
+    /// where each piece of the file's hunter box is now (`NONE`: not put back), for `eq_merge` (empty after it)
+    pub gear_moved: Vec<u32>,
 }
 
 // ------------------------------------------------------------------------------------------ helpers
@@ -176,8 +209,16 @@ fn setbits(s: &mut [u8], o: usize, b: u32, n: u32, v: u32) {
     }
 }
 
+fn within(i: u32, r: &[(u32, u32)]) -> bool {
+    r.iter().any(|&(a, b)| (a..=b).contains(&i))
+}
+
 fn item_added(i: u32) -> bool {
-    i >= ITEM_FIRST_ADDED || (DECO_LO..=DECO_HI).contains(&i)
+    i >= ITEM_FIRST_ADDED || (DECO_LO..=DECO_HI).contains(&i) || within(i, CUT_ITEMS)
+}
+
+fn armor_added(i: u32) -> bool {
+    i >= ARMOR || within(i, CUT_ARMOR)
 }
 
 /// entry kind: 0 empty, 1 armor (part), 2 talisman, 3 weapon (class), 4 other, 5 Palico (0 weapon, 1 head, 2 body)
@@ -196,9 +237,13 @@ fn kind_of(e: &[u8]) -> (u32, u32) {
 fn entry_added(e: &[u8]) -> bool {
     let (k, c) = kind_of(e);
     let i = rd16(e, 2);
-    (k == 1 && i >= ARMOR)
-        || (k == 3 && i >= WEAPONS[c as usize])
-        || (k == 5 && i >= if c != 0 { OT_ARMOR } else { OT_WEAPON })
+    match (k, c) {
+        (1, _) => armor_added(i),
+        (3, _) => i >= WEAPONS[c as usize] || CUT_WEAPONS.contains(&(c, i)),
+        (5, 0) => i >= OT_WEAPON || within(i, CUT_OT_WEAPON),
+        (5, _) => i >= OT_ARMOR || within(i, CUT_OT_ARMOR),
+        _ => false,
+    }
 }
 
 /// 3 x u16: the vanilla ones kept packed from the first
@@ -213,7 +258,7 @@ fn entry_clean(e: &[u8]) -> [u8; ENTRY] {
     let mut out = [0u8; ENTRY];
     out.copy_from_slice(&e[..ENTRY]);
     jewels_clean(&mut out[6..12]);
-    if kind_of(&out).0 == 1 && rd16(&out, 4) >= ARMOR {
+    if kind_of(&out).0 == 1 && armor_added(rd16(&out, 4)) {
         wr16(&mut out, 4, 0);
         let v = rd16(&out, 0) & !(0x1F << 10);
         wr16(&mut out, 0, v);
@@ -228,10 +273,14 @@ fn starter_entry() -> [u8; ENTRY] {
     e
 }
 
-const BIT_RANGES: usize = 1 + 10 + 45 + 8 + 6;
+const GU_RANGES: usize = 1 + 10 + 45 + 8 + 6;
+const BIT_RANGES: usize = GU_RANGES + CUT_BITS.len();
 
-/// the bit maps keyed by an added ID: (offset, first added bit, bits), the order of tools/modsave.py bit_ranges()
+/// the bit maps keyed by an added ID: (offset, first added bit, end), the order of tools/modsave.py bit_ranges()
 fn bit_range(k: usize) -> (usize, u32, u32) {
+    if k >= GU_RANGES {
+        return CUT_BITS[k - GU_RANGES];
+    }
     if k == 0 {
         return (OBTAINED, ITEM_FIRST_ADDED, 3008);
     }
@@ -470,7 +519,7 @@ pub fn split(
                 cg = [0; 44];
             } else {
                 jewels_clean(&mut cg[8..14]);
-                if kind_of(&e36).0 == 1 && rd16(&cg, 0x28) >= ARMOR {
+                if kind_of(&e36).0 == 1 && armor_added(rd16(&cg, 0x28)) {
                     wr16(&mut cg, 0x28, 0);
                 }
             }
@@ -997,18 +1046,29 @@ pub fn merge(slot: &mut [u8], f: &[u8], q: &[Quest]) -> Option<(Stats, Vec<u8>, 
         st.aside += 1;
         i += 4 + rd16(&aside, i + 2) as usize;
     }
+    st.gear_moved = moved;
     Some((st, aside, ext))
 }
 
 // ------------------------------------------------------------------------------------------ the equipment pair
 
-/// The equipment box's entries 2000..3999 (notes/equip-box.md): in `mhgu_de_<slot>_eq0.bin` / `_eq1.bin`, written
-/// alternately, each in its own commit before GU's; GU's slot never holds them.
+/// The equipment box's entries 2000..3999 and My Sets 40..199 (notes/equip-box.md): in `mhgu_de_<slot>_eq0.bin` /
+/// `_eq1.bin`, written alternately, each in its own commit before GU's; GU's slot never holds them.
 pub const EQ_N: usize = 2000;
 /// Their bytes: GU's 36-B file layout of each entry.
 pub const EQ_BYTES: usize = ENTRY * EQ_N;
-/// Each pair file's fixed size: the largest file fits.
-pub const EQ_FILE_SIZE: usize = 0x18000;
+/// My Sets 40..199 (GU's slot keeps sets 0..39), each in sEquipBox's layout (+0x3e04c + 136 k): +0x2a 7 x u16 box
+/// index, +0x38 7 x 3 x u16 decoration copies (GU's slot has the same bytes 6 later: `MYSETS` + 0x30, + 0x3E).
+pub const EQ_SET_N: usize = 160;
+pub const EQ_SET: usize = 0x88;
+pub const EQ_SET_IDX: usize = 0x2A;
+pub const EQ_SET_DECO: usize = 0x38;
+pub const EQ_SET_BYTES: usize = EQ_SET * EQ_SET_N;
+/// A pair's payload: the entries, then the sets.
+pub const EQ_DATA: usize = EQ_BYTES + EQ_SET_BYTES;
+/// Each pair file's size: the largest file fits (72,032 B of entries, 21,760 of sets, 10,858 of records). A smaller
+/// file from before the sets is re-created at it.
+pub const EQ_FILE_SIZE: usize = 0x1A000;
 
 /// A pair file's header fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1017,6 +1077,8 @@ pub struct EqHeader {
     pub link: u32,
     pub seq: u32,
     pub n: usize,
+    /// the sets stored (40..40 + `sets`)
+    pub sets: usize,
 }
 
 /// Which pair file a load takes, and where the next write goes (`eq_pick`).
@@ -1038,15 +1100,19 @@ pub fn eq_name(slot: &[u8]) -> u32 {
     if link(slot).is_some() { rd32(slot, RESERVED + 12) >> 8 } else { 0 }
 }
 
-/// The pair file of a slot as packed and the entries 2000..3999 (`EQ_BYTES`; None: empty): every box index past 1999
-/// in the worn gear and My Sets is replaced (tools/modsave.py eq_split), the originals kept in the file. With `clean`
-/// the slot gets the replacements and its link record (made "full", generation 0, when it has none) names `seq`. Run
-/// before `split`.
+/// The pair file of a slot as packed and its payload: the entries 2000..3999 (`EQ_BYTES`), then My Sets 40..199
+/// (`EQ_SET_BYTES`, a set all zero is not stored; a payload of `EQ_BYTES` has none; None: empty). The sets go into the
+/// file as they are; every box index past 1999 in the worn gear and My Sets 0..39 is replaced (tools/modsave.py
+/// eq_split), the originals kept in the file. With `clean` the slot gets the replacements and its link record (made
+/// "full", generation 0, when it has none) names `seq`. Run before `split`.
 pub fn eq_split(slot: &mut [u8], entries: Option<&[u8]>, link_id: u32, seq: u32, clean: bool) -> Vec<u8> {
     assert_eq!(slot.len(), SLOT_SIZE);
     let zero = [0u8; ENTRY];
     let ent = |i: usize| entries.filter(|_| i < EQ_N).map_or(&zero[..], |x| &x[ENTRY * i..ENTRY * (i + 1)]);
     let n = (0..EQ_N).rev().find(|&i| any(ent(i))).map_or(0, |i| i + 1);
+    let zero_set = [0u8; EQ_SET];
+    let set = |k: usize| entries.and_then(|x| x.get(EQ_BYTES + EQ_SET * k..EQ_BYTES + EQ_SET * (k + 1)));
+    let sn = (0..EQ_SET_N).rev().find(|&k| set(k).is_some_and(any)).map_or(0, |k| k + 1);
     let past = |b: u32| b != NONE && b as usize >= EQBOX_N;
     let worn: Vec<u32> = (0..7).map(|k| rd16(slot, WORN + 2 * k)).collect();
     // the worn weapon: a vanilla one below 2000 of its class, of any class, a starter in the first empty entry, none
@@ -1086,6 +1152,9 @@ pub fn eq_split(slot: &mut [u8], entries: Option<&[u8]>, link_id: u32, seq: u32,
     let mut w = Out { f: vec![0u8; HEADER], cap: usize::MAX, left: 0, slot, clean };
     for i in 0..n {
         w.f.extend_from_slice(ent(i));
+    }
+    for k in 0..sn {
+        w.f.extend_from_slice(set(k).unwrap_or(&zero_set));
     }
     let none = (NONE as u16).to_le_bytes();
     if past(worn[0]) {
@@ -1132,29 +1201,34 @@ pub fn eq_split(slot: &mut [u8], entries: Option<&[u8]>, link_id: u32, seq: u32,
     let mut f = w.f;
     let used = f.len() as u32;
     f[0..4].copy_from_slice(b"MHEQ");
-    wr16(&mut f, 4, 1);
+    wr16(&mut f, 4, if sn > 0 { 2 } else { 1 }); // a file without sets stays as before them
     wr32(&mut f, 8, used);
     wr32(&mut f, 16, link_id);
     wr32(&mut f, 20, seq);
     wr16(&mut f, 24, n as u32);
+    wr16(&mut f, 26, sn as u32);
     let c = fnv(&f[16..], fnv(&f[..12], BASIS));
     wr32(&mut f, 12, c);
     f
 }
 
-/// The pair file's header, when it is a valid file of this version (bytes records only, each inside the slot).
+/// The pair file's header, when it is a valid file of versions 1 and 2 (2 adds the sets; bytes records only, each
+/// inside the slot).
 pub fn eq_parse(f: &[u8]) -> Option<EqHeader> {
-    if f.len() < HEADER || &f[..4] != b"MHEQ" || rd16(f, 4) != 1 {
+    if f.len() < HEADER || &f[..4] != b"MHEQ" || !(1..=2).contains(&rd16(f, 4)) {
         return None;
     }
-    let (u, n) = (rd32(f, 8) as usize, rd16(f, 24) as usize);
+    let (u, n, sn) = (rd32(f, 8) as usize, rd16(f, 24) as usize, rd16(f, 26) as usize);
     if u < HEADER || u > f.len() || rd32(f, 12) != fnv(&f[16..u], fnv(&f[..12], BASIS)) {
         return None;
     }
     if n > EQ_N || HEADER + ENTRY * n > u {
         return None;
     }
-    let mut o = HEADER + ENTRY * n;
+    if (sn > 0 && rd16(f, 4) == 1) || sn > EQ_SET_N || HEADER + ENTRY * n + EQ_SET * sn > u {
+        return None;
+    }
+    let mut o = HEADER + ENTRY * n + EQ_SET * sn;
     while o < u {
         if o + 10 > u {
             return None;
@@ -1165,18 +1239,36 @@ pub fn eq_parse(f: &[u8]) -> Option<EqHeader> {
         }
         o += 10 + 2 * m;
     }
-    Some(EqHeader { used: u, link: rd32(f, 16), seq: rd32(f, 20), n })
+    Some(EqHeader { used: u, link: rd32(f, 16), seq: rd32(f, 20), n, sets: sn })
 }
 
-/// Run after `merge`: the file's entries (`EQ_BYTES`) and its records back where GU's slot still holds what the split
-/// gave it (`placed`, else `kept`: GU's wins), or None when `f` is not a valid file.
-pub fn eq_merge(slot: &mut [u8], f: &[u8]) -> Option<(Stats, Vec<u8>)> {
+/// Run after `merge`: the file's payload (`EQ_DATA`: entries, then sets) and its records back where GU's slot still
+/// holds what the split gave it (`placed`, else `kept`: GU's wins), or None when `f` is not a valid file. `moved` is
+/// the merge's `gear_moved` (empty: none), applied to the sets' indexes below 2000 as the merge applies it to sets
+/// 0..39.
+pub fn eq_merge(slot: &mut [u8], f: &[u8], moved: &[u32]) -> Option<(Stats, Vec<u8>)> {
     assert_eq!(slot.len(), SLOT_SIZE);
     let h = eq_parse(f)?;
-    let mut ents = f[HEADER..HEADER + ENTRY * h.n].to_vec();
+    let sets = HEADER + ENTRY * h.n;
+    let mut ents = f[HEADER..sets].to_vec();
     ents.resize(EQ_BYTES, 0);
+    ents.extend_from_slice(&f[sets..sets + EQ_SET * h.sets]);
+    ents.resize(EQ_DATA, 0);
+    for k in 0..EQ_SET_N {
+        // a set not stored (all zero) has no piece: its zeros are no index 0
+        if ents[EQ_BYTES + EQ_SET * k..EQ_BYTES + EQ_SET * (k + 1)].iter().all(|&b| b == 0) {
+            continue;
+        }
+        for x in 0..7 {
+            let o = EQ_BYTES + EQ_SET * k + EQ_SET_IDX + 2 * x;
+            let b = rd16(&ents, o) as usize;
+            if b < EQBOX_N && moved.get(b).is_some_and(|&j| j != NONE) {
+                wr16(&mut ents, o, moved[b]);
+            }
+        }
+    }
     let mut st = Stats::default();
-    let mut o = HEADER + ENTRY * h.n;
+    let mut o = sets + EQ_SET * h.sets;
     while o < h.used {
         let (at, m) = (rd32(f, o + 4) as usize, rd16(f, o + 8) as usize);
         let (orig, van) = (&f[o + 10..o + 10 + m], &f[o + 10 + m..o + 10 + 2 * m]);
@@ -1407,12 +1499,59 @@ mod tests {
         assert_eq!(eq_name(&s), 3);
         let (mf, _) = split(&mut s, None, &Q, 7, 1, &[], FILE_SIZE, true).unwrap();
         assert_eq!(eq_name(&s), 3, "the main split keeps the name");
-        merge(&mut s, &mf, &Q).unwrap();
-        let (st, back) = eq_merge(&mut s, &f).unwrap();
-        assert!(back == ents && st.kept == 0);
+        let (mst, _, _) = merge(&mut s, &mf, &Q).unwrap();
+        let (st, back) = eq_merge(&mut s, &f, &mst.gear_moved).unwrap();
+        assert!(back[..EQ_BYTES] == ents[..] && !any(&back[EQ_BYTES..]) && st.kept == 0);
+        assert_eq!((rd16(&f, 4), eq_parse(&f).unwrap().sets), (1, 0), "no set: version 1, as before the sets");
         s[RESERVED..RESERVED + LINK_N].copy_from_slice(&packed[RESERVED..RESERVED + LINK_N]);
         assert!(s == packed, "merge(split) == the slot as packed");
         let p = eq_pick(&s, [Some(&f), None]);
         assert_eq!((p.pick, p.to, p.seq), (None, 0, 1), "the link record put back: unlinked, nothing taken");
+    }
+
+    #[test]
+    fn my_sets_past_39_round_trip_in_the_pair() {
+        let mut ents = vec![0u8; EQ_DATA];
+        wr16(&mut ents, ENTRY * 500, 7 + 4);
+        wr16(&mut ents, ENTRY * 500 + 2, 30);
+        // set 46: a name, pieces 2500, 3, 2700 (the rest none), the second piece's decorations; set 200: piece 1
+        let set = |k: usize| EQ_BYTES + EQ_SET * k;
+        ents[set(5)..set(5) + 6].copy_from_slice(b"Set 46");
+        for (x, b) in [2500, 3, 2700, NONE, NONE, NONE, NONE].into_iter().enumerate() {
+            wr16(&mut ents, set(5) + EQ_SET_IDX + 2 * x, b);
+        }
+        wr16(&mut ents, set(5) + EQ_SET_DECO + 6, 2890);
+        wr16(&mut ents, set(5) + EQ_SET_DECO + 8, 5);
+        ents[set(EQ_SET_N - 1)..set(EQ_SET_N - 1) + 7].copy_from_slice(b"Set 200");
+        wr16(&mut ents, set(EQ_SET_N - 1) + EQ_SET_IDX, 1);
+        for k in 1..7 {
+            wr16(&mut ents, set(EQ_SET_N - 1) + EQ_SET_IDX + 2 * k, NONE);
+        }
+        let orig = synthetic();
+        let mut s = orig.clone();
+        let f = eq_split(&mut s, Some(&ents), 7, 3, true);
+        let h = eq_parse(&f).unwrap();
+        assert_eq!((rd16(&f, 4), h.n, h.sets, f.len()), (2, 501, EQ_SET_N, HEADER + ENTRY * 501 + EQ_SET_BYTES));
+        let (st, back) = eq_merge(&mut s.clone(), &f, &[]).unwrap();
+        assert!(back == ents && st.kept == 0);
+        // the main merge put entry 3 back at 9: the set follows it; 2700 is no index of GU's box
+        let mut moved = vec![NONE; EQBOX_N];
+        moved[3] = 9;
+        let back = eq_merge(&mut s.clone(), &f, &moved).unwrap().1;
+        assert_eq!((rd16(&back, set(5) + EQ_SET_IDX + 2), rd16(&back, set(5) + EQ_SET_IDX + 4)), (9, 2700));
+        // the last set alone: stored up to it, the ones before as zeros
+        let mut last = vec![0u8; EQ_DATA];
+        last[set(EQ_SET_N - 1)..].copy_from_slice(&ents[set(EQ_SET_N - 1)..]);
+        let g = eq_split(&mut orig.clone(), Some(&last), 7, 3, false);
+        assert_eq!(eq_parse(&g).unwrap().sets, EQ_SET_N);
+        assert!(eq_merge(&mut orig.clone(), &g, &[]).unwrap().1 == last);
+        // a version-1 file with sets, and version 3: refused
+        for v in [1, 3] {
+            let mut b = f.clone();
+            wr16(&mut b, 4, v);
+            let c = fnv(&b[16..], fnv(&b[..12], BASIS));
+            wr32(&mut b, 12, c);
+            assert!(eq_parse(&b).is_none(), "version {v}");
+        }
     }
 }

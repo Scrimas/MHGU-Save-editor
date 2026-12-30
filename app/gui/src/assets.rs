@@ -28,7 +28,8 @@ pub struct Piece {
     pub name: String,
     #[serde(default)]
     pub rarity: u32,
-    /// Weapons: name below max level, at max level (final), past the limit (ultimate).
+    /// Weapons: name below max level, at max level (final), past the limit (ultimate); of a
+    /// `tree`, at each level.
     #[serde(default)]
     pub names: Vec<String>,
     #[serde(default)]
@@ -50,6 +51,13 @@ pub struct Piece {
     /// A piece MHGU Definitive Edition adds (tools/build_assets.py DE).
     #[serde(default)]
     pub de: bool,
+    /// Weapons of the mod: a line of weapons as the levels of one (its 6.1.0).
+    #[serde(default)]
+    pub tree: bool,
+    /// Weapons of the mod: one that became a level of a `tree`. A save from before still
+    /// holds it (the mod turns it into that level when it loads the character).
+    #[serde(default)]
+    pub retired: bool,
 }
 
 impl Piece {
@@ -59,8 +67,13 @@ impl Piece {
     }
 
     /// A real piece the open save can have: the mod's only on the mod's saves.
-    pub fn offered(&self) -> bool {
+    pub fn known(&self) -> bool {
         self.is_real() && (!self.de || de_on())
+    }
+
+    /// A piece the game can still make.
+    pub fn offered(&self) -> bool {
+        self.known() && !self.retired
     }
 }
 
@@ -120,6 +133,11 @@ fn de_quest_rows() -> &'static [mhgu_save::data::Quest] {
                     notes: String::new(),
                 }
             })
+            // the event quests GU left out, which the mod serves at GU's own list entries
+            .chain(mhgu_save::data::tables().quests.iter().filter_map(|q| {
+                let title = english().de_events.get(&q.id.to_string())?;
+                Some(mhgu_save::data::Quest { name: title.clone(), notes: String::new(), ..q.clone() })
+            }))
             .collect()
     })
 }
@@ -163,8 +181,8 @@ pub fn quests() -> Vec<&'static mhgu_save::data::Quest> {
     v
 }
 
-/// The quest at list index `index`: the mod's on its saves (it renames a few unused GU
-/// slots), else GU's row.
+/// The quest at list index `index`: the mod's on its saves (some are unused GU ones),
+/// else GU's row.
 pub fn quest_at(index: usize) -> Option<&'static mhgu_save::data::Quest> {
     de_quest(index).or_else(|| mhgu_save::data::tables().quests.iter().find(|q| q.index == index))
 }
@@ -204,7 +222,9 @@ pub fn item_offered(id: u16) -> bool {
 impl Piece {
     /// The weapon's name at in-game level `lv` (0x126dd8).
     pub fn name_at(&self, lv: u32) -> &str {
-        let k = if self.names.len() < 3 || lv < self.max_lv {
+        let k = if self.tree {
+            lv.saturating_sub(1) as usize
+        } else if self.names.len() < 3 || lv < self.max_lv {
             0
         } else if lv < self.max_lv + self.lim {
             1
@@ -219,7 +239,7 @@ impl Piece {
 pub struct Names {
     #[serde(default)]
     pub items: Vec<String>,
-    /// The items MHGU Definitive Edition adds (in GU's DUMMY slots, or past its last), in
+    /// The items MHGU Definitive Edition adds or names (GU's DUMMY ones, or past its last), in
     /// ID order (tools/build_assets.py DE; none without).
     #[serde(default)]
     pub de_items: Vec<u16>,
@@ -230,6 +250,9 @@ pub struct Names {
     /// Those quests' questData star and English board title (tools/build_assets.py DE).
     #[serde(default)]
     pub de_quest_info: Vec<DeQuest>,
+    /// Quest ID -> English board title of the event quests GU left out that the mod serves.
+    #[serde(default)]
+    pub de_events: HashMap<String, String>,
     /// The mod's Smithy rows after GU's, by list (core `smithy::at` names): how many, and
     /// for armor the ID slots each fills.
     #[serde(default)]
@@ -342,7 +365,7 @@ struct Text {
     palico_skills: Vec<String>,
     palico_coats: Vec<String>,
     monsters: Vec<String>,
-    /// Weapon class -> [base, final, ultimate] per piece.
+    /// Weapon class -> [base, final, ultimate] per piece (a tree's names by level).
     weapons: HashMap<String, Vec<Vec<String>>>,
     armor: HashMap<String, Vec<String>>,
     palico_weapons: Vec<String>,

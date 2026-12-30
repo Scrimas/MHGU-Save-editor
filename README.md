@@ -60,11 +60,13 @@ With **MHGU Definitive Edition** (core 3.0.0 and later), what the mod adds to a 
 in `mhgu_de_1.bin` … `mhgu_de_3.bin` beside `system`, and from 4.0.2 the equipment box's
 pieces past 2000 in `mhgu_de_1_eq0.bin`, `_eq1.bin` and so on. The editor reads and writes
 those files with the save, so the mod's items and gear show and can be edited, its item box
-has its 4600 slots (4.0.1 and later) and its equipment box its 4000 pieces (4.0.2 and later,
-not on a Switch), its Wystones (5.0.0's 15 stones; from 6.0.0 the Prowler's pair too) are
-picked on the Pouch tab, its quests have their own tabs on the Quests page, its Palico gear,
-Smithy rows and monsters' hunts and sizes are there too (6.0.0); open the save from its folder
-(on Android, pick the folder) so they are found.
+has its 4600 slots (4.0.1 and later), its equipment box its 4000 pieces (4.0.2 and later) and
+its My Sets are 200 (6.1.0 and later; neither on a Switch), its Wystones (5.0.0's 15 stones;
+from 6.0.0 the Prowler's pair too) are picked on the Pouch tab, its quests have their own tabs
+on the Quests page, its Palico gear, Smithy rows and monsters' hunts and sizes are there too
+(6.0.0), and so are the MHXX collaboration quests and gear it brings back (6.1.0). The names are
+those of its release 6.2.0. Open the save from its folder (on Android, pick the folder) so they
+are found.
 
 **On Android**, with **MHGU Recomp**: set the Recomp's Save folder to a shared folder
 once (the Open page's **How to set it up** shows the steps), then pick that folder in the
@@ -105,8 +107,8 @@ characters to and from **MHXX** saves (3DS, or the Japanese Switch release; Deri
 or an inbox Guild Card (MHGU on Switch has no StreetPass), unblocking a hunter (the list
 only opens online), the MHXX moves (they need a 3DS), and the Database's crown chances. Not
 checked yet: the milestones (those for weapons, armor and the Footbath gave their award),
-the Dojo sessions count, the order of Palico sets, the sizes of Definitive Edition's
-monsters, and the **Fix save…** repairs of anything but a name, HR, zenny, the item box, a
+the Dojo sessions count, the order of Palico sets, Definitive Edition's My Sets past 40, the
+sizes of its monsters and starting in one of its hubs, and the **Fix save…** repairs of anything but a name, HR, zenny, the item box, a
 My Set's links and a Palico's moves, equipment and "in use" mark.
 
 **Values the game cannot produce** (a stack above its limit, a decoration that does not
