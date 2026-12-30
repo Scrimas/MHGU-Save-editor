@@ -69,6 +69,11 @@ features = [
 objc2 = "0.6"
 libc = "0.2"
 
+# Windows: the taskbar's pins and desktop shortcuts after an update (src/shortcuts.rs); the
+# version sysinfo already brings. Win32_Storage_FileSystem: IShellLinkW::GetPath's file data.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_UI_Shell", "Win32_System_Com", "Win32_Storage_FileSystem"] }
+
 [build-dependencies]
 slint-build = { version = "1.18.1", optional = true }
 miniz_oxide = "0.8"

@@ -285,6 +285,8 @@ pub(super) fn wire_update(ui: &AppWindow, st: &Shared) {
                         }
                         #[cfg(all(target_os = "linux", feature = "desktop"))]
                         crate::desktop::moved(&done.file, &r.version);
+                        #[cfg(all(windows, feature = "desktop"))]
+                        crate::shortcuts::repair(&done.file);
                         let body = trf("{} is in place. Restart to use it.", &[&file_name(&done.file)]);
                         view(|v| v.update_exe = Some(done.file));
                         set_update(&ui, "ready", trf("{} installed, restart to use it", &[&r.version]), body, 1.0);

@@ -23,6 +23,8 @@ mod quit;
 #[cfg(all(target_os = "linux", feature = "desktop"))]
 mod scroll;
 mod settings;
+#[cfg(all(windows, feature = "desktop"))]
+mod shortcuts;
 mod state;
 mod system;
 mod targets;
@@ -101,6 +103,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
         settings::apply_scale();
         #[cfg(target_os = "linux")]
         desktop::install();
+        #[cfg(windows)]
+        if let Some(exe) = update::target() {
+            shortcuts::repair(&exe);
+        }
         update::cleanup();
         // Settings' "Drawing": the software renderer, unless the environment picks one
         let mut backend = slint::BackendSelector::new();
